@@ -119,8 +119,10 @@ void DaemonLocalServerConnection::parseCommand(const QByteArray& data) {
   }
 
   if (type == "deactivate") {
-    Daemon::instance()->deactivate(true);
-    return;
+      const bool stopped = Daemon::instance()->deactivate(true);
+      if (obj.value("confirm").toBool())
+          write({ { "type", "deactivated" }, { "success", stopped } });
+      return;
   }
 
   if (type == "status") {

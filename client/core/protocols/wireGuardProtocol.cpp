@@ -4,14 +4,18 @@
 #include <QTcpSocket>
 #include <QThread>
 
-#include "wireGuardProtocol.h"
+#include "core/utils/constants/protocolConstants.h"
 #include "core/utils/networkUtilities.h"
+#include "wireGuardProtocol.h"
 
 #include "mozilla/localsocketcontroller.h"
 
 WireguardProtocol::WireguardProtocol(const QJsonObject &configuration, QObject *parent)
     : VpnProtocol(configuration, parent)
 {
+#ifdef Q_OS_WIN
+    m_vpnAdapterName = amnezia::protocols::wireguard::windowsInterfaceName;
+#endif
     m_impl.reset(new LocalSocketController());
     connect(m_impl.get(), &ControllerImpl::connected, this,
             [this](const QString &pubkey, const QDateTime &connectionTimestamp) {
@@ -55,6 +59,16 @@ void WireguardProtocol::stop()
     }
     stopMzImpl();
 }
+
+#ifdef Q_OS_WIN
+bool WireguardProtocol::stopForServerCheck()
+{
+    const bool stopped = static_cast<LocalSocketController *>(m_impl.get())->deactivateAndWait();
+    if (stopped)
+        guardStop();
+    return stopped;
+}
+#endif
 
 ErrorCode WireguardProtocol::startMzImpl()
 {

@@ -9,6 +9,7 @@
 #include <QLocalSocket>
 #include <QTimer>
 #include <functional>
+#include <optional>
 
 #include "controllerimpl.h"
 
@@ -27,6 +28,9 @@ class LocalSocketController final : public ControllerImpl {
   void activate(const QJsonObject& rawConfig) override;
 
   void deactivate() override;
+#ifdef Q_OS_WIN
+  bool deactivateAndWait();
+#endif
 
   void checkStatus() override;
 
@@ -57,6 +61,9 @@ class LocalSocketController final : public ControllerImpl {
 
   QLocalSocket* m_socket = nullptr;
 
+#ifdef Q_OS_WIN
+  std::optional<bool> m_deactivationResult;
+#endif
   QByteArray m_buffer;
 
   QString m_deviceIpv4;

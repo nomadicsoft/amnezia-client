@@ -25,14 +25,24 @@ static void WINAPI RasDialFuncCallback(UINT unMsg,
 Ikev2Protocol::Ikev2Protocol(const QJsonObject &configuration, QObject* parent) :
     VpnProtocol(configuration, parent)
 {
-    self = this;
+    m_vpnAdapterName = tunnelName();
+    {
+        std::lock_guard<std::mutex> guard(rasDialFuncMutex);
+        self = this;
+    }
     readIkev2Configuration(configuration);
 }
 
 Ikev2Protocol::~Ikev2Protocol()
 {
     qDebug() << "IpsecProtocol::~IpsecProtocol()";
-    Ikev2Protocol::stop();
+    {
+        std::lock_guard<std::mutex> guard(rasDialFuncMutex);
+        if (self == this)
+            self = nullptr;
+    }
+    if (!m_stopped)
+        Ikev2Protocol::stop();
 }
 
 void Ikev2Protocol::stop()
@@ -47,6 +57,18 @@ void Ikev2Protocol::stop()
             setConnectionState(Vpn::ConnectionState::Disconnected);
         }
     }
+}
+
+bool Ikev2Protocol::stopForServerCheck()
+{
+    stop();
+    if (!hRasConn)
+        return true;
+    RASCONNSTATUSW status { };
+    status.dwSize = sizeof(status);
+    const auto result = RasGetConnectStatusW(hRasConn, &status);
+    m_stopped = result == ERROR_INVALID_HANDLE || (result == ERROR_SUCCESS && status.rasconnstate == RASCS_Disconnected);
+    return m_stopped;
 }
 
 void Ikev2Protocol::newConnectionStateEventReceived(UINT unMsg, tagRASCONNSTATE rasconnstate, DWORD dwError)
@@ -159,7 +181,6 @@ void Ikev2Protocol::newConnectionStateEventReceived(UINT unMsg, tagRASCONNSTATE 
 
     case RASCS_Connected: // = RASCS_DONE:
         setConnectionState(Vpn::ConnectionState::Connected);
-        //qDebug()<<__FUNCTION__ << __LINE__;
         break;
     case RASCS_Disconnected:
         setConnectionState(Vpn::ConnectionState::Disconnected);

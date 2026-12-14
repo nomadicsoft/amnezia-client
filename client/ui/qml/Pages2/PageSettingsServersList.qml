@@ -16,16 +16,26 @@ import "../Components"
 
 PageType {
     id: root
+    readonly property var scan: Qt.platform.os === "windows" ? SelfHostedServerScan : null
 
     ListViewType {
         id: servers
 
         anchors.fill: parent
 
-        header: NavigationBarType {
+        header: Column {
             width: servers.width
 
-            title: qsTr("Servers")
+            NavigationBarType {
+                width: parent.width
+                title: qsTr("Servers")
+            }
+
+            ServerCheckControls {
+                width: parent.width
+                visible: root.scan !== null
+                scan: root.scan
+            }
         }
 
         model: ServersModel
@@ -48,6 +58,9 @@ PageType {
                 icon.color: AmneziaStyle.color.statusWarning
 
                 subtitle: {
+                    if (root.scan && root.scan.results[serverId])
+                        return root.scan.results[serverId]
+
                     var servicesNameString = ""
                     var servicesName = ServersUiController.getAllInstalledServicesName(index)
                     for (var i = 0; i < servicesName.length; i++) {

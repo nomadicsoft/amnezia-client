@@ -2,6 +2,10 @@
 
 #include <QJsonDocument>
 
+#ifdef Q_OS_WIN
+    #include "platforms/windows/windowsServerScan.h"
+#endif
+
 #include "core/configurators/configuratorBase.h"
 #include "core/utils/protocolEnum.h"
 #include "core/protocols/protocolUtils.h"
@@ -28,6 +32,9 @@ ConnectionController::ConnectionController(SecureServersRepository* serversRepos
       m_appSettingsRepository(appSettingsRepository),
       m_vpnConnection(vpnConnection)
 {
+#ifdef Q_OS_WIN
+    m_serverScan = new WindowsServerScan(this, vpnConnection, serversRepository, appSettingsRepository);
+#endif
     connect(m_vpnConnection, &VpnConnection::connectionStateChanged, this, &ConnectionController::connectionStateChanged);
     connect(this, &ConnectionController::openConnectionRequested, m_vpnConnection, &VpnConnection::connectToVpn, Qt::QueuedConnection);
     connect(this, &ConnectionController::closeConnectionRequested, m_vpnConnection, &VpnConnection::disconnectFromVpn, Qt::QueuedConnection);
@@ -206,8 +213,19 @@ ErrorCode ConnectionController::prepareConnection(const QString &serverId,
     return ErrorCode::NoError;
 }
 
-ErrorCode ConnectionController::openConnection(const QString &serverId)
+bool ConnectionController::isCheckingServers() const
 {
+#ifdef Q_OS_WIN
+    return m_serverScan->running();
+#else
+    return false;
+#endif
+}
+
+ErrorCode ConnectionController::openConnection(const QString &serverId, quint64 attempt)
+{
+    if (!attempt && isCheckingServers())
+        return ErrorCode::NoError;
     QJsonObject vpnConfiguration;
     DockerContainer container;
 
@@ -221,12 +239,18 @@ ErrorCode ConnectionController::openConnection(const QString &serverId)
         PayloadSender::sendAll(apiV2->sendPayload);
     }
 
-    emit openConnectionRequested(serverId, container, vpnConfiguration);
+    emit openConnectionRequested(serverId, container, vpnConfiguration, attempt);
     return ErrorCode::NoError;
 }
 
 void ConnectionController::closeConnection()
 {
+#ifdef Q_OS_WIN
+    if (isCheckingServers()) {
+        m_serverScan->manualDisconnect();
+        return;
+    }
+#endif
     if (m_vpnConnection) {
         emit closeConnectionRequested();
     }

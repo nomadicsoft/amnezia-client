@@ -245,6 +245,7 @@ namespace amnezia
 
         namespace wireguard
         {
+            constexpr char windowsInterfaceName[] = "AmneziaVPN";
             // Config file keys ([Interface] / [Peer] sections) - case-sensitive
             constexpr char PrivateKey[] = "PrivateKey";
             constexpr char Address[] = "Address";

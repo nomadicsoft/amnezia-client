@@ -60,6 +60,13 @@ public:
     virtual bool isDisconnected() const;
     virtual ErrorCode start() = 0;
     virtual void stop() = 0;
+#ifdef Q_OS_WIN
+    virtual bool stopForServerCheck()
+    {
+        stop();
+        return true;
+    }
+#endif
 
     Vpn::ConnectionState connectionState() const;
     ErrorCode lastError() const;
@@ -69,6 +76,12 @@ public:
     QString routeGateway() const;
     QString vpnGateway() const;
     QString vpnLocalAddress() const;
+#ifdef Q_OS_WIN
+    QString vpnAdapterName() const
+    {
+        return m_vpnAdapterName;
+    }
+#endif
 
     static VpnProtocol* factory(amnezia::DockerContainer container, const QJsonObject &configuration);
 
@@ -96,6 +109,9 @@ protected:
 
     Vpn::ConnectionState m_connectionState;
 
+#ifdef Q_OS_WIN
+    QString m_vpnAdapterName;
+#endif
     QString m_routeGateway;
     QString m_vpnLocalAddress;
     QString m_vpnGateway;

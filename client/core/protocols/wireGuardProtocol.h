@@ -21,6 +21,9 @@ public:
 
     ErrorCode start() override;
     void stop() override;
+#ifdef Q_OS_WIN
+    bool stopForServerCheck() override;
+#endif
 
     ErrorCode startMzImpl();
     ErrorCode stopMzImpl();

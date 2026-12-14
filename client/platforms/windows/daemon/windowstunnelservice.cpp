@@ -55,21 +55,24 @@ WindowsTunnelService::~WindowsTunnelService() {
   CloseServiceHandle((SC_HANDLE)m_scm);
 }
 
-void WindowsTunnelService::stop() {
-  SC_HANDLE service = (SC_HANDLE)m_service;
-  if (service) {
-    stopAndDeleteTunnelService(service);
-    CloseServiceHandle(service);
-    m_service = nullptr;
-  }
+bool WindowsTunnelService::stop()
+{
+    bool stopped = true;
+    SC_HANDLE service = (SC_HANDLE)m_service;
+    if (service) {
+        stopped = stopAndDeleteTunnelService(service);
+        CloseServiceHandle(service);
+        m_service = nullptr;
+    }
 
-  m_timer.stop();
+    m_timer.stop();
 
-  if (m_logworker) {
-    m_logthread.quit();
-    m_logthread.wait();
-    m_logworker = nullptr;
-  }
+    if (m_logworker) {
+        m_logthread.quit();
+        m_logthread.wait();
+        m_logworker = nullptr;
+    }
+    return stopped;
 }
 
 bool WindowsTunnelService::isRunning() {
