@@ -211,12 +211,11 @@ void WindowsServerScan::checkBackground(const QString &id, quint64 token)
     checkNetwork();
     if (!isCurrent(token))
         return;
-    if (splitActive()) {
-        backgroundResult(token, tr("Background check unavailable with these split-tunneling rules"));
-        return;
-    }
     if (m_connectionState == Vpn::Connected && id == m_activeServer) {
-        emit checkTunnel(token, m_activeAddress);
+        if (splitActive())
+            backgroundResult(token, tr("Background check unavailable with these split-tunneling rules"));
+        else
+            emit checkTunnel(token, m_activeAddress);
         return;
     }
     if (m_settings->isStrictKillSwitchEnabled()) {
@@ -294,7 +293,7 @@ void WindowsServerScan::checkBackground(const QString &id, quint64 token)
             networkChanged();
             return;
         }
-        if (splitActive() || m_settings->isStrictKillSwitchEnabled()) {
+        if (m_settings->isStrictKillSwitchEnabled()) {
             backgroundResult(token, tr("Background check interrupted by a connection settings change"));
             return;
         }
