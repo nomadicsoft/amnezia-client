@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCache>
 #include <QObject>
 #include <QStringList>
 #include <QTimer>
@@ -34,7 +35,19 @@ public:
         return m_results;
     }
 
+    bool background() const
+    {
+        return m_phase == Phase::Background || m_phase == Phase::BackgroundNext;
+    }
     Q_INVOKABLE void start();
+    Q_INVOKABLE void startBackground();
+    Q_INVOKABLE void viewResults(bool visible)
+    {
+        emit viewingResults(visible);
+    }
+    void beginBackground(const QStringList &profiles);
+    void backgroundResult(quint64 token, const QString &result);
+    void observeNetwork(const QByteArray &network);
     Q_INVOKABLE void cancel();
     void begin(const QStringList &profiles, const QString &previousConnection);
     void unavailable(const QString &reason);
@@ -48,6 +61,9 @@ public:
 signals:
     void changed();
     void startRequested();
+    void backgroundStartRequested();
+    void viewingResults(bool visible);
+    void checkBackgroundProfile(const QString &id, quint64 token);
     void openProfile(const QString &id, quint64 token);
     void stopTunnel(quint64 token);
     void checkTunnel(quint64 token, const QString &address);
@@ -66,11 +82,15 @@ private slots:
 private:
     enum class Phase {
         Idle,
+        Background,
+        BackgroundNext,
         Stopping,
         Connecting,
         Checking,
         Restoring
     };
+    bool prepare(const QStringList &profiles);
+    void nextBackground();
     void stop();
     void finish();
     void interrupt(const QString &reason);
@@ -86,4 +106,6 @@ private:
     QString m_reason;
     QString m_status;
     QVariantMap m_results;
+    QByteArray m_networkKey;
+    QCache<QByteArray, QVariantMap> m_networkResults { 8 };
 };

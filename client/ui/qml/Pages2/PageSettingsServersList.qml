@@ -18,6 +18,10 @@ PageType {
     id: root
     readonly property var scan: Qt.platform.os === "windows" ? SelfHostedServerScan : null
 
+    onVisibleChanged: if (scan) scan.viewResults(visible)
+    Component.onCompleted: if (scan) scan.viewResults(visible)
+    Component.onDestruction: if (scan) scan.viewResults(false)
+
     ListViewType {
         id: servers
 
