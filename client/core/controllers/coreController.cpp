@@ -1,5 +1,7 @@
 #include "coreController.h"
 #ifdef Q_OS_WIN
+    #include <QNetworkAccessManager>
+    #include "core/controllers/cloudAccount.h"
     #include "core/controllers/serverScan.h"
 #endif
 
@@ -191,6 +193,17 @@ void CoreController::initControllers()
     setQmlContextProperty("ConnectionController", m_connectionUiController);
 #ifdef Q_OS_WIN
     setQmlContextProperty("SelfHostedServerScan", m_connectionController->serverScan());
+    auto *cloudAccount = new CloudAccount(
+            new QNetworkAccessManager(this),
+            [this](const QVariantMap &session) {
+                if (session.isEmpty())
+                    m_settings->remove("CloudAccount/session");
+                else
+                    m_settings->setValue("CloudAccount/session", session);
+            },
+            this);
+    setQmlContextProperty("CloudAccountController", cloudAccount);
+    cloudAccount->restore(m_settings->value("CloudAccount/session").toMap());
 #endif
 
     if (m_engine) {
