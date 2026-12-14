@@ -17,6 +17,9 @@ public:
 
     static QSharedPointer<IpcInterfaceReplica> Interface();
     static QSharedPointer<IpcProcessInterfaceReplica> CreatePrivilegedProcess();
+#ifdef Q_OS_WIN
+    static bool closeProcessForServerCheck(const QSharedPointer<IpcProcessInterfaceReplica> &process);
+#endif
 
     template <typename Func>
     static auto withInterface(Func func)

@@ -49,9 +49,18 @@ public:
 
 public slots:
     void setRepositories(SecureServersRepository* serversRepository, SecureAppSettingsRepository* appSettingsRepository);
-    void connectToVpn(const QString &serverId, DockerContainer container, const QJsonObject &vpnConfiguration);
+    void connectToVpn(const QString &serverId, DockerContainer container, const QJsonObject &vpnConfiguration,
+                      quint64 attempt = 0);
     void reconnectToVpn();
     void disconnectFromVpn();
+
+#ifdef Q_OS_WIN
+    void stopForServerCheck(quint64 token);
+    void endServerChecks()
+    {
+        m_checkingServers = false;
+    }
+#endif
 
     void onKillSwitchModeChanged(bool enabled);
     void disconnectSlots();
@@ -63,6 +72,12 @@ signals:
     void connectionStateChanged(Vpn::ConnectionState state);
     void vpnProtocolError(amnezia::ErrorCode error);
 
+#ifdef Q_OS_WIN
+    void attemptStateChanged(quint64 token, const QString &serverId, Vpn::ConnectionState state, const QString &adapter,
+                             const QString &localAddress);
+    void attemptAddressChanged(quint64 token, const QString &adapter, const QString &localAddress);
+    void serverCheckStopped(quint64 token, bool success);
+#endif
     void serviceIsNotReady();
 
 protected slots:
@@ -76,6 +91,13 @@ private:
     SecureServersRepository* m_serversRepository;
     SecureAppSettingsRepository* m_appSettingsRepository;
 
+    quint64 m_stateRevision = 0;
+    DockerContainer m_activeContainer = DockerContainer::None;
+#ifdef Q_OS_WIN
+    bool m_checkingServers = false;
+    quint64 m_attempt = 0;
+    QString m_activeServerId;
+#endif
     QJsonObject m_vpnConfiguration;
     QJsonObject m_routeMode;
     QString m_remoteAddress;

@@ -28,6 +28,9 @@ static const QString tunName = "tun2";
 
 XrayProtocol::XrayProtocol(const QJsonObject &configuration, QObject *parent) : VpnProtocol(configuration, parent)
 {
+#ifdef Q_OS_WIN
+    m_vpnAdapterName = tunName;
+#endif
     m_vpnGateway = amnezia::protocols::xray::defaultLocalAddr;
     m_vpnLocalAddress = amnezia::protocols::xray::defaultLocalAddr;
     m_routeGateway = NetworkUtilities::getGatewayAndIface().first;
@@ -112,6 +115,7 @@ void XrayProtocol::stop()
     }
 
     qDebug() << "XrayProtocol::stop()";
+    m_xrayStopped = !m_xrayToken;
 
     IpcClient::withInterface([this](QSharedPointer<IpcInterfaceReplica> iface) {
         auto disableKillSwitch = iface->disableKillSwitch();
@@ -131,7 +135,8 @@ void XrayProtocol::stop()
             qWarning() << "Failed to delete tun";
 
         auto xrayStop = iface->xrayStopOwned(m_xrayToken);
-        if (!xrayStop.waitForFinished() || !xrayStop.returnValue())
+        m_xrayStopped = xrayStop.waitForFinished() && xrayStop.returnValue();
+        if (!m_xrayStopped)
             qWarning() << "Failed to stop xray";
         m_xrayToken = 0;
     });
@@ -158,6 +163,15 @@ void XrayProtocol::stop()
 
     setConnectionState(Vpn::ConnectionState::Disconnected);
 }
+
+#ifdef Q_OS_WIN
+bool XrayProtocol::stopForServerCheck()
+{
+    const auto process = m_tun2socksProcess;
+    stop();
+    return IpcClient::closeProcessForServerCheck(process) && m_xrayStopped;
+}
+#endif
 
 ErrorCode XrayProtocol::startTun2Socks()
 {

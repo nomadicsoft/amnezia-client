@@ -25,8 +25,10 @@
 #include "logger.h"
 #include "daemon/daemonerrors.h"
 
-#include "core/utils/protocolEnum.h"
 #include "core/protocols/protocolUtils.h"
+#include "core/utils/protocolEnum.h"
+#include <QDeadlineTimer>
+
 #include "core/utils/constants/configKeys.h"
 #include "core/utils/constants/protocolConstants.h"
 
@@ -279,6 +281,24 @@ void LocalSocketController::deactivate() {
   emit disconnected();
 }
 
+#ifdef Q_OS_WIN
+bool LocalSocketController::deactivateAndWait()
+{
+    if (m_socket->state() != QLocalSocket::ConnectedState)
+        return false;
+    m_deactivationResult.reset();
+    write({ { "type", "deactivate" }, { "confirm", true } });
+    QDeadlineTimer deadline(6000);
+    while (!m_deactivationResult && !deadline.hasExpired()) {
+        if (m_socket->bytesAvailable())
+            readData();
+        else if (!m_socket->waitForReadyRead(int(deadline.remainingTime())))
+            break;
+    }
+    return m_deactivationResult.value_or(false);
+}
+#endif
+
 void LocalSocketController::checkStatus() {
   logger.debug() << "Check status";
 
@@ -374,6 +394,13 @@ void LocalSocketController::parseCommand(const QByteArray& command) {
   QString type = typeValue.toString();
 
   logger.debug() << "Parse command:" << type;
+
+#ifdef Q_OS_WIN
+  if (type == "deactivated") {
+      m_deactivationResult = obj.value("success").toBool();
+      return;
+  }
+#endif
 
   if (m_daemonState == eInitializing && type == "status") {
     m_daemonState = eReady;

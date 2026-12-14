@@ -144,8 +144,7 @@ bool WireguardUtilsWindows::deleteInterface() {
   }
 
   m_firewall->disableKillSwitch();
-  m_tunnel.stop();
-  return true;
+  return m_tunnel.stop();
 }
 
 bool WireguardUtilsWindows::updatePeer(const InterfaceConfig& config) {

@@ -40,6 +40,7 @@ public:
 
     ErrorCode start() override;
     void stop() override;
+    bool stopForServerCheck() override;
 
     static QString tunnelName() { return "AmneziaVPN IKEv2"; }
 

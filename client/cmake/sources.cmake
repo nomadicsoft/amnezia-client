@@ -271,10 +271,20 @@ set(SOURCES ${SOURCES}
 
 if(WIN32)
     set(HEADERS ${HEADERS}
+        ${CLIENT_ROOT_DIR}/core/controllers/serverScan.h
+        ${CLIENT_ROOT_DIR}/core/network/tunnelCheckPackets.h
+        ${CLIENT_ROOT_DIR}/platforms/windows/tunnelNetwork.h
+        ${CLIENT_ROOT_DIR}/platforms/windows/tunnelProbe.h
+        ${CLIENT_ROOT_DIR}/platforms/windows/windowsServerScan.h
         ${CLIENT_ROOT_DIR}/core/protocols/ikev2VpnProtocolWindows.h
     )
 
     set(SOURCES ${SOURCES}
+        ${CLIENT_ROOT_DIR}/core/controllers/serverScan.cpp
+        ${CLIENT_ROOT_DIR}/core/network/tunnelCheckPackets.cpp
+        ${CLIENT_ROOT_DIR}/platforms/windows/tunnelNetwork.cpp
+        ${CLIENT_ROOT_DIR}/platforms/windows/tunnelProbe.cpp
+        ${CLIENT_ROOT_DIR}/platforms/windows/windowsServerScan.cpp
         ${CLIENT_ROOT_DIR}/core/protocols/ikev2VpnProtocolWindows.cpp
     )
 

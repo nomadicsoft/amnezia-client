@@ -20,6 +20,9 @@ public:
 
     ErrorCode start() override;
     void stop() override;
+#ifdef Q_OS_WIN
+    bool stopForServerCheck() override;
+#endif
 
 private:
     ErrorCode setupRouting();
@@ -41,6 +44,7 @@ private:
 
     // Owner token of the shared xray engine; a late stop with a stale token
     // won't kill an engine restarted by another consumer (e.g. the local proxy).
+    bool m_xrayStopped = true;
     qint64 m_xrayToken = 0;
 };
 

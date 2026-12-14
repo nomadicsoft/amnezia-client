@@ -1,4 +1,7 @@
 #include "coreController.h"
+#ifdef Q_OS_WIN
+    #include "core/controllers/serverScan.h"
+#endif
 
 #include <QCoreApplication>
 #include <QDirIterator>
@@ -186,6 +189,9 @@ void CoreController::initControllers()
 {
     m_connectionUiController = new ConnectionUiController(m_connectionController, m_serversController, this);
     setQmlContextProperty("ConnectionController", m_connectionUiController);
+#ifdef Q_OS_WIN
+    setQmlContextProperty("SelfHostedServerScan", m_connectionController->serverScan());
+#endif
 
     if (m_engine) {
         m_focusController = new FocusController(m_engine, this);

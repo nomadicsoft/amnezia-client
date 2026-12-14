@@ -93,7 +93,8 @@ void ConnectionUiController::onConnectionStateChanged(Vpn::ConnectionState state
     case Vpn::ConnectionState::Error: {
         m_isConnectionInProgress = false;
         m_connectionStateText = tr("Connect");
-        emit connectionErrorOccurred(getLastConnectionError());
+        if (!m_connectionController->isCheckingServers())
+            emit connectionErrorOccurred(getLastConnectionError());
         break;
     }
     case Vpn::ConnectionState::Unknown: {
@@ -123,6 +124,11 @@ QString ConnectionUiController::connectionStateText() const
 
 void ConnectionUiController::toggleConnection()
 {
+    if (m_connectionController->isCheckingServers()) {
+        closeConnection();
+        return;
+    }
+
     if (m_state == Vpn::ConnectionState::Preparing) {
         emit preparingConfig();
         return;

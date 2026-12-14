@@ -461,6 +461,15 @@ print('SONAME patch done.')
 endif()
 
 if(NOT ANDROID)
+    add_executable(test_server_checks
+        testServerChecks.cpp
+        ../core/controllers/serverScan.cpp
+        ../core/network/tunnelCheckPackets.cpp
+        ../platforms/windows/tunnelProbe.cpp
+    )
+    target_include_directories(test_server_checks PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
+    target_link_libraries(test_server_checks PRIVATE Qt6::Core Qt6::Network Qt6::Test)
+    add_test(NAME ServerChecksTest COMMAND test_server_checks)
     add_subdirectory(selfHostedAdmin)
     add_subdirectory(api)
 endif()

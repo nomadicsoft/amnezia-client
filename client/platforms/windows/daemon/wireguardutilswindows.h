@@ -11,6 +11,7 @@
 #include <QObject>
 #include <QPointer>
 
+#include "core/utils/constants/protocolConstants.h"
 #include "daemon/wireguardutils.h"
 #include "windowsroutemonitor.h"
 #include "windowstunnelservice.h"
@@ -30,7 +31,10 @@ class WireguardUtilsWindows final : public WireguardUtils {
   QString interfaceName() override {
     return WireguardUtilsWindows::s_interfaceName();
   }
-  static const QString s_interfaceName() { return "AmneziaVPN"; }
+  static const QString s_interfaceName()
+  {
+      return amnezia::protocols::wireguard::windowsInterfaceName;
+  }
   bool addInterface(const InterfaceConfig& config) override;
   bool deleteInterface() override;
 

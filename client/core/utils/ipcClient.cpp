@@ -72,3 +72,15 @@ QSharedPointer<IpcProcessInterfaceReplica> IpcClient::CreatePrivilegedProcess()
         return nullptr;
     });
 }
+
+#ifdef Q_OS_WIN
+bool IpcClient::closeProcessForServerCheck(const QSharedPointer<IpcProcessInterfaceReplica> &process)
+{
+    if (!process)
+        return true;
+    process->close();
+    // QProcess::close waits for exit. A reply on the same replica confirms the service processed close().
+    auto barrier = process->waitForFinished(0);
+    return barrier.waitForFinished(3000) && barrier.error() == QRemoteObjectPendingCall::NoError;
+}
+#endif

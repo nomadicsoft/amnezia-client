@@ -19,6 +19,8 @@
 
 using namespace amnezia;
 
+class ServerScan;
+
 class ConnectionController : public QObject
 {
     Q_OBJECT
@@ -36,7 +38,14 @@ public:
 
     ErrorCode isConnectionSupported(const QString &serverId) const;
 
-    ErrorCode openConnection(const QString &serverId);
+    ErrorCode openConnection(const QString &serverId, quint64 attempt = 0);
+    bool isCheckingServers() const;
+#ifdef Q_OS_WIN
+    ServerScan *serverScan() const
+    {
+        return m_serverScan;
+    }
+#endif
 
     void closeConnection();
 
@@ -65,7 +74,8 @@ public:
 
 signals:
     void connectionStateChanged(Vpn::ConnectionState state);
-    void openConnectionRequested(const QString &serverId, DockerContainer container, const QJsonObject &vpnConfiguration);
+    void openConnectionRequested(const QString &serverId, DockerContainer container,
+                                 const QJsonObject &vpnConfiguration, quint64 attempt);
     void closeConnectionRequested();
     void killSwitchModeChangedRequested(bool enabled);
 
@@ -79,6 +89,9 @@ private:
     SecureServersRepository* m_serversRepository;
     SecureAppSettingsRepository* m_appSettingsRepository;
     VpnConnection* m_vpnConnection;
+#ifdef Q_OS_WIN
+    ServerScan *m_serverScan = nullptr;
+#endif
 };
 
 #endif

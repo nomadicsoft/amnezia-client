@@ -1,0 +1,348 @@
+#include <QFile>
+#include <QNetworkDatagram>
+#include <QNetworkProxy>
+#include <QProcess>
+#include <QScopeGuard>
+#include <QSslConfiguration>
+#include <QSslKey>
+#include <QSslSocket>
+#include <QStandardPaths>
+#include <QTcpServer>
+#include <QTemporaryDir>
+#include <QUdpSocket>
+#include <QtEndian>
+#include <QtTest>
+#include <memory>
+
+#include "core/controllers/serverScan.h"
+#include "core/network/tunnelCheckPackets.h"
+#include "platforms/windows/tunnelProbe.h"
+
+namespace
+{
+    const QHostAddress resolver("127.0.0.1");
+    const QHostAddress destination("127.0.0.2");
+    bool tunnelRoute = true;
+    int binds = 0;
+
+    QByteArray answer(QByteArray query)
+    {
+        query[2] = char(0x81);
+        query[3] = char(0x80);
+        query[7] = 1;
+        return query + QByteArray::fromHex("c00c000100010000003c00047f000002");
+    }
+
+    struct ScanRun
+    {
+        ServerScan scan;
+        QSignalSpy opens { &scan, &ServerScan::openProfile };
+        QSignalSpy stops { &scan, &ServerScan::stopTunnel };
+        QSignalSpy probes { &scan, &ServerScan::checkTunnel };
+
+        void acknowledge()
+        {
+            scan.stopped(stops.last()[0].toULongLong(), true);
+        }
+        quint64 attempt() const
+        {
+            return opens.last()[1].toULongLong();
+        }
+    };
+
+    class HttpsServer : public QTcpServer
+    {
+    public:
+        QSslCertificate certificate;
+        QSslKey key;
+        QList<QByteArray> requests;
+        bool stallFirst = false;
+
+        void incomingConnection(qintptr descriptor) override
+        {
+            auto *socket = new QSslSocket(this);
+            if (!socket->setSocketDescriptor(descriptor)) {
+                delete socket;
+                return;
+            }
+            socket->setLocalCertificate(certificate);
+            socket->setPrivateKey(key);
+            auto buffer = std::make_shared<QByteArray>();
+            connect(socket, &QSslSocket::readyRead, this, [this, socket, buffer] {
+                buffer->append(socket->readAll());
+                if (!buffer->contains("\r\n\r\n"))
+                    return;
+                requests.append(*buffer);
+                const bool first = buffer->contains("Host: one.test\r\n");
+                if (first && stallFirst)
+                    return;
+                const QByteArray body = first ? "captive" : "OK\n";
+                socket->write("HTTP/1.0 200 OK\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+                socket->disconnectFromHost();
+            });
+            connect(socket, &QSslSocket::disconnected, socket, &QObject::deleteLater);
+            socket->startServerEncryption();
+        }
+    };
+}
+
+TunnelNetwork::Interface TunnelNetwork::find(const QString &, const QString &, const QStringList &)
+{
+    return { 7, 9, resolver, { resolver } };
+}
+
+bool TunnelNetwork::Interface::routes(const QHostAddress &target) const
+{
+    return target == resolver || (target == destination && tunnelRoute);
+}
+
+bool TunnelNetwork::Interface::bind(QAbstractSocket &socket) const
+{
+    ++binds;
+    socket.setProxy(QNetworkProxy::NoProxy);
+    return socket.bind(source, 0);
+}
+
+bool TunnelNetwork::Interface::isBound(const QAbstractSocket &socket) const
+{
+    return socket.localAddress() == source;
+}
+
+class ServerChecksTest : public QObject
+{
+    Q_OBJECT
+private slots:
+    void sequenceAndRestore()
+    {
+        ScanRun run;
+        run.scan.begin({ "timeout", "offline", "healthy" }, "original");
+        QCOMPARE(run.opens.size(), 0);
+        run.acknowledge();
+        const auto old = run.attempt();
+        QVERIFY(QMetaObject::invokeMethod(&run.scan, "timedOut"));
+        QCOMPARE(run.opens.size(), 1);
+        run.scan.connected(old, "unused");
+        QCOMPARE(run.probes.size(), 0);
+        run.acknowledge();
+        QCOMPARE(run.opens.last()[0].toString(), "offline");
+        run.scan.connected(run.attempt(), "10.0.0.2");
+        run.scan.checked(old, ServerScan::Outcome::Working);
+        QCOMPARE(run.stops.size(), 2);
+        run.scan.checked(run.attempt(), ServerScan::Outcome::HttpsFailed);
+        run.acknowledge();
+        QCOMPARE(run.opens.last()[0].toString(), "healthy");
+        run.scan.connected(run.attempt(), "10.0.0.3");
+        run.scan.checked(run.attempt(), ServerScan::Outcome::Working);
+        run.acknowledge();
+        QCOMPARE(run.opens.last()[0].toString(), "original");
+        run.scan.connected(run.attempt(), "10.0.0.4");
+        QVERIFY(!run.scan.running());
+        QCOMPARE(run.scan.results()["timeout"], "Tunnel connection timed out");
+        QCOMPARE(run.scan.results()["offline"], "Connected · HTTPS failed or stalled");
+        QCOMPARE(run.scan.results()["healthy"], "Working · internet verified");
+    }
+
+    void interruption_data()
+    {
+        QTest::addColumn<QString>("reason");
+        QTest::addColumn<bool>("restore");
+        QTest::newRow("cancel") << "cancel" << true;
+        QTest::newRow("network changed") << "network" << true;
+        QTest::newRow("explicit disconnect") << "disconnect" << false;
+    }
+
+    void interruption()
+    {
+        QFETCH(QString, reason);
+        QFETCH(bool, restore);
+        ScanRun run;
+        run.scan.begin({ "a", "b" }, "original");
+        run.acknowledge();
+        const auto token = run.attempt();
+        run.scan.connected(token, "10.0.0.1");
+        if (reason == "cancel")
+            run.scan.cancel();
+        else if (reason == "network")
+            run.scan.networkChanged();
+        else
+            run.scan.manualDisconnect();
+        run.scan.checked(token, ServerScan::Outcome::Working);
+        run.acknowledge();
+        QCOMPARE(run.opens.size(), restore ? 2 : 1);
+        if (restore) {
+            QCOMPARE(run.opens.last()[0].toString(), "original");
+            run.scan.connectionFailed(run.attempt());
+            run.acknowledge();
+            QVERIFY(run.scan.status().contains("could not be restored"));
+        }
+        QVERIFY(!run.scan.running());
+        QCOMPARE(run.scan.results()["a"], "Interrupted");
+        QCOMPARE(run.scan.results()["b"], "Untested");
+    }
+
+    void disconnectFailure()
+    {
+        ScanRun run;
+        run.scan.begin({ "a", "b" }, "original");
+        run.scan.stopped(run.stops.last()[0].toULongLong(), false);
+        QVERIFY(!run.scan.running());
+        QCOMPARE(run.opens.size(), 0);
+        QVERIFY(run.scan.status().contains("could not be restored"));
+    }
+
+    void explicitDisconnectDuringRestoration()
+    {
+        ScanRun run;
+        run.scan.begin({ "a" }, "original");
+        run.acknowledge();
+        run.scan.connectionFailed(run.attempt());
+        run.acknowledge();
+        const auto restoration = run.attempt();
+        run.scan.manualDisconnect();
+        run.scan.connected(restoration, "10.0.0.1");
+        run.acknowledge();
+        QCOMPARE(run.opens.size(), 2);
+        QVERIFY(!run.scan.running());
+        QVERIFY(run.scan.status().contains("Disconnected"));
+    }
+
+    void originallyDisconnected()
+    {
+        ScanRun run;
+        run.scan.begin({ "a" }, { });
+        run.acknowledge();
+        run.scan.connectionFailed(run.attempt());
+        run.acknowledge();
+        QCOMPARE(run.opens.size(), 1);
+        QVERIFY(!run.scan.running());
+        QCOMPARE(run.scan.results()["a"], "Could not establish the tunnel");
+    }
+
+    void packets()
+    {
+        const auto query = TunnelCheckPackets::dnsQuestion(65520, "one.test");
+        const auto response = answer(query);
+        QCOMPARE(TunnelCheckPackets::dnsAnswers(response, 65520, "one.test"), QList<QHostAddress>({ destination }));
+        QVERIFY(TunnelCheckPackets::dnsAnswers(response, 1, "one.test").isEmpty());
+        QVERIFY(TunnelCheckPackets::dnsAnswers(response, 65520, "two.test").isEmpty());
+        for (int i = 0; i < response.size(); ++i)
+            QVERIFY(TunnelCheckPackets::dnsAnswers(response.left(i), 65520, "one.test").isEmpty());
+        QVERIFY(TunnelCheckPackets::completeResponse("HTTP/1.0 200 OK\r\nContent-Length: 3\r\n\r\nOK\n", "OK\n"));
+        QVERIFY(!TunnelCheckPackets::completeResponse("HTTP/1.0 302 Moved\r\n\r\nOK\n", "OK\n"));
+        QVERIFY(!TunnelCheckPackets::completeResponse("HTTP/1.0 200 OK\r\nContent-Length: 8\r\n\r\nOK\n", "OK\n"));
+        QVERIFY(!TunnelCheckPackets::completeResponse("HTTP/1.0 200 OK\r\n\r\nlogin", "OK\n"));
+    }
+
+    void probe_data()
+    {
+        QTest::addColumn<QString>("scenario");
+        for (auto name : { "fallback", "stall", "split route", "dns down", "untrusted TLS", "TCP DNS", "cancelled" })
+            QTest::newRow(name) << QString(name);
+    }
+
+    void probe()
+    {
+        QFETCH(QString, scenario);
+        tunnelRoute = scenario != "split route";
+        binds = 0;
+        QUdpSocket dns;
+        QVERIFY(dns.bind(resolver, 0));
+        int questions = 0;
+        connect(&dns, &QUdpSocket::readyRead, this, [&] {
+            while (dns.hasPendingDatagrams()) {
+                const auto packet = dns.receiveDatagram();
+                ++questions;
+                if (scenario == "TCP DNS") {
+                    auto truncated = packet.data();
+                    truncated[2] = char(0x83);
+                    dns.writeDatagram(packet.makeReply(truncated));
+                } else if (scenario != "dns down") {
+                    dns.writeDatagram(packet.makeReply(answer(packet.data())));
+                }
+            }
+        });
+
+        QTcpServer tcpDns;
+        int tcpQuestions = 0;
+        if (scenario == "TCP DNS") {
+            QVERIFY(tcpDns.listen(resolver, dns.localPort()));
+            connect(&tcpDns, &QTcpServer::newConnection, this, [&] {
+                auto *peer = tcpDns.nextPendingConnection();
+                connect(peer, &QTcpSocket::readyRead, peer, [peer, &tcpQuestions] {
+                    if (peer->bytesAvailable() < 2)
+                        return;
+                    const auto size = qFromBigEndian<quint16>(peer->peek(2).constData());
+                    if (peer->bytesAvailable() < size + 2)
+                        return;
+                    peer->skip(2);
+                    ++tcpQuestions;
+                    const auto data = answer(peer->read(size));
+                    QByteArray length(2, '\0');
+                    qToBigEndian(quint16(data.size()), length.data());
+                    peer->write(length + data);
+                });
+            });
+        }
+
+        HttpsServer https;
+        const bool needsTls =
+                scenario == "fallback" || scenario == "stall" || scenario == "untrusted TLS" || scenario == "TCP DNS";
+        const auto originalTls = QSslConfiguration::defaultConfiguration();
+        const auto restoreTls = qScopeGuard([&] { QSslConfiguration::setDefaultConfiguration(originalTls); });
+        QTemporaryDir dir;
+        if (needsTls) {
+            const auto openssl = QStandardPaths::findExecutable("openssl");
+            if (openssl.isEmpty() || !QSslSocket::supportsSsl())
+                QSKIP("Local TLS fixture needs openssl and a Qt TLS backend");
+            QProcess cert;
+            cert.setWorkingDirectory(dir.path());
+            cert.start(openssl,
+                       { "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=one.test", "-addext",
+                         "subjectAltName=DNS:one.test,DNS:two.test", "-keyout", "key.pem", "-out", "cert.pem" });
+            QVERIFY(cert.waitForFinished(10000));
+            QCOMPARE(cert.exitCode(), 0);
+            QFile certFile(dir.filePath("cert.pem")), keyFile(dir.filePath("key.pem"));
+            QVERIFY(certFile.open(QIODevice::ReadOnly) && keyFile.open(QIODevice::ReadOnly));
+            https.certificate = QSslCertificate(&certFile);
+            https.key = QSslKey(&keyFile, QSsl::Rsa);
+            if (scenario != "untrusted TLS") {
+                auto config = originalTls;
+                config.addCaCertificate(https.certificate);
+                QSslConfiguration::setDefaultConfiguration(config);
+            }
+        }
+        QVERIFY(https.listen(destination, 0));
+        https.stallFirst = scenario == "stall";
+        TunnelProbe probe({ { "one.test", "/check", "OK\n" }, { "two.test", "/check", "OK\n" } }, dns.localPort(),
+                          https.serverPort());
+        QSignalSpy finished(&probe, &TunnelProbe::finished);
+        probe.start("test", "10.0.0.1", { });
+        if (scenario == "cancelled") {
+            probe.cancel();
+            QTest::qWait(50);
+            QCOMPARE(finished.size(), 0);
+            QCOMPARE(https.requests.size(), 0);
+            return;
+        }
+        QTRY_COMPARE_WITH_TIMEOUT(finished.size(), 1, 12000);
+        QCOMPARE(questions, 2);
+        QCOMPARE(tcpQuestions, scenario == "TCP DNS" ? 2 : 0);
+        const auto outcome = finished.first().first().value<ServerScan::Outcome>();
+        if (scenario == "split route") {
+            QCOMPARE(outcome, ServerScan::Outcome::Inconclusive);
+            QCOMPARE(binds, 2);
+            QCOMPARE(https.requests.size(), 0);
+        } else if (scenario == "dns down") {
+            QCOMPARE(outcome, ServerScan::Outcome::DnsFailed);
+        } else if (scenario == "untrusted TLS") {
+            QCOMPARE(outcome, ServerScan::Outcome::HttpsFailed);
+            QCOMPARE(https.requests.size(), 0);
+        } else {
+            QCOMPARE(outcome, ServerScan::Outcome::Working);
+            QCOMPARE(https.requests.size(), 2);
+        }
+    }
+};
+
+QTEST_GUILESS_MAIN(ServerChecksTest)
+#include "testServerChecks.moc"

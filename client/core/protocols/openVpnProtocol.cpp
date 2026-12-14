@@ -1,10 +1,11 @@
 #include <QCoreApplication>
 #include <QFileInfo>
+#include <QNetworkInterface>
 #include <QProcess>
 #include <QRandomGenerator>
+#include <QRegularExpression>
 #include <QTcpServer>
 #include <QTcpSocket>
-#include <QNetworkInterface>
 
 #include "core/utils/networkUtilities.h"
 #include "ipc.h"
@@ -82,6 +83,14 @@ void OpenVpnProtocol::stop()
         setConnectionState(Vpn::ConnectionState::Disconnected);
     }
 }
+
+#ifdef Q_OS_WIN
+bool OpenVpnProtocol::stopForServerCheck()
+{
+    stop();
+    return IpcClient::closeProcessForServerCheck(m_openVpnProcess);
+}
+#endif
 
 ErrorCode OpenVpnProtocol::prepare()
 {
@@ -308,6 +317,18 @@ void OpenVpnProtocol::onReadyReadDataFromManagementServer()
             qDebug().noquote() << line;
         }
 
+#ifdef Q_OS_WIN
+        if (line.startsWith(">LOG:") && line.contains("] opened", Qt::CaseInsensitive)) {
+            static const QRegularExpression device(
+                    R"((?:TAP-WIN32|TAP-Windows6|Wintun|ovpn-dco) device \[([^\]]+)\] opened)",
+                    QRegularExpression::CaseInsensitiveOption);
+            const auto match = device.match(line);
+            if (match.hasMatch()) {
+                m_vpnAdapterName = match.captured(1);
+                emit tunnelAddressesUpdated(m_vpnGateway, m_vpnLocalAddress);
+            }
+        }
+#endif
         if (line.contains(">INFO:OpenVPN Management Interface")) {
             sendInitialData();
         } else if (line.startsWith(">STATE")) {
@@ -370,6 +391,7 @@ void OpenVpnProtocol::updateVpnGateway(const QString &line)
             if (l.split(" ").size() == 3) {
                 m_vpnLocalAddress = l.split(" ").at(1);
                 m_vpnGateway = l.split(" ").at(2);
+                emit tunnelAddressesUpdated(m_vpnGateway, m_vpnLocalAddress);
 #ifdef Q_OS_WIN
                 QThread::msleep(300);
                 IpcClient::withInterface([&](QSharedPointer<IpcInterfaceReplica> iface) {
