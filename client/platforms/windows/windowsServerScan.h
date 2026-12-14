@@ -1,5 +1,8 @@
 #pragma once
 
+#include <QPointer>
+#include <QProcess>
+
 #include "core/controllers/connectionController.h"
 #include "tunnelProbe.h"
 
@@ -10,12 +13,28 @@ public:
                       SecureAppSettingsRepository *settings);
 
 private:
+    void startScan(bool inBackground);
+    void checkBackground(const QString &id, quint64 token);
     void checkNetwork();
+    void updateTimer();
+    void cancelBackground();
+    bool appSplitActive() const;
+    bool splitActive() const;
+    ConnectionController *m_controller;
+    SecureServersRepository *m_servers;
+    SecureAppSettingsRepository *m_settings;
     QTimer m_networkTimer;
     TunnelProbe m_probe;
+    QPointer<QProcess> m_helper;
     quint64 m_probeAttempt = 0;
+    quint64 m_activeAttempt = 0;
+    bool m_viewing = false;
+    bool m_activeUsesWg = false;
     QByteArray m_network;
+    QByteArray m_activePeer;
+    QString m_openingServer;
     QString m_activeServer;
+    QString m_activeAddress;
     QString m_adapter;
     QStringList m_dns;
     Vpn::ConnectionState m_connectionState = Vpn::Disconnected;

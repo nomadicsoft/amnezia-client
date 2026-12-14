@@ -112,6 +112,53 @@ class ServerChecksTest : public QObject
 {
     Q_OBJECT
 private slots:
+    void backgroundDoesNotTakeOverConnection()
+    {
+        ScanRun run;
+        QSignalSpy checks(&run.scan, &ServerScan::checkBackgroundProfile);
+        QSignalSpy ended(&run.scan, &ServerScan::ended);
+        run.scan.observeNetwork("wifi");
+        run.scan.beginBackground({ "active", "candidate" });
+        QVERIFY(run.scan.background());
+        QCOMPARE(checks.size(), 1);
+        const auto first = checks.first()[1].toULongLong();
+        run.scan.checked(first, ServerScan::Outcome::Working);
+        QTRY_COMPARE(checks.size(), 2);
+        const auto second = checks.last()[1].toULongLong();
+        run.scan.checked(first, ServerScan::Outcome::Working);
+        run.scan.checked(second, ServerScan::Outcome::HttpsFailed);
+        QTRY_VERIFY(!run.scan.running());
+        QCOMPARE(run.opens.size(), 0);
+        QCOMPARE(run.stops.size(), 0);
+        QCOMPARE(ended.size(), 0);
+        const auto wifi = run.scan.results();
+        QVERIFY(wifi.value("active").toString().contains("internet verified"));
+        QVERIFY(wifi.value("candidate").toString().contains("HTTPS failed"));
+        run.scan.observeNetwork("ethernet");
+        QVERIFY(run.scan.results().isEmpty());
+        run.scan.observeNetwork("wifi");
+        QCOMPARE(run.scan.results(), wifi);
+    }
+
+    void cancelBackgroundWithLateResult()
+    {
+        ScanRun run;
+        QSignalSpy checks(&run.scan, &ServerScan::checkBackgroundProfile);
+        run.scan.beginBackground({ "one", "two" });
+        const auto first = checks.first()[1].toULongLong();
+        run.scan.cancel();
+        QVERIFY(!run.scan.running());
+        run.scan.beginBackground({ "other" });
+        run.scan.checked(first, ServerScan::Outcome::Working);
+        QVERIFY(run.scan.running());
+        run.scan.networkChanged();
+        QVERIFY(!run.scan.running());
+        QVERIFY(run.scan.results().value("other").toString().contains("Interrupted"));
+        QCOMPARE(run.opens.size(), 0);
+        QCOMPARE(run.stops.size(), 0);
+        QCOMPARE(checks.size(), 2);
+    }
+
     void sequenceAndRestore()
     {
         ScanRun run;

@@ -216,7 +216,7 @@ ErrorCode ConnectionController::prepareConnection(const QString &serverId,
 bool ConnectionController::isCheckingServers() const
 {
 #ifdef Q_OS_WIN
-    return m_serverScan->running();
+    return m_serverScan->running() && !m_serverScan->background();
 #else
     return false;
 #endif

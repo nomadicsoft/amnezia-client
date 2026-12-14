@@ -258,6 +258,16 @@ else()
     qt_finalize_target(${PROJECT})
 endif()
 
+if(WIN32)
+    find_package(awg-probe CONFIG REQUIRED)
+    add_custom_command(TARGET ${PROJECT} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_FILE:amnezia::awg-probe> $<TARGET_FILE_DIR:${PROJECT}>
+        VERBATIM)
+    install(FILES $<TARGET_FILE:amnezia::awg-probe>
+        DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT AmneziaVPN)
+endif()
+
 install(TARGETS ${PROJECT}
     DESTINATION ${CMAKE_INSTALL_BINDIR}
     RUNTIME_DEPENDENCY_SET client_deps

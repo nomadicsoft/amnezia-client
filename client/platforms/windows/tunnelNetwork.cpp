@@ -7,6 +7,7 @@
 
 #include <QNetworkProxy>
 #include <algorithm>
+#include <limits>
 #include <vector>
 
 namespace
@@ -122,6 +123,40 @@ bool TunnelNetwork::Interface::isBound(const QAbstractSocket &socket) const
             && ntohl(selected) == index;
 }
 
+quint32 TunnelNetwork::physicalInterface(const QHostAddress &endpoint)
+{
+    if (endpoint.protocol() != QAbstractSocket::IPv4Protocol || endpoint.isLoopback() || endpoint.isMulticast()
+        || endpoint == QHostAddress::AnyIPv4 || endpoint == QHostAddress::Broadcast)
+        return 0;
+    SOCKADDR_INET remote { };
+    remote.Ipv4.sin_family = AF_INET;
+    remote.Ipv4.sin_addr.s_addr = htonl(endpoint.toIPv4Address());
+    quint32 index = 0;
+    int prefix = -1;
+    quint64 metric = std::numeric_limits<quint64>::max();
+    const auto buffer = adapters();
+    for (auto *a = reinterpret_cast<const IP_ADAPTER_ADDRESSES *>(buffer.data()); a; a = a->Next) {
+        bool isHardware;
+        if (a->OperStatus != IfOperStatusUp || !a->FirstGatewayAddress || !hardware(*a, isHardware) || !isHardware)
+            continue;
+        MIB_IPFORWARD_ROW2 route { };
+        SOCKADDR_INET source { };
+        if (GetBestRoute2(nullptr, a->IfIndex, nullptr, &remote, 0, &route, &source) != NO_ERROR
+            || route.InterfaceIndex != a->IfIndex || source.si_family != AF_INET || !source.Ipv4.sin_addr.s_addr)
+            continue;
+        const int length = route.DestinationPrefix.PrefixLength;
+        const quint64 cost = quint64(route.Metric) + a->Ipv4Metric;
+        if (length > prefix || (length == prefix && cost < metric)) {
+            index = a->IfIndex;
+            prefix = length;
+            metric = cost;
+        } else if (length == prefix && cost == metric) {
+            index = 0;
+        }
+    }
+    return index;
+}
+
 QByteArray TunnelNetwork::physicalNetwork()
 {
     QList<QByteArray> links;
@@ -130,7 +165,7 @@ QByteArray TunnelNetwork::physicalNetwork()
         bool isHardware;
         if (a->OperStatus != IfOperStatusUp || !a->FirstGatewayAddress || !hardware(*a, isHardware) || !isHardware)
             continue;
-        QList<QByteArray> parts { QByteArray::number(a->Luid.Value),
+        QList<QByteArray> parts { QByteArray::number(a->Luid.Value), QByteArray::number(a->Ipv4Metric),
                                   QByteArray(reinterpret_cast<const char *>(&a->NetworkGuid), sizeof(GUID)).toHex() };
         for (auto *g = a->FirstGatewayAddress; g; g = g->Next)
             parts.append(QHostAddress(g->Address.lpSockaddr).toString().toLatin1());

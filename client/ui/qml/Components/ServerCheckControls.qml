@@ -13,14 +13,24 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.leftMargin: 16
         Layout.rightMargin: 16
-        variant: ButtonType.Secondary
-        text: root.scan && root.scan.running ? qsTr("Cancel server checks") : qsTr("Check servers")
+        variant: root.scan && root.scan.running ? ButtonType.Secondary : ButtonType.Primary
+        text: root.scan && root.scan.running ? qsTr("Cancel server checks") : qsTr("Check in background")
         onClicked: {
             if (root.scan.running)
                 root.scan.cancel()
             else
-                root.scan.start()
+                root.scan.startBackground()
         }
+    }
+
+    ButtonType {
+        Layout.fillWidth: true
+        Layout.leftMargin: 16
+        Layout.rightMargin: 16
+        visible: !!root.scan && !root.scan.running
+        variant: ButtonType.Secondary
+        text: qsTr("Check by switching connections")
+        onClicked: root.scan.start()
     }
 
     BodyTextType {

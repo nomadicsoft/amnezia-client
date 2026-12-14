@@ -1,5 +1,8 @@
 #include "serverScan.h"
 
+#include <QDateTime>
+#include <QLocale>
+
 ServerScan::ServerScan(QObject *parent) : QObject(parent)
 {
     m_deadline.setSingleShot(true);
@@ -12,6 +15,12 @@ void ServerScan::start()
         emit startRequested();
 }
 
+void ServerScan::startBackground()
+{
+    if (!running())
+        emit backgroundStartRequested();
+}
+
 void ServerScan::unavailable(const QString &reason)
 {
     m_results.clear();
@@ -19,23 +28,95 @@ void ServerScan::unavailable(const QString &reason)
     emit changed();
 }
 
-void ServerScan::begin(const QStringList &profiles, const QString &previousConnection)
+bool ServerScan::prepare(const QStringList &profiles)
 {
     if (running())
-        return;
+        return false;
     m_profiles = profiles;
     m_results.clear();
     if (profiles.isEmpty()) {
         unavailable(tr("No saved self-hosted servers to check."));
-        return;
+        return false;
     }
     for (const auto &profile : profiles)
         m_results.insert(profile, tr("Untested"));
     m_index = -1;
     m_reason.clear();
+    return true;
+}
+
+void ServerScan::begin(const QStringList &profiles, const QString &previousConnection)
+{
+    if (!prepare(profiles))
+        return;
     m_restoreId = previousConnection;
     m_status = tr("Starting server checks…");
     stop();
+}
+
+void ServerScan::beginBackground(const QStringList &profiles)
+{
+    if (!prepare(profiles))
+        return;
+    m_phase = Phase::BackgroundNext;
+    nextBackground();
+}
+
+void ServerScan::nextBackground()
+{
+    if (m_phase != Phase::BackgroundNext)
+        return;
+    if (++m_index == m_profiles.size()) {
+        m_reason = tr("Background checks complete.");
+        finish();
+        return;
+    }
+    m_phase = Phase::Background;
+    const auto token = ++m_token;
+    m_status = tr("Checking server %1 of %2 in the background…").arg(m_index + 1).arg(m_profiles.size());
+    m_results[m_profiles.at(m_index)] = tr("Checking…");
+    m_deadline.start(22000);
+    emit changed();
+    if (isCurrent(token))
+        emit checkBackgroundProfile(m_profiles.at(m_index), token);
+}
+
+void ServerScan::backgroundResult(quint64 token, const QString &result)
+{
+    if (m_phase != Phase::Background || token != m_token)
+        return;
+    m_deadline.stop();
+    const auto id = m_profiles.at(m_index);
+    const auto when = QLocale().toString(QDateTime::currentDateTime(), QLocale::ShortFormat);
+    m_results[id] = tr("%1 · %2").arg(result, when);
+    if (!m_networkKey.isEmpty()) {
+        if (!m_networkResults.contains(m_networkKey))
+            m_networkResults.insert(m_networkKey, new QVariantMap);
+        m_networkResults.object(m_networkKey)->insert(id, m_results[id]);
+    }
+    m_phase = Phase::BackgroundNext;
+    emit cancelCheck();
+    emit changed();
+    QTimer::singleShot(0, this, [this, token] {
+        if (isCurrent(token))
+            nextBackground();
+    });
+}
+
+void ServerScan::observeNetwork(const QByteArray &network)
+{
+    if (network == m_networkKey)
+        return;
+    const bool interrupted = running();
+    networkChanged();
+    m_networkKey = network;
+    if (!running()) {
+        const auto saved = m_networkResults.object(network);
+        m_results = saved ? *saved : QVariantMap();
+        if (!interrupted)
+            m_status.clear();
+        emit changed();
+    }
 }
 
 void ServerScan::stop()
@@ -107,14 +188,19 @@ void ServerScan::record(const QString &result)
 
 void ServerScan::checked(quint64 token, Outcome outcome)
 {
-    if (token != m_token || m_phase != Phase::Checking)
+    if (token != m_token || (m_phase != Phase::Checking && m_phase != Phase::Background))
         return;
+    QString result;
     switch (outcome) {
-    case Outcome::Working: record(tr("Working · internet verified")); break;
-    case Outcome::DnsFailed: record(tr("Connected · DNS failed")); break;
-    case Outcome::HttpsFailed: record(tr("Connected · HTTPS failed or stalled")); break;
-    case Outcome::Inconclusive: record(tr("Inconclusive · could not verify the tunnel route")); break;
+    case Outcome::Working: result = tr("Working · internet verified"); break;
+    case Outcome::DnsFailed: result = tr("Connected · DNS failed"); break;
+    case Outcome::HttpsFailed: result = tr("Connected · HTTPS failed or stalled"); break;
+    case Outcome::Inconclusive: result = tr("Inconclusive · could not verify the tunnel route"); break;
     }
+    if (background())
+        backgroundResult(token, result);
+    else
+        record(result);
 }
 
 void ServerScan::connectionFailed(quint64 token, const QString &reason)
@@ -134,7 +220,9 @@ void ServerScan::connectionFailed(quint64 token, const QString &reason)
 
 void ServerScan::timedOut()
 {
-    if (m_phase == Phase::Connecting)
+    if (m_phase == Phase::Background)
+        backgroundResult(m_token, tr("Background check timed out"));
+    else if (m_phase == Phase::Connecting)
         record(tr("Tunnel connection timed out"));
     else if (m_phase == Phase::Restoring)
         connectionFailed(m_token);
@@ -146,11 +234,15 @@ void ServerScan::interrupt(const QString &reason)
 {
     if (!running())
         return;
-    if (m_phase == Phase::Connecting || m_phase == Phase::Checking)
+    if (m_phase == Phase::Background || m_phase == Phase::Connecting || m_phase == Phase::Checking)
         m_results[m_profiles.at(m_index)] = tr("Interrupted");
     m_reason = reason;
     m_status = reason;
-    if (m_phase != Phase::Stopping)
+    if (background()) {
+        ++m_token;
+        emit cancelCheck();
+        finish();
+    } else if (m_phase != Phase::Stopping)
         stop();
     else
         emit changed();
@@ -177,8 +269,10 @@ void ServerScan::manualDisconnect()
 void ServerScan::finish()
 {
     m_deadline.stop();
+    const bool foreground = !background();
     m_phase = Phase::Idle;
     m_status = m_reason;
-    emit ended();
+    if (foreground)
+        emit ended();
     emit changed();
 }
