@@ -1,8 +1,9 @@
 #include "coreController.h"
 #ifdef Q_OS_WIN
-    #include <QNetworkAccessManager>
     #include "core/controllers/cloudAccount.h"
+    #include "core/controllers/cloudServerImport.h"
     #include "core/controllers/serverScan.h"
+    #include <QNetworkAccessManager>
 #endif
 
 #include <QCoreApplication>
@@ -200,6 +201,10 @@ void CoreController::initControllers()
                     m_settings->remove("CloudAccount/session");
                 else
                     m_settings->setValue("CloudAccount/session", session);
+            },
+            [this](const QUrl &origin, const QString &id, const QString &name, const QJsonObject &profile) {
+                return cloudServerImport::append(origin, id, name, profile, *m_importCoreController,
+                                                 *m_serversRepository, *m_settings);
             },
             this);
     setQmlContextProperty("CloudAccountController", cloudAccount);
