@@ -465,6 +465,10 @@ if(WIN32)
     target_include_directories(test_cloud_account PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
     target_link_libraries(test_cloud_account PRIVATE Qt6::Gui Qt6::Network Qt6::NetworkAuth Qt6::Test)
     add_test(NAME CloudAccountTest COMMAND test_cloud_account)
+
+    add_executable(test_cloud_server_import testCloudServerImport.cpp)
+    target_link_libraries(test_cloud_server_import PRIVATE Qt6::Test test_common)
+    add_test(NAME CloudServerImportTest COMMAND test_cloud_server_import)
 endif()
 
 if(NOT ANDROID)

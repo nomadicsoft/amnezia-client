@@ -1,7 +1,10 @@
 #ifndef CLOUDACCOUNT_H
 #define CLOUDACCOUNT_H
 
+#include "cloudServerImport.h"
+
 #include <QObject>
+#include <QStringList>
 #include <QTimer>
 #include <QUrl>
 #include <QVariantMap>
@@ -20,11 +23,16 @@ class CloudAccount : public QObject
     Q_PROPERTY(bool hasSession READ hasSession NOTIFY changed)
     Q_PROPERTY(QString userName READ userName NOTIFY changed)
     Q_PROPERTY(QString teamName READ teamName NOTIFY changed)
+    Q_PROPERTY(bool pulling READ pulling NOTIFY changed)
+    Q_PROPERTY(QString pullMessage READ pullMessage NOTIFY changed)
+    Q_PROPERTY(QUrl launchUrl READ launchUrl NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)
 
 public:
     using SessionWriter = std::function<void(const QVariantMap &)>;
-    CloudAccount(QNetworkAccessManager *network, SessionWriter save, QObject *parent = nullptr);
+    using ServerImporter =
+            std::function<cloudServerImport::Result(const QUrl &, const QString &, const QString &, const QJsonObject &)>;
+    CloudAccount(QNetworkAccessManager *network, SessionWriter save, ServerImporter importer, QObject *parent = nullptr);
     void restore(const QVariantMap &session);
 
     bool busy() const
@@ -33,7 +41,7 @@ public:
     }
     bool canCancel() const
     {
-        return m_state == SigningIn && !hasSession();
+        return m_state == SigningIn;
     }
     bool signedIn() const
     {
@@ -56,6 +64,20 @@ public:
         return m_message;
     }
 
+    bool pulling() const
+    {
+        return m_pulling;
+    }
+    QString pullMessage() const
+    {
+        return m_pullMessage;
+    }
+    QUrl launchUrl() const
+    {
+        return m_origin.resolved(QUrl("/applications/amnezia"));
+    }
+
+    Q_INVOKABLE void refreshServers();
     Q_INVOKABLE void signIn(const QString &service);
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void retry();
@@ -74,16 +96,31 @@ private:
         SigningOut
     };
     void createFlow(const QString &service);
+    void discover(const QString &service, bool upgrade);
+    void requestServers(quint64 after);
+    void finishPull(const QString &error = { });
     void beginBrowser(const QString &clientId);
     void requestProfile();
     void revoke();
     void resetFlow();
+    void resumePreviousSession(const QString &message = { });
     void setState(State state, const QString &message = {});
     void forget(const QString &message = {});
     void failed(const QString &message);
 
     QNetworkAccessManager *m_network;
     SessionWriter m_save;
+    ServerImporter m_importer;
+    QByteArray m_scope;
+    QString m_pullMessage;
+    QStringList m_missingKeys;
+    int m_added = 0;
+    int m_existing = 0;
+    QStringList m_invalidProfiles;
+    quint64 m_pullRun = 0;
+    bool m_pulling = false;
+    bool m_autoPull = true;
+    QOAuth2AuthorizationCodeFlow *m_previousFlow = nullptr;
     QOAuth2AuthorizationCodeFlow *m_flow = nullptr;
     QOAuthHttpServerReplyHandler *m_listener = nullptr;
     QTimer m_deadline;
