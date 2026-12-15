@@ -51,6 +51,14 @@ PageType {
                 title: qsTr("Settings")
             }
 
+            Loader {
+                Layout.fillWidth: true
+                active: typeof CloudAccountController !== "undefined"
+                visible: active
+                source: active ? "../Components/CloudAccountSettings.qml" : ""
+                onLoaded: item.account = CloudAccountController
+            }
+
             ListItemType {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16

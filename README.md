@@ -97,6 +97,7 @@ Want to contribute? Welcome!
   - Core module for targeting platform (Desktop/Android/iOS)
   - Qt 5 Compatibility module
   - Qt Remote Objects
+  - Windows: Qt Network Authorization (`qtnetworkauth`) for CloudCompute and AtmosCompute sign-in
 * [`Conan`](https://conan.io/downloads) package manager
   - On MacOS is enough just to use `homebrew` or install it in `.venv` in project root
   - Other systems must have it in `PATH`

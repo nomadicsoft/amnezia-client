@@ -3,6 +3,7 @@
         <file>Components/ServerCheckControls.qml</file>
         <file>Components/CopyableValueRow.qml</file>
         <file>Components/CascadeSettings.qml</file>
+        <file>Components/CloudAccountSettings.qml</file>
         <file>Components/ConfigContentSheet.qml</file>
         <file>Components/QrCodeCard.qml</file>
         <file>Components/ShareClientInfoSheet.qml</file>

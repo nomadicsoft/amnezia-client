@@ -40,6 +40,9 @@ if(WIN32 OR (APPLE AND NOT IOS) OR (LINUX AND NOT ANDROID))
     set(PACKAGES ${PACKAGES} Widgets HttpServer)
 endif()
 
+if(WIN32)
+    list(APPEND PACKAGES NetworkAuth)
+endif()
 find_package(Qt6 REQUIRED COMPONENTS ${PACKAGES})
 find_package(OpenSSL REQUIRED)
 
@@ -52,6 +55,10 @@ set(LIBS ${LIBS}
     Qt6::Core5Compat Qt6::Concurrent
     amnezia::libagw
 )
+
+if(WIN32)
+    list(APPEND LIBS Qt6::NetworkAuth)
+endif()
 
 find_package(Qt6 QUIET OPTIONAL_COMPONENTS CorePrivate)
 if(TARGET Qt6::CorePrivate)
