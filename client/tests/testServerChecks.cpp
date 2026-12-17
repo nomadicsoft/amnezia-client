@@ -3,6 +3,7 @@
 #include <QNetworkProxy>
 #include <QProcess>
 #include <QScopeGuard>
+#include <QSettings>
 #include <QSslConfiguration>
 #include <QSslKey>
 #include <QSslSocket>
@@ -157,6 +158,171 @@ private slots:
         QCOMPARE(run.opens.size(), 0);
         QCOMPARE(run.stops.size(), 0);
         QCOMPARE(checks.size(), 2);
+    }
+
+    void automaticRoundsNeverSwitchConnections()
+    {
+        ScanRun run;
+        QSignalSpy checks(&run.scan, &ServerScan::checkBackgroundProfile);
+        QSignalSpy automatic(&run.scan, &ServerScan::automaticCheckRequested);
+        connect(&run.scan, &ServerScan::automaticCheckRequested, &run.scan, [&] {
+            run.scan.beginBackground({ "first", "second" });
+        });
+        run.scan.observeNetwork("test-network");
+        run.scan.setAutomaticChecks(true);
+        run.scan.scheduleAutomaticCheck();
+        QTRY_COMPARE_WITH_TIMEOUT(automatic.size(), 1, 5000);
+        QCOMPARE(checks.size(), 1);
+        auto tick = [&] { QVERIFY(QMetaObject::invokeMethod(&run.scan, "runAutomaticCheck")); };
+        tick();
+        QCOMPARE(automatic.size(), 1);
+        run.scan.checked(checks.last()[1].toULongLong(), ServerScan::Outcome::Working);
+        QTRY_COMPARE(checks.size(), 2);
+        run.scan.checked(checks.last()[1].toULongLong(), ServerScan::Outcome::DnsFailed);
+        QTRY_VERIFY(!run.scan.running());
+        tick();
+        QCOMPARE(automatic.size(), 2);
+        QVERIFY(run.scan.background());
+        const auto secondRound = checks.last()[1].toULongLong();
+        run.scan.setAutomaticChecks(false);
+        QVERIFY(!run.scan.running());
+        run.scan.checked(secondRound, ServerScan::Outcome::HttpsFailed);
+        tick();
+        QCOMPARE(automatic.size(), 2);
+        QCOMPARE(run.opens.size(), 0);
+        QCOMPARE(run.stops.size(), 0);
+        QVERIFY(run.scan.health()["first"].toMap().value("online").toBool());
+        QCOMPARE(run.scan.health()["second"].toMap().value("online"), QVariant(false));
+    }
+
+    void firstCheckSurvivesRepeatedNotifications()
+    {
+        ScanRun run;
+        run.scan.observeNetwork("wifi");
+        connect(&run.scan, &ServerScan::automaticCheckRequested, &run.scan,
+                [&] { run.scan.beginBackground({ "saved" }); });
+        QSignalSpy checks(&run.scan, &ServerScan::checkBackgroundProfile);
+        QTimer notifications;
+        connect(&notifications, &QTimer::timeout, &run.scan, &ServerScan::scheduleAutomaticCheck);
+        run.scan.setAutomaticChecks(true);
+        notifications.start(250);
+        QTRY_COMPARE_WITH_TIMEOUT(checks.size(), 1, 5000);
+        notifications.stop();
+        run.scan.checked(checks.first()[1].toULongLong(), ServerScan::Outcome::Working);
+        QTRY_VERIFY(!run.scan.running());
+        QVERIFY(run.scan.health()["saved"].toMap()["online"].toBool());
+        QVERIFY(run.opens.isEmpty());
+        QVERIFY(run.stops.isEmpty());
+    }
+
+    void blockedRoundRecoversWithoutConnecting()
+    {
+        ScanRun run;
+        QSignalSpy checks(&run.scan, &ServerScan::checkBackgroundProfile);
+        bool occupied = true;
+        const QString reason = "Another tunnel is active";
+        auto tryRound = [&] {
+            if (occupied)
+                run.scan.unavailable(reason);
+            else
+                run.scan.beginBackground({ "first", "second" });
+        };
+        connect(&run.scan, &ServerScan::automaticCheckRequested, &run.scan, tryRound);
+        connect(&run.scan, &ServerScan::backgroundStartRequested, &run.scan, tryRound);
+        run.scan.observeNetwork("wifi");
+        run.scan.setAutomaticChecks(true);
+        QVERIFY(QMetaObject::invokeMethod(&run.scan, "runAutomaticCheck"));
+        QVERIFY(run.scan.blocked());
+        QCOMPARE(run.scan.status(), reason);
+        QVERIFY(checks.isEmpty());
+        QVERIFY(run.scan.health().isEmpty());
+
+        occupied = false;
+        run.scan.startBackground();
+        QVERIFY(!run.scan.blocked());
+        QCOMPARE(checks.size(), 1);
+        run.scan.checked(checks.first()[1].toULongLong(), ServerScan::Outcome::Working);
+        QTRY_COMPARE(checks.size(), 2);
+        const auto oldToken = checks.last()[1].toULongLong();
+        run.scan.unavailable(reason);
+        QVERIFY(run.scan.blocked());
+        QVERIFY(!run.scan.running());
+        run.scan.checked(oldToken, ServerScan::Outcome::DnsFailed);
+        QVERIFY(run.scan.health()["first"].toMap()["checkedAt"].toLongLong() > 0);
+        QVERIFY(!run.scan.health().contains("second"));
+
+        QVERIFY(QMetaObject::invokeMethod(&run.scan, "runAutomaticCheck"));
+        QVERIFY(!run.scan.blocked());
+        QCOMPARE(checks.size(), 3);
+        run.scan.checked(checks.last()[1].toULongLong(), ServerScan::Outcome::Working);
+        QTRY_COMPARE(checks.size(), 4);
+        run.scan.checked(checks.last()[1].toULongLong(), ServerScan::Outcome::HttpsFailed);
+        QTRY_VERIFY(!run.scan.running());
+        QCOMPARE(run.scan.health()["second"].toMap()["online"], QVariant(false));
+        QVERIFY(run.opens.isEmpty());
+        QVERIFY(run.stops.isEmpty());
+    }
+
+    void healthHistoryFollowsTheNetworkAndSurvivesRestart()
+    {
+        ScanRun run;
+        QSignalSpy checks(&run.scan, &ServerScan::checkBackgroundProfile);
+        run.scan.observeNetwork("test-wifi");
+        run.scan.beginBackground({ "verified", "unreachable", "skipped" });
+        run.scan.checked(checks.last()[1].toULongLong(), ServerScan::Outcome::Working);
+        QTRY_COMPARE(checks.size(), 2);
+        run.scan.backgroundResult(checks.last()[1].toULongLong(), "No handshake", false);
+        QTRY_COMPARE(checks.size(), 3);
+        run.scan.checked(checks.last()[1].toULongLong(), ServerScan::Outcome::Inconclusive);
+        QTRY_VERIFY(!run.scan.running());
+        const auto wifi = run.scan.health();
+        const auto checkedAt = wifi["verified"].toMap().value("checkedAt").toLongLong();
+        QVERIFY(checkedAt > 0 && checkedAt <= QDateTime::currentMSecsSinceEpoch());
+        QCOMPARE(wifi["unreachable"].toMap()["online"], QVariant(false));
+        QVERIFY(!wifi["skipped"].toMap().contains("checkedAt"));
+        QVERIFY(!wifi["skipped"].toMap().contains("online"));
+        const auto saved = run.scan.healthHistory();
+        QVERIFY(!saved.first().toMap()["network"].toString().contains("wifi"));
+
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto path = dir.filePath("health.ini");
+        {
+            QSettings settings(path, QSettings::IniFormat);
+            settings.setValue("ServerChecks/history", saved);
+            settings.sync();
+            QCOMPARE(settings.status(), QSettings::NoError);
+        }
+        ServerScan restored;
+        restored.restoreHealth(QSettings(path, QSettings::IniFormat).value("ServerChecks/history").toList());
+        restored.observeNetwork("test-ethernet");
+        QVERIFY(restored.health().isEmpty());
+        restored.observeNetwork("test-wifi");
+        QCOMPARE(restored.health(), wifi);
+        restored.observeNetwork({});
+        QVERIFY(restored.health().isEmpty());
+        restored.forgetProfile("unreachable");
+        restored.observeNetwork("test-wifi");
+        QVERIFY(!restored.health().contains("unreachable"));
+        QSignalSpy attempts(&restored, &ServerScan::checkBackgroundProfile);
+        restored.beginBackground({ "verified" });
+        restored.checked(attempts.last()[1].toULongLong(), ServerScan::Outcome::Inconclusive);
+        QCOMPARE(restored.health()["verified"].toMap()["checkedAt"].toLongLong(), checkedAt);
+        QVERIFY(!restored.health()["verified"].toMap().contains("online"));
+
+        auto network = saved.first().toMap();
+        auto records = network["servers"].toMap();
+        auto expired = records["verified"].toMap();
+        expired["checkedAt"] = checkedAt - 31 * 60 * 1000;
+        records["verified"] = expired;
+        network["servers"] = records;
+        restored.restoreHealth({ network });
+        QVERIFY(restored.health()["verified"].toMap()["stale"].toBool());
+        QVERIFY(!restored.health()["verified"].toMap().contains("online"));
+        restored.resetProfiles();
+        restored.checked(attempts.last()[1].toULongLong(), ServerScan::Outcome::Working);
+        QVERIFY(restored.health().isEmpty());
+        QVERIFY(restored.healthHistory().isEmpty());
     }
 
     void sequenceAndRestore()

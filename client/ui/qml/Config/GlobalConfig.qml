@@ -5,6 +5,8 @@ Item {
     readonly property string screenHome: "qrc:/ScreenHome.qml"
     readonly property string screenHomeIntroGifEx1: "qrc:/ScreenHomeIntroGifEx1.qml"
 
+    readonly property bool isAtmosVpn: Qt.application.name === "AtmosVPN"
+
     readonly property int screenWidth: 380
     readonly property int screenHeight: 680
 

@@ -131,6 +131,291 @@
     </message>
 </context>
 <context>
+    <name>CloudAccount</name>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="39"/>
+        <source>Sign-in timed out. Please try again.</source>
+        <translation>Le délai de connexion a expiré. Réessayez.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="80"/>
+        <source>Signed out on this device. Server sign-out could not be confirmed.</source>
+        <translation>Vous êtes déconnecté sur cet appareil. La déconnexion du serveur n’a pas pu être confirmée.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="101"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="165"/>
+        <source>Refreshing account…</source>
+        <translation>Actualisation du compte…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="121"/>
+        <source>Could not open the browser for sign-in.</source>
+        <translation>Impossible d’ouvrir le navigateur pour vous connecter.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="127"/>
+        <source>Please sign in again.</source>
+        <translation>Veuillez vous reconnecter.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="129"/>
+        <source>Sign-in was declined.</source>
+        <translation>La connexion a été refusée.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="130"/>
+        <source>The account service could not complete sign-in.</source>
+        <translation>Le service de comptes n’a pas pu terminer la connexion.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="134"/>
+        <source>Could not complete sign-in. Check your connection and try again.</source>
+        <translation>Impossible de se connecter. Vérifiez votre connexion Internet et réessayez.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="147"/>
+        <source>The account service returned an incomplete session.</source>
+        <translation>Le service de comptes a renvoyé une session incomplète.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="186"/>
+        <source>Connecting to the account service…</source>
+        <translation>Connexion au service de comptes…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="199"/>
+        <source>Sign-in is unavailable for this service.</source>
+        <translation>La connexion à ce service est indisponible.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="260"/>
+        <source>Sign out and sign in again to import your servers.</source>
+        <translation>Déconnectez-vous puis reconnectez-vous pour importer vos serveurs.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="218"/>
+        <source>Return to the VPN app to finish signing in.</source>
+        <translation>Revenez dans l’application VPN pour terminer la connexion.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="220"/>
+        <source>The local sign-in port is in use. Close the other sign-in window and try again.</source>
+        <translation>Le port local de connexion est occupé. Fermez l’autre fenêtre de connexion et réessayez.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="227"/>
+        <source>Continue in your browser.</source>
+        <translation>Continuez dans votre navigateur.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="234"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="390"/>
+        <source>Loading your account…</source>
+        <translation>Chargement de votre compte…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="244"/>
+        <source>This account session is no longer available. Please sign in again.</source>
+        <translation>Cette session n’est plus disponible. Veuillez vous reconnecter.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="251"/>
+        <source>Could not load your account. Check your connection and try again.</source>
+        <translation>Impossible de charger votre compte. Vérifiez votre connexion et réessayez.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="278"/>
+        <source>Checking cloud servers…</source>
+        <translation>Vérification des serveurs cloud…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="301"/>
+        <source>You do not have access to this team’s VPN connections.</source>
+        <translation>Vous n’avez pas accès aux connexions VPN de cette équipe.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="305"/>
+        <source>Could not finish refreshing. Try Refresh again.</source>
+        <translation>L’actualisation a échoué. Cliquez à nouveau sur Actualiser.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="313"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="326"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="344"/>
+        <source>The service returned an invalid server list.</source>
+        <translation>Le service a renvoyé une liste de serveurs non valide.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="358"/>
+        <source>Added %1 · Already saved %2</source>
+        <translation>Ajoutés : %1 · Déjà enregistrés : %2</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="364"/>
+        <source>No Amnezia servers in this team.</source>
+        <translation>Cette équipe n’a aucun serveur Amnezia.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="420"/>
+        <source>Signing out…</source>
+        <translation>Déconnexion…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="182"/>
+        <source>Checking server setup…</source>
+        <translation>Vérification de la configuration du serveur…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="199"/>
+        <source>The order was not confirmed. Retry the same order to check it.</source>
+        <translation>La commande n’a pas été confirmée. Renvoyez la même commande pour vérifier son état.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="118"/>
+        <source>Loading locations and prices…</source>
+        <translation>Chargement des emplacements et des tarifs…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="132"/>
+        <source>Could not load locations and prices.</source>
+        <translation>Impossible de charger les emplacements et les tarifs.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="138"/>
+        <source>No locations available for this billing period.</source>
+        <translation>Aucun emplacement disponible pour cette période de facturation.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="168"/>
+        <source>Submitting your order…</source>
+        <translation>Envoi de la commande…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="191"/>
+        <source>The team balance is too low for this order.</source>
+        <translation>Le solde de l’équipe est insuffisant pour cette commande.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="192"/>
+        <source>The price or availability changed. Review a new quote.</source>
+        <translation>Le tarif ou la disponibilité a changé. Vérifiez le nouveau devis.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="194"/>
+        <source>Verify your email before retrying this order.</source>
+        <translation>Vérifiez votre adresse e-mail avant de renvoyer cette commande.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="233"/>
+        <source>This order’s server is no longer available.</source>
+        <translation>Le serveur de cette commande n’est plus disponible.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="237"/>
+        <source>Server ordered. Waiting for a status update…</source>
+        <translation>Serveur commandé. En attente de son état…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="250"/>
+        <source>Creating the server…</source>
+        <translation>Création du serveur…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="250"/>
+        <source>Installing AmneziaWG…</source>
+        <translation>Installation d’AmneziaWG…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="261"/>
+        <source>%1 is ready and saved in your server list.</source>
+        <translation>%1 est prêt et enregistré dans votre liste de serveurs.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="268"/>
+        <source>Setup failed. Open the web panel to manage this server and its charges.</source>
+        <translation>La configuration a échoué. Ouvrez le panneau web pour gérer ce serveur et sa facturation.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="270"/>
+        <source>Server ordered. The connection could not be imported yet.</source>
+        <translation>Serveur commandé. La connexion n’a pas encore pu être importée.</translation>
+    </message>
+</context>
+<context>
+    <name>CloudAccountSettings</name>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="19"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="118"/>
+        <source>Cloud account</source>
+        <translation>Compte cloud</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="42"/>
+        <source>Signed in as %1</source>
+        <translation>Connecté en tant que %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="50"/>
+        <source>Team · %1</source>
+        <translation>Équipe · %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="64"/>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="72"/>
+        <source>Sign in to %1</source>
+        <translation>Se connecter à %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="79"/>
+        <source>View servers</source>
+        <translation>Voir les serveurs</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="87"/>
+        <source>Refresh</source>
+        <translation>Actualiser</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="100"/>
+        <source>Open in browser</source>
+        <translation>Ouvrir dans le navigateur</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="107"/>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="113"/>
+        <source>Retry</source>
+        <translation>Réessayer</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="120"/>
+        <source>Sign out</source>
+        <translation>Se déconnecter</translation>
+    </message>
+</context>
+<context>
+    <name>CloudServerSetupList</name>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="19"/>
+        <source>Needs setup (%1)</source>
+        <translation>À configurer (%1)</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="27"/>
+        <source>There is no usable cloud profile for these servers. Open a server’s setup page, then refresh once its connection key is ready.</source>
+        <translation>Aucun profil de connexion utilisable n’est disponible dans le cloud pour ces serveurs. Ouvrez la page de configuration du serveur, puis actualisez la liste lorsque sa clé de connexion est prête.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="37"/>
+        <source>Open server setup in browser</source>
+        <translation>Ouvrir la configuration du serveur dans le navigateur</translation>
+    </message>
+</context>
+<context>
     <name>ConnectButton</name>
     <message>
         <location filename="../ui/qml/Components/ConnectButton.qml" line="28"/>
@@ -785,12 +1070,6 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
 <context>
     <name>NotificationHandler</name>
     <message>
-        <location filename="../ui/utils/notificationHandler.cpp" line="57"/>
-        <location filename="../ui/utils/notificationHandler.cpp" line="64"/>
-        <source>AmneziaVPN</source>
-        <translation>AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="58"/>
         <source>VPN Connected</source>
         <translation>VPN connecté</translation>
@@ -801,14 +1080,14 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
         <translation>VPN déconnecté</translation>
     </message>
     <message>
-        <location filename="../ui/utils/notificationHandler.cpp" line="88"/>
-        <source>AmneziaVPN notification</source>
-        <translation>Notification AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
         <source>Unsecured network detected: </source>
         <translation>Réseau non sécurisé détecté : </translation>
+    </message>
+    <message>
+        <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
+        <source>%1 notification</source>
+        <translation>Notification %1</translation>
     </message>
 </context>
 <context>
@@ -901,6 +1180,11 @@ Des conteneurs déjà installés ont été trouvés sur le serveur. Tous les con
         <location filename="../ui/qml/Pages2/PageHome.qml" line="347"/>
         <source>Servers</source>
         <translation>Serveurs</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="118"/>
+        <source>Sign in</source>
+        <translation>Se connecter</translation>
     </message>
 </context>
 <context>
@@ -3367,23 +3651,18 @@ Créez-en une à partir des paramètres actuels.</translation>
         <translation>Sauvegarde</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettings.qml" line="126"/>
-        <source>About AmneziaVPN</source>
-        <translation>À propos d&apos;AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageSettings.qml" line="140"/>
         <source>Dev console</source>
         <translation>Console de développement</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettings.qml" line="139"/>
+        <source>About %1</source>
+        <translation>À propos d'%1</translation>
+    </message>
 </context>
 <context>
     <name>PageSettingsAbout</name>
-    <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="22"/>
-        <source>You have the latest version of AmneziaVPN</source>
-        <translation>Vous disposez de la dernière version d&apos;AmneziaVPN</translation>
-    </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="26"/>
         <source>Failed to check for updates</source>
@@ -3493,6 +3772,31 @@ Créez-en une à partir des paramètres actuels.</translation>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="153"/>
         <source>Visit official website</source>
         <translation>Visiter le site officiel</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="22"/>
+        <source>You have the latest version of %1</source>
+        <translation>Vous disposez de la dernière version d'%1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="80"/>
+        <source>AtmosVPN is based on the open-source AmneziaVPN client.</source>
+        <translation>AtmosVPN est basé sur le client open source AmneziaVPN.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="90"/>
+        <source>AtmosVPN source code</source>
+        <translation>Code source d’AtmosVPN</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="114"/>
+        <source>Amnezia community and support</source>
+        <translation>Communauté et assistance Amnezia</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="240"/>
+        <source>Amnezia privacy policy</source>
+        <translation>Politique de confidentialité d’Amnezia</translation>
     </message>
 </context>
 <context>
@@ -4261,11 +4565,6 @@ Créez-en une à partir des paramètres actuels.</translation>
         <translation>Vous pouvez enregistrer vos paramètres dans un fichier de sauvegarde afin de les restaurer lors de la prochaine installation de l&apos;application.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
-        <source>The backup will contain your passwords and private keys for all servers added to AmneziaVPN. Keep this information in a secure place.</source>
-        <translation>La sauvegarde contiendra vos mots de passe et vos clés privées pour tous les serveurs ajoutés à AmneziaVPN. Conservez ces informations en lieu sûr.</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="87"/>
         <source>Make a backup</source>
         <translation>Créer une sauvegarde</translation>
@@ -4320,6 +4619,11 @@ Créez-en une à partir des paramètres actuels.</translation>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="144"/>
         <source>Cannot restore backup settings during active connection</source>
         <translation>Impossible de restaurer une sauvegarde pendant une connexion active</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
+        <source>The backup will contain your passwords and private keys for all servers added to %1. Keep this information in a secure place.</source>
+        <translation>La sauvegarde contiendra vos mots de passe et vos clés privées pour tous les serveurs ajoutés à %1. Conservez ces informations en lieu sûr.</translation>
     </message>
 </context>
 <context>
@@ -5540,6 +5844,56 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="266"/>
         <source>I have nothing</source>
         <translation>Je n&apos;ai rien</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="59"/>
+        <source>Sign in to import your VPN servers and create new ones.</source>
+        <translation>Connectez-vous pour importer vos serveurs VPN et en créer de nouveaux.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="88"/>
+        <source>Add a connection manually</source>
+        <translation>Ajouter une connexion manuellement</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="103"/>
+        <source>Connection key</source>
+        <translation>Clé de connexion</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="104"/>
+        <source>Paste</source>
+        <translation>Coller</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="177"/>
+        <source>Set up a VPN on your own server</source>
+        <translation>Configurez un VPN sur votre propre serveur</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="224"/>
+        <source>Import from file</source>
+        <translation>Importer un fichier</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="249"/>
+        <source>Scan QR code</source>
+        <translation>Scanner un code QR</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
+        <source>AtmosCompute website</source>
+        <translation>Site web d’AtmosCompute</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
+        <source>Add a connection</source>
+        <translation>Ajouter une connexion</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="92"/>
+        <source>Choose a location and billing plan</source>
+        <translation>Choisissez un emplacement et un mode de facturation</translation>
     </message>
 </context>
 <context>
@@ -7223,6 +7577,47 @@ Pour plus de détails, consultez
     </message>
 </context>
 <context>
+    <name>ServerCheckControls</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerCheckControls.qml" line="16"/>
+        <source>Check automatically every 15 minutes</source>
+        <translation>Vérifier automatiquement toutes les 15 minutes</translation>
+    </message>
+</context>
+<context>
+    <name>ServerHealthBadge</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="14"/>
+        <source>Check unavailable</source>
+        <translation>Vérification indisponible</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="16"/>
+        <source>Internet verified</source>
+        <translation>Accès à Internet vérifié</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="18"/>
+        <source>Check failed</source>
+        <translation>Échec de la vérification</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="20"/>
+        <source>Result expired</source>
+        <translation>Résultat périmé</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="21"/>
+        <source>Not checked yet</source>
+        <translation>Pas encore vérifié</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="27"/>
+        <source>Last checked %1</source>
+        <translation>Dernière vérification à %1</translation>
+    </message>
+</context>
+<context>
     <name>ServerListItem</name>
     <message>
         <location filename="../ui/qml/Components/ServerListItem.qml" line="36"/>
@@ -7658,6 +8053,102 @@ Supprimez le serveur de l&apos;application pour continuer.</translation>
         <location filename="../ui/qml/main2.qml" line="286"/>
         <source>Cannot remove server during active connection</source>
         <translation>Impossible de supprimer un serveur pendant une connexion active</translation>
+    </message>
+</context>
+<context>
+    <name>PageCloudServerLaunch</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
+        <source>%1 per hour</source>
+        <translation>%1 par heure</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="28"/>
+        <source>%1 per month</source>
+        <translation>%1 par mois</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="37"/>
+        <source>Balance hold: %1</source>
+        <translation>Montant réservé sur le solde : %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="38"/>
+        <source>Minimum charge: %1. Minimum duration: %2 seconds. Billing unit: %3 seconds.</source>
+        <translation>Montant minimum : %1. Durée minimale : %2 secondes. Unité de facturation : %3 secondes.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="41"/>
+        <source>Allocated resources can still be billed while stopped.</source>
+        <translation>Les ressources allouées peuvent rester facturées lorsque le serveur est arrêté.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="43"/>
+        <source>One month is charged now and renews from the team balance, including while stopped.</source>
+        <translation>Un mois est facturé maintenant. Le renouvellement est prélevé sur le solde de l’équipe, même si le serveur est arrêté.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="46"/>
+        <source>Outbound traffic: %1 per GB from the first GB.</source>
+        <translation>Trafic sortant : %1 par Go dès le premier Go.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="67"/>
+        <source>Add server</source>
+        <translation>Ajouter un serveur</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="94"/>
+        <source>Server creation is unavailable for this session. Sign in again or open the web dashboard.</source>
+        <translation>La création de serveurs est indisponible pour cette session. Reconnectez-vous ou ouvrez le tableau de bord dans votre navigateur.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="105"/>
+        <source>Monthly</source>
+        <translation>Au mois</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="105"/>
+        <source>Hourly</source>
+        <translation>À l’heure</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="135"/>
+        <source>Change location</source>
+        <translation>Changer d’emplacement</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="150"/>
+        <source>Confirm purchase</source>
+        <translation>Confirmer l’achat</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="150"/>
+        <source>Insufficient team balance</source>
+        <translation>Solde de l’équipe insuffisant</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="156"/>
+        <source>Retry same order</source>
+        <translation>Renvoyer la même commande</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="171"/>
+        <source>Add another server</source>
+        <translation>Ajouter un autre serveur</translation>
+    </message>
+</context>
+<context>
+    <name>ServerPickerActions</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerPickerActions.qml" line="29"/>
+        <source>Check now</source>
+        <translation>Vérifier maintenant</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
+        <source>Automatic checks are off.</source>
+        <translation>Les vérifications automatiques sont désactivées.</translation>
     </message>
 </context>
 </TS>

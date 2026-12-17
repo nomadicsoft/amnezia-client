@@ -9,6 +9,15 @@ ColumnLayout {
     required property var scan
     spacing: 8
 
+    SwitchRowType {
+        Layout.fillWidth: true
+        Layout.leftMargin: 16
+        Layout.rightMargin: 16
+        text: qsTr("Check automatically every 15 minutes")
+        checked: !!root.scan && root.scan.automaticChecks
+        onToggled: root.scan.automaticChecks = checked
+    }
+
     ButtonType {
         Layout.fillWidth: true
         Layout.leftMargin: 16

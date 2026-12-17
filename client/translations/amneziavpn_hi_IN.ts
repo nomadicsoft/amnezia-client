@@ -131,6 +131,291 @@
     </message>
 </context>
 <context>
+    <name>CloudAccount</name>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="39"/>
+        <source>Sign-in timed out. Please try again.</source>
+        <translation>साइन इन का समय समाप्त हो गया। फिर कोशिश करें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="80"/>
+        <source>Signed out on this device. Server sign-out could not be confirmed.</source>
+        <translation>इस डिवाइस पर आप साइन आउट हो गए हैं। सर्वर पर साइन आउट की पुष्टि नहीं हो सकी।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="101"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="165"/>
+        <source>Refreshing account…</source>
+        <translation>खाता रीफ़्रेश हो रहा है…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="121"/>
+        <source>Could not open the browser for sign-in.</source>
+        <translation>साइन इन के लिए ब्राउज़र नहीं खुल सका।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="127"/>
+        <source>Please sign in again.</source>
+        <translation>कृपया फिर से साइन इन करें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="129"/>
+        <source>Sign-in was declined.</source>
+        <translation>साइन इन का अनुरोध अस्वीकार कर दिया गया।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="130"/>
+        <source>The account service could not complete sign-in.</source>
+        <translation>खाता सेवा साइन इन पूरा नहीं कर सकी।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="134"/>
+        <source>Could not complete sign-in. Check your connection and try again.</source>
+        <translation>साइन इन पूरा नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="147"/>
+        <source>The account service returned an incomplete session.</source>
+        <translation>खाता सेवा ने अधूरी सत्र जानकारी दी।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="186"/>
+        <source>Connecting to the account service…</source>
+        <translation>खाता सेवा से कनेक्ट हो रहा है…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="199"/>
+        <source>Sign-in is unavailable for this service.</source>
+        <translation>इस सेवा पर साइन इन उपलब्ध नहीं है।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="260"/>
+        <source>Sign out and sign in again to import your servers.</source>
+        <translation>अपने सर्वर इंपोर्ट करने के लिए साइन आउट करें और फिर साइन इन करें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="218"/>
+        <source>Return to the VPN app to finish signing in.</source>
+        <translation>साइन इन पूरा करने के लिए VPN ऐप पर वापस जाएँ।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="220"/>
+        <source>The local sign-in port is in use. Close the other sign-in window and try again.</source>
+        <translation>साइन इन का स्थानीय पोर्ट उपयोग में है। दूसरी साइन इन विंडो बंद करें और फिर कोशिश करें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="227"/>
+        <source>Continue in your browser.</source>
+        <translation>अपने ब्राउज़र में जारी रखें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="234"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="390"/>
+        <source>Loading your account…</source>
+        <translation>आपका खाता लोड हो रहा है…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="244"/>
+        <source>This account session is no longer available. Please sign in again.</source>
+        <translation>यह सत्र अब उपलब्ध नहीं है। फिर से साइन इन करें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="251"/>
+        <source>Could not load your account. Check your connection and try again.</source>
+        <translation>आपका खाता लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="278"/>
+        <source>Checking cloud servers…</source>
+        <translation>क्लाउड सर्वर जाँचे जा रहे हैं…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="301"/>
+        <source>You do not have access to this team’s VPN connections.</source>
+        <translation>आपके पास इस टीम के VPN कनेक्शन का ऐक्सेस नहीं है।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="305"/>
+        <source>Could not finish refreshing. Try Refresh again.</source>
+        <translation>रीफ़्रेश पूरा नहीं हो सका। फिर से रीफ़्रेश करें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="313"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="326"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="344"/>
+        <source>The service returned an invalid server list.</source>
+        <translation>सेवा ने अमान्य सर्वर सूची दी।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="358"/>
+        <source>Added %1 · Already saved %2</source>
+        <translation>जोड़े गए: %1 · पहले से सहेजे गए: %2</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="364"/>
+        <source>No Amnezia servers in this team.</source>
+        <translation>इस टीम में कोई Amnezia सर्वर नहीं है।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="420"/>
+        <source>Signing out…</source>
+        <translation>साइन आउट हो रहा है…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="182"/>
+        <source>Checking server setup…</source>
+        <translation>सर्वर सेटअप की जाँच हो रही है…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="199"/>
+        <source>The order was not confirmed. Retry the same order to check it.</source>
+        <translation>ऑर्डर की पुष्टि नहीं हुई। स्थिति जाँचने के लिए वही ऑर्डर फिर भेजें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="118"/>
+        <source>Loading locations and prices…</source>
+        <translation>स्थान और कीमतें लोड हो रही हैं…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="132"/>
+        <source>Could not load locations and prices.</source>
+        <translation>स्थान और कीमतें लोड नहीं हो सकीं।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="138"/>
+        <source>No locations available for this billing period.</source>
+        <translation>इस बिलिंग अवधि के लिए कोई स्थान उपलब्ध नहीं है।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="168"/>
+        <source>Submitting your order…</source>
+        <translation>ऑर्डर भेजा जा रहा है…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="191"/>
+        <source>The team balance is too low for this order.</source>
+        <translation>इस ऑर्डर के लिए टीम का बैलेंस पर्याप्त नहीं है।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="192"/>
+        <source>The price or availability changed. Review a new quote.</source>
+        <translation>कीमत या उपलब्धता बदल गई है। नई कीमत देखें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="194"/>
+        <source>Verify your email before retrying this order.</source>
+        <translation>यह ऑर्डर फिर भेजने से पहले अपना ईमेल सत्यापित करें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="233"/>
+        <source>This order’s server is no longer available.</source>
+        <translation>इस ऑर्डर का सर्वर अब उपलब्ध नहीं है।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="237"/>
+        <source>Server ordered. Waiting for a status update…</source>
+        <translation>सर्वर का ऑर्डर हो गया है। स्थिति अपडेट का इंतज़ार है…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="250"/>
+        <source>Creating the server…</source>
+        <translation>सर्वर बनाया जा रहा है…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="250"/>
+        <source>Installing AmneziaWG…</source>
+        <translation>AmneziaWG इंस्टॉल हो रहा है…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="261"/>
+        <source>%1 is ready and saved in your server list.</source>
+        <translation>%1 तैयार है और आपकी सर्वर सूची में सहेजा गया है।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="268"/>
+        <source>Setup failed. Open the web panel to manage this server and its charges.</source>
+        <translation>सेटअप विफल रहा। सर्वर और उसके शुल्क प्रबंधित करने के लिए वेब पैनल खोलें।</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="270"/>
+        <source>Server ordered. The connection could not be imported yet.</source>
+        <translation>सर्वर का ऑर्डर हो गया है। अभी कनेक्शन आयात नहीं हो सका।</translation>
+    </message>
+</context>
+<context>
+    <name>CloudAccountSettings</name>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="19"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="118"/>
+        <source>Cloud account</source>
+        <translation>क्लाउड खाता</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="42"/>
+        <source>Signed in as %1</source>
+        <translation>%1 के रूप में साइन इन हैं</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="50"/>
+        <source>Team · %1</source>
+        <translation>टीम · %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="64"/>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="72"/>
+        <source>Sign in to %1</source>
+        <translation>%1 में साइन इन करें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="79"/>
+        <source>View servers</source>
+        <translation>सर्वर देखें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="87"/>
+        <source>Refresh</source>
+        <translation>रीफ़्रेश करें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="100"/>
+        <source>Open in browser</source>
+        <translation>ब्राउज़र में खोलें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="107"/>
+        <source>Cancel</source>
+        <translation>रद्द करना</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="113"/>
+        <source>Retry</source>
+        <translation>फिर कोशिश करें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="120"/>
+        <source>Sign out</source>
+        <translation>साइन आउट करें</translation>
+    </message>
+</context>
+<context>
+    <name>CloudServerSetupList</name>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="19"/>
+        <source>Needs setup (%1)</source>
+        <translation>सेटअप ज़रूरी है (%1)</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="27"/>
+        <source>There is no usable cloud profile for these servers. Open a server’s setup page, then refresh once its connection key is ready.</source>
+        <translation>इन सर्वर के लिए क्लाउड में इस्तेमाल करने योग्य कनेक्शन प्रोफ़ाइल नहीं है। सर्वर का सेटअप पेज खोलें और कनेक्शन कुंजी तैयार होने पर सूची रीफ़्रेश करें।</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="37"/>
+        <source>Open server setup in browser</source>
+        <translation>ब्राउज़र में सर्वर का सेटअप खोलें</translation>
+    </message>
+</context>
+<context>
     <name>ConnectButton</name>
     <message>
         <location filename="../ui/qml/Components/ConnectButton.qml" line="28"/>
@@ -785,12 +1070,6 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>NotificationHandler</name>
     <message>
-        <location filename="../ui/utils/notificationHandler.cpp" line="57"/>
-        <location filename="../ui/utils/notificationHandler.cpp" line="64"/>
-        <source>AmneziaVPN</source>
-        <translation>AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="58"/>
         <source>VPN Connected</source>
         <translation>VPN कनेक्ट हो गया</translation>
@@ -801,14 +1080,14 @@ Already installed containers were found on the server. All installed containers 
         <translation>VPN डिस्कनेक्ट हो गया</translation>
     </message>
     <message>
-        <location filename="../ui/utils/notificationHandler.cpp" line="88"/>
-        <source>AmneziaVPN notification</source>
-        <translation>AmneziaVPN अधिसूचना</translation>
-    </message>
-    <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
         <source>Unsecured network detected: </source>
         <translation>असुरक्षित नेटवर्क का पता चला: </translation>
+    </message>
+    <message>
+        <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
+        <source>%1 notification</source>
+        <translation>%1 अधिसूचना</translation>
     </message>
 </context>
 <context>
@@ -901,6 +1180,11 @@ Already installed containers were found on the server. All installed containers 
         <location filename="../ui/qml/Pages2/PageHome.qml" line="347"/>
         <source>Servers</source>
         <translation>सर्वर</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="118"/>
+        <source>Sign in</source>
+        <translation>साइन इन करें</translation>
     </message>
 </context>
 <context>
@@ -3367,23 +3651,18 @@ Create one from the current settings.</source>
         <translation>बैकअप</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettings.qml" line="126"/>
-        <source>About AmneziaVPN</source>
-        <translation>AmneziaVPN के बारे में</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageSettings.qml" line="140"/>
         <source>Dev console</source>
         <translation>डेव कंसोल</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettings.qml" line="139"/>
+        <source>About %1</source>
+        <translation>%1 के बारे में</translation>
+    </message>
 </context>
 <context>
     <name>PageSettingsAbout</name>
-    <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="22"/>
-        <source>You have the latest version of AmneziaVPN</source>
-        <translation>आपके पास AmneziaVPN का नवीनतम संस्करण है</translation>
-    </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="26"/>
         <source>Failed to check for updates</source>
@@ -3493,6 +3772,31 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="153"/>
         <source>Visit official website</source>
         <translation>आधिकारिक वेबसाइट देखें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="22"/>
+        <source>You have the latest version of %1</source>
+        <translation>आपके पास %1 का नवीनतम संस्करण है</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="80"/>
+        <source>AtmosVPN is based on the open-source AmneziaVPN client.</source>
+        <translation>AtmosVPN ओपन-सोर्स AmneziaVPN क्लाइंट पर आधारित है।</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="90"/>
+        <source>AtmosVPN source code</source>
+        <translation>AtmosVPN का सोर्स कोड</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="114"/>
+        <source>Amnezia community and support</source>
+        <translation>Amnezia समुदाय और सहायता</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="240"/>
+        <source>Amnezia privacy policy</source>
+        <translation>Amnezia की गोपनीयता नीति</translation>
     </message>
 </context>
 <context>
@@ -4261,11 +4565,6 @@ Create one from the current settings.</source>
         <translation>अगली बार जब आप एप्लिकेशन इंस्टॉल करेंगे तो उन्हें पुनर्स्थापित करने के लिए आप अपनी सेटिंग्स को बैकअप फ़ाइल में सहेज सकते हैं.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
-        <source>The backup will contain your passwords and private keys for all servers added to AmneziaVPN. Keep this information in a secure place.</source>
-        <translation>बैकअप में AmneziaVPN में जोड़े गए सभी सर्वरों के लिए आपके पासवर्ड और निजी कुंजी शामिल होंगी। इस जानकारी को सुरक्षित स्थान पर रखें.</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="87"/>
         <source>Make a backup</source>
         <translation>बैकअप बनाएं</translation>
@@ -4320,6 +4619,11 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="144"/>
         <source>Cannot restore backup settings during active connection</source>
         <translation>सक्रिय कनेक्शन के दौरान बैकअप सेटिंग्स को पुनर्स्थापित नहीं किया जा सकता</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
+        <source>The backup will contain your passwords and private keys for all servers added to %1. Keep this information in a secure place.</source>
+        <translation>बैकअप में %1 में जोड़े गए सभी सर्वरों के लिए आपके पासवर्ड और निजी कुंजी शामिल होंगी। इस जानकारी को सुरक्षित स्थान पर रखें.</translation>
     </message>
 </context>
 <context>
@@ -5540,6 +5844,56 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="266"/>
         <source>I have nothing</source>
         <translation>मेरे पास कुछ नहीं है</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="59"/>
+        <source>Sign in to import your VPN servers and create new ones.</source>
+        <translation>अपने VPN सर्वर इंपोर्ट करने और नए सर्वर बनाने के लिए साइन इन करें।</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="88"/>
+        <source>Add a connection manually</source>
+        <translation>मैन्युअल रूप से कनेक्शन जोड़ें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="103"/>
+        <source>Connection key</source>
+        <translation>कनेक्शन कुंजी</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="104"/>
+        <source>Paste</source>
+        <translation>पेस्ट करें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="177"/>
+        <source>Set up a VPN on your own server</source>
+        <translation>अपने सर्वर पर VPN सेट अप करें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="224"/>
+        <source>Import from file</source>
+        <translation>फ़ाइल से इंपोर्ट करें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="249"/>
+        <source>Scan QR code</source>
+        <translation>QR कोड स्कैन करें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
+        <source>AtmosCompute website</source>
+        <translation>AtmosCompute की वेबसाइट</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
+        <source>Add a connection</source>
+        <translation>कनेक्शन जोड़ें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="92"/>
+        <source>Choose a location and billing plan</source>
+        <translation>स्थान और बिलिंग प्लान चुनें</translation>
     </message>
 </context>
 <context>
@@ -7223,6 +7577,47 @@ For more detailed information, you can
     </message>
 </context>
 <context>
+    <name>ServerCheckControls</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerCheckControls.qml" line="16"/>
+        <source>Check automatically every 15 minutes</source>
+        <translation>हर 15 मिनट में अपने आप जाँचें</translation>
+    </message>
+</context>
+<context>
+    <name>ServerHealthBadge</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="14"/>
+        <source>Check unavailable</source>
+        <translation>जाँच उपलब्ध नहीं है</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="16"/>
+        <source>Internet verified</source>
+        <translation>इंटरनेट कनेक्शन की पुष्टि हुई</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="18"/>
+        <source>Check failed</source>
+        <translation>जाँच विफल रही</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="20"/>
+        <source>Result expired</source>
+        <translation>नतीजा पुराना है</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="21"/>
+        <source>Not checked yet</source>
+        <translation>अभी तक जाँच नहीं हुई</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="27"/>
+        <source>Last checked %1</source>
+        <translation>पिछली जाँच: %1</translation>
+    </message>
+</context>
+<context>
     <name>ServerListItem</name>
     <message>
         <location filename="../ui/qml/Components/ServerListItem.qml" line="36"/>
@@ -7658,6 +8053,102 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/main2.qml" line="286"/>
         <source>Cannot remove server during active connection</source>
         <translation>सक्रिय कनेक्शन के दौरान सर्वर को हटाया नहीं जा सकता</translation>
+    </message>
+</context>
+<context>
+    <name>PageCloudServerLaunch</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
+        <source>%1 per hour</source>
+        <translation>%1 प्रति घंटा</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="28"/>
+        <source>%1 per month</source>
+        <translation>%1 प्रति माह</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="37"/>
+        <source>Balance hold: %1</source>
+        <translation>बैलेंस में आरक्षित राशि: %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="38"/>
+        <source>Minimum charge: %1. Minimum duration: %2 seconds. Billing unit: %3 seconds.</source>
+        <translation>न्यूनतम शुल्क: %1। न्यूनतम अवधि: %2 सेकंड। बिलिंग इकाई: %3 सेकंड।</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="41"/>
+        <source>Allocated resources can still be billed while stopped.</source>
+        <translation>सर्वर बंद होने पर भी आवंटित संसाधनों का शुल्क लग सकता है।</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="43"/>
+        <source>One month is charged now and renews from the team balance, including while stopped.</source>
+        <translation>एक महीने का शुल्क अभी कटेगा। सर्वर बंद होने पर भी नवीनीकरण का भुगतान टीम के बैलेंस से होगा।</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="46"/>
+        <source>Outbound traffic: %1 per GB from the first GB.</source>
+        <translation>बाहर भेजा गया डेटा: पहले GB से %1 प्रति GB।</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="67"/>
+        <source>Add server</source>
+        <translation>सर्वर जोड़ें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="94"/>
+        <source>Server creation is unavailable for this session. Sign in again or open the web dashboard.</source>
+        <translation>इस सत्र में सर्वर नहीं बनाया जा सकता। फिर से साइन इन करें या ब्राउज़र में डैशबोर्ड खोलें।</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="105"/>
+        <source>Monthly</source>
+        <translation>मासिक</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="105"/>
+        <source>Hourly</source>
+        <translation>प्रति घंटा</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="135"/>
+        <source>Change location</source>
+        <translation>स्थान बदलें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="150"/>
+        <source>Confirm purchase</source>
+        <translation>खरीद की पुष्टि करें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="150"/>
+        <source>Insufficient team balance</source>
+        <translation>टीम का बैलेंस अपर्याप्त है</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="156"/>
+        <source>Retry same order</source>
+        <translation>वही ऑर्डर फिर भेजें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="171"/>
+        <source>Add another server</source>
+        <translation>एक और सर्वर जोड़ें</translation>
+    </message>
+</context>
+<context>
+    <name>ServerPickerActions</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerPickerActions.qml" line="29"/>
+        <source>Check now</source>
+        <translation>अभी जाँचें</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
+        <source>Automatic checks are off.</source>
+        <translation>अपने आप जाँच करना बंद है।</translation>
     </message>
 </context>
 </TS>

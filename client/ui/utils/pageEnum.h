@@ -93,6 +93,7 @@ namespace PageLoader
         PageSettingsLanguage,
 
         PageUpdate,
+        PageCloudServerLaunch,
     };
     Q_ENUM_NS(PageEnum)
 

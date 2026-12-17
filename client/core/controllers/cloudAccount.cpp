@@ -10,6 +10,7 @@
 #include <QOAuth2AuthorizationCodeFlow>
 #include <QOAuthHttpServerReplyHandler>
 #include <QPointer>
+#include <QStringList>
 #include <QUrlQuery>
 #include <QUuid>
 #include <utility>
@@ -19,6 +20,7 @@ namespace
     const QUrl callback(QStringLiteral("http://127.0.0.1:43828/vpn/callback"));
     const QByteArray profileScope("vpn:profile");
     const QByteArray connectionsScope("vpn:connections:read");
+    const QByteArray createScope("vpn:servers:create");
 
     QUrl serviceUrl(const QString &service)
     {
@@ -35,6 +37,8 @@ CloudAccount::CloudAccount(QNetworkAccessManager *network, SessionWriter save, S
 {
     m_network->setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);
     m_network->setTransferTimeout(20000);
+    m_launchPoll.setSingleShot(true);
+    connect(&m_launchPoll, &QTimer::timeout, this, &CloudAccount::pollLaunch);
     m_deadline.setSingleShot(true);
     connect(&m_deadline, &QTimer::timeout, this, [this] { failed(tr("Sign-in timed out. Please try again.")); });
 }
@@ -46,11 +50,19 @@ void CloudAccount::setState(State state, const QString &message)
     emit changed();
 }
 
-void CloudAccount::resetFlow()
+void CloudAccount::resetPull()
 {
     m_pulling = false;
+    m_hasSyncedServers = false;
     m_pullMessage.clear();
-    m_missingKeys.clear();
+    m_serversNeedingSetup.clear();
+    m_pendingSetup.clear();
+}
+
+void CloudAccount::resetFlow()
+{
+    suspendLaunch();
+    resetPull();
     m_deadline.stop();
     if (m_listener)
         m_listener->close();
@@ -62,10 +74,6 @@ void CloudAccount::resetFlow()
 
 void CloudAccount::forget(const QString &message)
 {
-    if (m_previousFlow) {
-        m_previousFlow->deleteLater();
-        m_previousFlow = nullptr;
-    }
     resetFlow();
     m_session.clear();
     m_save({});
@@ -80,27 +88,10 @@ void CloudAccount::failed(const QString &message)
         forget(tr("Signed out on this device. Server sign-out could not be confirmed."));
         return;
     }
-    if (m_previousFlow) {
-        resumePreviousSession(message);
-        return;
-    }
     resetFlow();
     m_user.clear();
     m_team.clear();
     setState(hasSession() ? Retry : SignedOut, message);
-}
-
-void CloudAccount::resumePreviousSession(const QString &message)
-{
-    resetFlow();
-    m_flow = std::exchange(m_previousFlow, nullptr);
-    m_scope = profileScope;
-    m_pullMessage = message;
-    setState(SignedIn);
-    if (m_flow->expirationAt().isValid() && m_flow->expirationAt() <= QDateTime::currentDateTimeUtc()) {
-        setState(Loading, tr("Refreshing account…"));
-        m_flow->refreshTokens();
-    }
 }
 
 void CloudAccount::createFlow(const QString &service)
@@ -112,7 +103,8 @@ void CloudAccount::createFlow(const QString &service)
     m_flow = flow;
     flow->setAuthorizationUrl(m_origin.resolved(QUrl("/oauth/authorize")));
     flow->setTokenUrl(m_origin.resolved(QUrl("/vpn-desktop/oauth/token")));
-    m_scope = m_session.value("scope").toByteArray() == connectionsScope ? connectionsScope : profileScope;
+    const auto savedScope = m_session.value("scope").toByteArray();
+    m_scope = savedScope == createScope || savedScope == connectionsScope ? savedScope : profileScope;
     flow->setRequestedScopeTokens({ m_scope });
     m_autoPull = true;
     flow->setPkceMethod(QOAuth2AuthorizationCodeFlow::PkceMethod::S256);
@@ -123,7 +115,7 @@ void CloudAccount::createFlow(const QString &service)
     connect(flow, &QAbstractOAuth2::serverReportedErrorOccurred, this, [this, flow](const QString &error) {
         if (m_flow != flow)
             return;
-        if (!m_previousFlow && m_state != SigningOut && (error == "invalid_grant" || error == "invalid_client"))
+        if (m_state != SigningOut && (error == "invalid_grant" || error == "invalid_client"))
             forget(tr("Please sign in again."));
         else
             failed(error == "access_denied" ? tr("Sign-in was declined.")
@@ -147,19 +139,19 @@ void CloudAccount::createFlow(const QString &service)
             failed(tr("The account service returned an incomplete session."));
             return;
         }
-        if (m_previousFlow) {
-            m_previousFlow->deleteLater();
-            m_previousFlow = nullptr;
-        }
+        const auto intent = m_session.value("launchIntent").toMap();
         m_session = { { "scope", QString::fromLatin1(m_scope) },
                       { "service", m_service },
                       { "clientId", flow->clientIdentifier() },
                       { "refresh", flow->refreshToken() } };
+        if (!intent.isEmpty() && m_scope == createScope)
+            m_session.insert("launchIntent", intent);
         m_save(m_session);
         requestProfile();
     });
     connect(flow, &QAbstractOAuth2::accessTokenAboutToExpire, this, [this, flow] {
         if (m_flow == flow && m_state == SignedIn) {
+            suspendLaunch();
             m_autoPull = m_pulling;
             m_pulling = false;
             setState(Loading, tr("Refreshing account…"));
@@ -172,15 +164,6 @@ void CloudAccount::signIn(const QString &service)
 {
     if (busy() || hasSession() || serviceUrl(service).isEmpty())
         return;
-    discover(service, false);
-}
-
-void CloudAccount::discover(const QString &service, bool upgrade)
-{
-    if (upgrade) {
-        m_previousFlow = std::exchange(m_flow, nullptr);
-        m_listener = nullptr;
-    }
     createFlow(service);
     const QPointer<QOAuth2AuthorizationCodeFlow> flow(m_flow);
     setState(SigningIn, tr("Connecting to the account service…"));
@@ -199,15 +182,20 @@ void CloudAccount::discover(const QString &service, bool upgrade)
             failed(tr("Sign-in is unavailable for this service."));
             return;
         }
-        const bool offersConnections = config.value("connections_scope").toString().toLatin1() == connectionsScope;
-        if (m_previousFlow && !offersConnections) {
-            failed(tr("This service does not yet offer VPN connection imports."));
-            return;
-        }
-        m_scope = offersConnections ? connectionsScope : profileScope;
+        if (config.value("create_scope").toString().toLatin1() == createScope)
+            m_scope = createScope;
+        else if (config.value("connections_scope").toString().toLatin1() == connectionsScope)
+            m_scope = connectionsScope;
+        else
+            m_scope = profileScope;
         flow->setRequestedScopeTokens({ m_scope });
         beginBrowser(clientId);
     });
+}
+
+bool CloudAccount::launchAuthorized() const
+{
+    return signedIn() && m_scope == createScope && !m_launchIdentity.isEmpty();
 }
 
 void CloudAccount::beginBrowser(const QString &clientId)
@@ -253,8 +241,11 @@ void CloudAccount::requestProfile()
         }
         m_user = user;
         m_team = team;
+        resumeLaunch(profile.value("launch_account").toObject());
         setState(SignedIn);
-        if (m_autoPull && m_scope == connectionsScope) {
+        if (launchAuthorized() && m_session.value("launchIntent").toMap().contains("id"))
+            pollLaunch();
+        if (m_autoPull && (m_scope == connectionsScope || m_scope == createScope)) {
             m_autoPull = false;
             refreshServers();
         }
@@ -265,16 +256,17 @@ void CloudAccount::refreshServers()
 {
     if (!signedIn() || m_pulling)
         return;
-    if (m_scope != connectionsScope) {
-        discover(m_service, true);
+    if (m_scope != connectionsScope && m_scope != createScope) {
+        m_pullMessage = tr("Sign out and sign in again to import your servers.");
+        emit changed();
         return;
     }
 
     ++m_pullRun;
     m_pulling = true;
+    m_hasSyncedServers = false;
     m_added = m_existing = 0;
-    m_invalidProfiles.clear();
-    m_missingKeys.clear();
+    m_pendingSetup.clear();
     m_pullMessage = tr("Checking cloud servers…");
     emit changed();
     requestServers(0);
@@ -330,8 +322,13 @@ void CloudAccount::requestServers(quint64 after)
             switch (m_importer(m_origin, id, name, profile.toObject())) {
             case cloudServerImport::Result::Added: ++m_added; break;
             case cloudServerImport::Result::Existing: ++m_existing; break;
-            case cloudServerImport::Result::NoKey: m_missingKeys.append(name); break;
-            case cloudServerImport::Result::Invalid: m_invalidProfiles.append(name); break;
+            case cloudServerImport::Result::NoKey:
+            case cloudServerImport::Result::Invalid:
+                m_pendingSetup.append(QVariantMap {
+                    { "name", name },
+                    { "setupUrl", m_origin.resolved(QUrl(QStringLiteral("/vps/%1?section=application#application").arg(id))) }
+                });
+                break;
             }
         }
 
@@ -352,18 +349,19 @@ void CloudAccount::finishPull(const QString &error)
 {
     m_pulling = false;
     QStringList lines;
-    if (!error.isEmpty())
+    if (!error.isEmpty()) {
         lines.append(error);
-    if (m_added || m_existing || !m_missingKeys.isEmpty() || !m_invalidProfiles.isEmpty()) {
+    } else {
+        m_serversNeedingSetup = m_pendingSetup;
+        m_hasSyncedServers = m_added > 0 || m_existing > 0;
+    }
+    if (m_added || m_existing || !m_pendingSetup.isEmpty()) {
         lines.append(tr("Added %1 · Already saved %2").arg(m_added).arg(m_existing));
-        if (!m_missingKeys.isEmpty())
-            lines.append(tr("No saved connection key for %1.").arg(m_missingKeys.join(", ")));
-        if (!m_invalidProfiles.isEmpty())
-            lines.append(tr("Could not import %1.").arg(m_invalidProfiles.join(", ")));
     } else if (error.isEmpty()) {
         lines.append(tr("No Amnezia servers in this team."));
     }
     m_pullMessage = lines.join('\n');
+    m_pendingSetup.clear();
     emit changed();
 }
 
@@ -393,11 +391,7 @@ void CloudAccount::retry()
 
 void CloudAccount::cancel()
 {
-    if (!canCancel())
-        return;
-    if (m_previousFlow)
-        resumePreviousSession();
-    else
+    if (canCancel())
         forget();
 }
 
@@ -405,15 +399,13 @@ void CloudAccount::signOut()
 {
     if (!hasSession() || m_state == SigningOut)
         return;
-    if (m_previousFlow)
-        resumePreviousSession();
     if (!m_flow) {
         createFlow(m_session.value("service").toString());
         m_flow->setClientIdentifier(m_session.value("clientId").toString());
         m_flow->setRefreshToken(m_session.value("refresh").toString());
     }
-    m_pulling = false;
-    m_pullMessage.clear();
+    suspendLaunch();
+    resetPull();
     m_save({});
     m_user.clear();
     m_team.clear();

@@ -18,19 +18,23 @@ PageType {
     property bool isTabBarDisabled: false
     property bool isTabBarShown: true
     readonly property real tabBarHeight: tabBar.visible ? tabBar.height : 0
+    readonly property bool cloudServersReady: typeof CloudAccountController !== "undefined" && CloudAccountController.hasSyncedServers
+
+    onCloudServersReadyChanged: {
+        if (cloudServersReady && tabBarStackView) {
+            tabBarStackView.revealSyncedServers()
+        }
+    }
 
     Connections {
         target: PageController
 
         function onGoToPageHome() {
-            if (PageController.isStartPageVisible()) {
-                root.isTabBarShown = false
-                tabBarStackView.goToTabBarPage(PageEnum.PageSetupWizardStart)
-            } else {
-                root.isTabBarShown = true
-                tabBar.setCurrentIndex(0)
-                tabBarStackView.goToTabBarPage(PageEnum.PageHome)
-            }
+            tabBarStackView.showHomeOrSetup()
+        }
+
+        function onGoToServerList() {
+            tabBarStackView.openServerList()
         }
 
         function onGoToPageSettings() {
@@ -97,7 +101,7 @@ PageType {
             var pageName = tabBarStackView.currentItem.objectName
             if ((pageName === PageController.getPagePath(PageEnum.PageShare)) ||
                     (pageName === PageController.getPagePath(PageEnum.PageSettings)) ||
-                    (pageName === PageController.getPagePath(PageEnum.PageSetupWizardConfigSource))) {
+                    (root.isTabBarShown && pageName === PageController.getPagePath(PageEnum.PageSetupWizardConfigSource))) {
                 PageController.goToPageHome()
             } else {
                 PageController.closePage()
@@ -271,24 +275,47 @@ PageType {
 
         enabled: !root.isControlsDisabled
 
-        function goToTabBarPage(page) {
+        function goToTabBarPage(page, properties = {}) {
             var pagePath = PageController.getPagePath(page)
             tabBarStackView.clear(StackView.Immediate)
-            tabBarStackView.replace(pagePath, { "objectName" : pagePath }, StackView.Immediate)
+            tabBarStackView.push(pagePath, Object.assign({ "objectName": pagePath }, properties), StackView.Immediate)
+        }
+
+        function showHomeOrSetup() {
+            root.isTabBarShown = !PageController.isStartPageVisible()
+            if (root.isTabBarShown) {
+                tabBar.setCurrentIndex(0)
+                ServersUiController.setProcessedServerId(ServersUiController.defaultServerId)
+                goToTabBarPage(PageEnum.PageHome)
+            } else if (typeof CloudAccountController !== "undefined") {
+                goToTabBarPage(PageEnum.PageSetupWizardConfigSource, { cloudWelcome: true })
+            } else {
+                goToTabBarPage(PageEnum.PageSetupWizardStart)
+            }
+        }
+
+        function openServerList() {
+            if (PageController.isStartPageVisible()) {
+                return
+            }
+            if (!currentItem || currentItem.objectName !== PageController.getPagePath(PageEnum.PageHome)) {
+                showHomeOrSetup()
+            }
+            currentItem.openServerList()
+        }
+
+        function revealSyncedServers() {
+            if (currentItem && currentItem.acceptsSyncedServerList === true
+                    && !root.isControlsDisabled && !root.isTabBarDisabled) {
+                openServerList()
+            }
         }
 
         Component.onCompleted: {
-            var pagePath
-            if (PageController.isStartPageVisible()) {
-                root.isTabBarShown = false
-                pagePath = PageController.getPagePath(PageEnum.PageSetupWizardStart)
-            } else {
-                root.isTabBarShown = true
-                pagePath = PageController.getPagePath(PageEnum.PageHome)
-                ServersUiController.setProcessedServerId(ServersUiController.defaultServerId)
+            showHomeOrSetup()
+            if (root.cloudServersReady) {
+                revealSyncedServers()
             }
-
-            tabBarStackView.push(pagePath, { "objectName" : pagePath })
         }
     }
 

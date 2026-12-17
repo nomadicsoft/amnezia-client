@@ -11,8 +11,19 @@ RadioItemType {
     id: root
 
     property bool showWarning: false
+    property bool showHealth: false
+    property alias healthSupported: healthDot.supported
+    property alias healthBlocked: healthDot.blocked
+    property alias checkResult: healthDot.checkResult
+    property alias observation: healthDot.observation
+    readonly property alias healthSummary: healthDot.summary
 
     signal settingsRequested()
+
+    ServerHealthBadge {
+        id: healthDot
+        visible: root.showHealth
+    }
 
     Item {
         Layout.preferredWidth: 48

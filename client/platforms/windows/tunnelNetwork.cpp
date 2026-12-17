@@ -2,12 +2,16 @@
 #include <ws2tcpip.h>
 
 #include <iphlpapi.h>
+#include <tlhelp32.h>
 
 #include "tunnelNetwork.h"
 
 #include <QNetworkProxy>
+#include <QScopeGuard>
+#include <QSet>
 #include <algorithm>
 #include <limits>
+#include <memory>
 #include <vector>
 
 namespace
@@ -45,6 +49,57 @@ namespace
             return false;
         isHardware = row.InterfaceAndOperStatusFlags.HardwareInterface;
         return true;
+    }
+
+    auto routingTable(ADDRESS_FAMILY family)
+    {
+        MIB_IPFORWARD_TABLE2 *table = nullptr;
+        const auto result = GetIpForwardTable2(family, &table);
+        return std::unique_ptr<MIB_IPFORWARD_TABLE2, decltype(&FreeMibTable)>(result == NO_ERROR ? table : nullptr,
+                                                                              &FreeMibTable);
+    }
+
+    QList<QByteArray> gateways(const IP_ADAPTER_ADDRESSES &adapter)
+    {
+        QList<QByteArray> addresses;
+        for (auto *g = adapter.FirstGatewayAddress; g; g = g->Next) {
+            if (g->Address.lpSockaddr)
+                addresses.append(QHostAddress(g->Address.lpSockaddr).toString().toLatin1());
+        }
+        if (!addresses.isEmpty())
+            return addresses;
+        const auto routes = routingTable(AF_INET);
+        if (routes) {
+            for (ULONG i = 0; i < routes->NumEntries; ++i) {
+                const auto &route = routes->Table[i];
+                if (route.InterfaceLuid.Value == adapter.Luid.Value && route.ValidLifetime
+                    && route.DestinationPrefix.PrefixLength == 0)
+                    addresses.append(
+                            QHostAddress(reinterpret_cast<const sockaddr *>(&route.NextHop)).toString().toLatin1());
+            }
+        }
+        return addresses;
+    }
+
+    bool stockAdapterInUse(const IP_ADAPTER_ADDRESSES &adapter)
+    {
+        for (auto *u = adapter.FirstUnicastAddress; u; u = u->Next) {
+            if (!u->Address.lpSockaddr)
+                continue;
+            const QHostAddress address(u->Address.lpSockaddr);
+            if (address.isGlobal() || (address.isLinkLocal() && u->PrefixOrigin == IpPrefixOriginManual))
+                return true;
+        }
+        const auto routes = routingTable(AF_UNSPEC);
+        if (!routes)
+            return true;
+        for (ULONG i = 0; i < routes->NumEntries; ++i) {
+            const auto &route = routes->Table[i];
+            if (route.InterfaceLuid.Value == adapter.Luid.Value && route.ValidLifetime
+                && (route.Protocol != MIB_IPPROTO_LOCAL || route.DestinationPrefix.PrefixLength == 0))
+                return true;
+        }
+        return false;
     }
 }
 
@@ -137,7 +192,7 @@ quint32 TunnelNetwork::physicalInterface(const QHostAddress &endpoint)
     const auto buffer = adapters();
     for (auto *a = reinterpret_cast<const IP_ADAPTER_ADDRESSES *>(buffer.data()); a; a = a->Next) {
         bool isHardware;
-        if (a->OperStatus != IfOperStatusUp || !a->FirstGatewayAddress || !hardware(*a, isHardware) || !isHardware)
+        if (a->OperStatus != IfOperStatusUp || !hardware(*a, isHardware) || !isHardware || gateways(*a).isEmpty())
             continue;
         MIB_IPFORWARD_ROW2 route { };
         SOCKADDR_INET source { };
@@ -157,18 +212,55 @@ quint32 TunnelNetwork::physicalInterface(const QHostAddress &endpoint)
     return index;
 }
 
+bool TunnelNetwork::stockTunnelActive()
+{
+    const auto interfaces = adapters(AF_UNSPEC);
+    for (auto *a = interfaces.empty() ? nullptr : reinterpret_cast<const IP_ADAPTER_ADDRESSES *>(interfaces.data()); a; a = a->Next) {
+        if (a->OperStatus != IfOperStatusUp)
+            continue;
+        const auto name = QString::fromWCharArray(a->FriendlyName);
+        if ((name.compare("AmneziaVPN", Qt::CaseInsensitive) == 0
+             || name.compare("AmneziaVPN IKEv2", Qt::CaseInsensitive) == 0)
+            && stockAdapterInUse(*a))
+            return true;
+    }
+
+    const auto snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE)
+        return false;
+    const auto cleanup = qScopeGuard([&] { CloseHandle(snapshot); });
+    PROCESSENTRY32W process { };
+    process.dwSize = sizeof(process);
+    if (!Process32FirstW(snapshot, &process))
+        return false;
+    QSet<DWORD> stockProcesses;
+    QSet<DWORD> tunnelParents;
+    do {
+        const auto name = QString::fromWCharArray(process.szExeFile);
+        if (name.compare("AmneziaVPN-service.exe", Qt::CaseInsensitive) == 0
+            || name.compare("AmneziaVPN.exe", Qt::CaseInsensitive) == 0)
+            stockProcesses.insert(process.th32ProcessID);
+        else if (name.compare("openvpn.exe", Qt::CaseInsensitive) == 0
+                 || name.compare("tun2socks.exe", Qt::CaseInsensitive) == 0)
+            tunnelParents.insert(process.th32ParentProcessID);
+    } while (Process32NextW(snapshot, &process));
+    return stockProcesses.intersects(tunnelParents);
+}
+
 QByteArray TunnelNetwork::physicalNetwork()
 {
     QList<QByteArray> links;
     const auto buffer = adapters(AF_UNSPEC);
     for (auto *a = reinterpret_cast<const IP_ADAPTER_ADDRESSES *>(buffer.data()); a; a = a->Next) {
         bool isHardware;
-        if (a->OperStatus != IfOperStatusUp || !a->FirstGatewayAddress || !hardware(*a, isHardware) || !isHardware)
+        if (a->OperStatus != IfOperStatusUp || !hardware(*a, isHardware) || !isHardware)
+            continue;
+        const auto gatewayAddresses = gateways(*a);
+        if (gatewayAddresses.isEmpty())
             continue;
         QList<QByteArray> parts { QByteArray::number(a->Luid.Value), QByteArray::number(a->Ipv4Metric),
                                   QByteArray(reinterpret_cast<const char *>(&a->NetworkGuid), sizeof(GUID)).toHex() };
-        for (auto *g = a->FirstGatewayAddress; g; g = g->Next)
-            parts.append(QHostAddress(g->Address.lpSockaddr).toString().toLatin1());
+        parts.append(gatewayAddresses);
         for (auto *u = a->FirstUnicastAddress; u; u = u->Next)
             if (u->SuffixOrigin != IpSuffixOriginRandom)
                 parts.append(QHostAddress(u->Address.lpSockaddr).toString().toLatin1());

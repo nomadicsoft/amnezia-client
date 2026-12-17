@@ -131,6 +131,291 @@
     </message>
 </context>
 <context>
+    <name>CloudAccount</name>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="39"/>
+        <source>Sign-in timed out. Please try again.</source>
+        <translation>หมดเวลาในการลงชื่อเข้าใช้ โปรดลองอีกครั้ง</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="80"/>
+        <source>Signed out on this device. Server sign-out could not be confirmed.</source>
+        <translation>ลงชื่อออกจากอุปกรณ์นี้แล้ว แต่ยืนยันการลงชื่อออกจากเซิร์ฟเวอร์ไม่ได้</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="101"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="165"/>
+        <source>Refreshing account…</source>
+        <translation>กำลังรีเฟรชบัญชี…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="121"/>
+        <source>Could not open the browser for sign-in.</source>
+        <translation>ไม่สามารถเปิดเบราว์เซอร์เพื่อลงชื่อเข้าใช้</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="127"/>
+        <source>Please sign in again.</source>
+        <translation>โปรดลงชื่อเข้าใช้อีกครั้ง</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="129"/>
+        <source>Sign-in was declined.</source>
+        <translation>คำขอลงชื่อเข้าใช้ถูกปฏิเสธ</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="130"/>
+        <source>The account service could not complete sign-in.</source>
+        <translation>บริการบัญชีไม่สามารถดำเนินการลงชื่อเข้าใช้ให้เสร็จสิ้น</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="134"/>
+        <source>Could not complete sign-in. Check your connection and try again.</source>
+        <translation>ลงชื่อเข้าใช้ไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="147"/>
+        <source>The account service returned an incomplete session.</source>
+        <translation>บริการบัญชีส่งข้อมูลเซสชันกลับมาไม่ครบ</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="186"/>
+        <source>Connecting to the account service…</source>
+        <translation>กำลังเชื่อมต่อกับบริการบัญชี…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="199"/>
+        <source>Sign-in is unavailable for this service.</source>
+        <translation>บริการนี้ไม่พร้อมให้ลงชื่อเข้าใช้</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="260"/>
+        <source>Sign out and sign in again to import your servers.</source>
+        <translation>ออกจากระบบแล้วเข้าสู่ระบบอีกครั้งเพื่อนำเข้าเซิร์ฟเวอร์ของคุณ</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="218"/>
+        <source>Return to the VPN app to finish signing in.</source>
+        <translation>กลับไปที่แอป VPN เพื่อดำเนินการลงชื่อเข้าใช้ให้เสร็จสิ้น</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="220"/>
+        <source>The local sign-in port is in use. Close the other sign-in window and try again.</source>
+        <translation>พอร์ตภายในเครื่องสำหรับลงชื่อเข้าใช้กำลังถูกใช้งาน ปิดหน้าต่างลงชื่อเข้าใช้อื่นแล้วลองอีกครั้ง</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="227"/>
+        <source>Continue in your browser.</source>
+        <translation>ดำเนินการต่อในเบราว์เซอร์</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="234"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="390"/>
+        <source>Loading your account…</source>
+        <translation>กำลังโหลดบัญชีของคุณ…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="244"/>
+        <source>This account session is no longer available. Please sign in again.</source>
+        <translation>เซสชันนี้หมดอายุแล้ว โปรดลงชื่อเข้าใช้อีกครั้ง</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="251"/>
+        <source>Could not load your account. Check your connection and try again.</source>
+        <translation>โหลดบัญชีไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="278"/>
+        <source>Checking cloud servers…</source>
+        <translation>กำลังตรวจสอบเซิร์ฟเวอร์คลาวด์…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="301"/>
+        <source>You do not have access to this team’s VPN connections.</source>
+        <translation>คุณไม่มีสิทธิ์เข้าถึงการเชื่อมต่อ VPN ของทีมนี้</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="305"/>
+        <source>Could not finish refreshing. Try Refresh again.</source>
+        <translation>รีเฟรชไม่สำเร็จ โปรดกดรีเฟรชอีกครั้ง</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="313"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="326"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="344"/>
+        <source>The service returned an invalid server list.</source>
+        <translation>รายการเซิร์ฟเวอร์ที่บริการส่งกลับมาไม่ถูกต้อง</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="358"/>
+        <source>Added %1 · Already saved %2</source>
+        <translation>เพิ่มแล้ว %1 · บันทึกไว้แล้ว %2</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="364"/>
+        <source>No Amnezia servers in this team.</source>
+        <translation>ทีมนี้ไม่มีเซิร์ฟเวอร์ Amnezia</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="420"/>
+        <source>Signing out…</source>
+        <translation>กำลังลงชื่อออก…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="182"/>
+        <source>Checking server setup…</source>
+        <translation>กำลังตรวจสอบการตั้งค่าเซิร์ฟเวอร์…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="199"/>
+        <source>The order was not confirmed. Retry the same order to check it.</source>
+        <translation>ยังไม่ได้รับการยืนยันคำสั่งซื้อ ส่งคำสั่งซื้อเดิมอีกครั้งเพื่อตรวจสอบสถานะ</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="118"/>
+        <source>Loading locations and prices…</source>
+        <translation>กำลังโหลดตำแหน่งที่ตั้งและราคา…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="132"/>
+        <source>Could not load locations and prices.</source>
+        <translation>โหลดตำแหน่งที่ตั้งและราคาไม่ได้</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="138"/>
+        <source>No locations available for this billing period.</source>
+        <translation>ไม่มีตำแหน่งที่ตั้งสำหรับรอบการเรียกเก็บเงินนี้</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="168"/>
+        <source>Submitting your order…</source>
+        <translation>กำลังส่งคำสั่งซื้อ…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="191"/>
+        <source>The team balance is too low for this order.</source>
+        <translation>ยอดเงินของทีมไม่เพียงพอสำหรับคำสั่งซื้อนี้</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="192"/>
+        <source>The price or availability changed. Review a new quote.</source>
+        <translation>ราคาหรือความพร้อมให้บริการเปลี่ยนไป โปรดตรวจสอบราคาใหม่</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="194"/>
+        <source>Verify your email before retrying this order.</source>
+        <translation>ยืนยันอีเมลก่อนส่งคำสั่งซื้อนี้อีกครั้ง</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="233"/>
+        <source>This order’s server is no longer available.</source>
+        <translation>เซิร์ฟเวอร์ของคำสั่งซื้อนี้ไม่พร้อมใช้งานแล้ว</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="237"/>
+        <source>Server ordered. Waiting for a status update…</source>
+        <translation>สั่งซื้อเซิร์ฟเวอร์แล้ว กำลังรอการอัปเดตสถานะ…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="250"/>
+        <source>Creating the server…</source>
+        <translation>กำลังสร้างเซิร์ฟเวอร์…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="250"/>
+        <source>Installing AmneziaWG…</source>
+        <translation>กำลังติดตั้ง AmneziaWG…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="261"/>
+        <source>%1 is ready and saved in your server list.</source>
+        <translation>%1 พร้อมใช้งานและบันทึกในรายการเซิร์ฟเวอร์แล้ว</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="268"/>
+        <source>Setup failed. Open the web panel to manage this server and its charges.</source>
+        <translation>ตั้งค่าไม่สำเร็จ เปิดแผงควบคุมบนเว็บเพื่อจัดการเซิร์ฟเวอร์และค่าใช้จ่าย</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="270"/>
+        <source>Server ordered. The connection could not be imported yet.</source>
+        <translation>สั่งซื้อเซิร์ฟเวอร์แล้ว แต่ยังนำเข้าการเชื่อมต่อไม่ได้</translation>
+    </message>
+</context>
+<context>
+    <name>CloudAccountSettings</name>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="19"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="118"/>
+        <source>Cloud account</source>
+        <translation>บัญชีคลาวด์</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="42"/>
+        <source>Signed in as %1</source>
+        <translation>ลงชื่อเข้าใช้ในชื่อ %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="50"/>
+        <source>Team · %1</source>
+        <translation>ทีม · %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="64"/>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="72"/>
+        <source>Sign in to %1</source>
+        <translation>ลงชื่อเข้าใช้ %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="79"/>
+        <source>View servers</source>
+        <translation>ดูเซิร์ฟเวอร์</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="87"/>
+        <source>Refresh</source>
+        <translation>รีเฟรช</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="100"/>
+        <source>Open in browser</source>
+        <translation>เปิดในเบราว์เซอร์</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="107"/>
+        <source>Cancel</source>
+        <translation>ยกเลิก</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="113"/>
+        <source>Retry</source>
+        <translation>ลองอีกครั้ง</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="120"/>
+        <source>Sign out</source>
+        <translation>ลงชื่อออก</translation>
+    </message>
+</context>
+<context>
+    <name>CloudServerSetupList</name>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="19"/>
+        <source>Needs setup (%1)</source>
+        <translation>ต้องตั้งค่า (%1)</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="27"/>
+        <source>There is no usable cloud profile for these servers. Open a server’s setup page, then refresh once its connection key is ready.</source>
+        <translation>ไม่มีโปรไฟล์การเชื่อมต่อบนคลาวด์ที่ใช้ได้สำหรับเซิร์ฟเวอร์เหล่านี้ เปิดหน้าตั้งค่าเซิร์ฟเวอร์ แล้วรีเฟรชรายการเมื่อคีย์การเชื่อมต่อพร้อมใช้งาน</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="37"/>
+        <source>Open server setup in browser</source>
+        <translation>เปิดหน้าตั้งค่าเซิร์ฟเวอร์ในเบราว์เซอร์</translation>
+    </message>
+</context>
+<context>
     <name>ConnectButton</name>
     <message>
         <location filename="../ui/qml/Components/ConnectButton.qml" line="28"/>
@@ -785,12 +1070,6 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>NotificationHandler</name>
     <message>
-        <location filename="../ui/utils/notificationHandler.cpp" line="57"/>
-        <location filename="../ui/utils/notificationHandler.cpp" line="64"/>
-        <source>AmneziaVPN</source>
-        <translation>AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="58"/>
         <source>VPN Connected</source>
         <translation>เชื่อมต่อ VPN แล้ว</translation>
@@ -801,14 +1080,14 @@ Already installed containers were found on the server. All installed containers 
         <translation>ตัดการเชื่อมต่อ VPN แล้ว</translation>
     </message>
     <message>
-        <location filename="../ui/utils/notificationHandler.cpp" line="88"/>
-        <source>AmneziaVPN notification</source>
-        <translation>การแจ้งเตือนของ AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
         <source>Unsecured network detected: </source>
         <translation>ตรวจพบเครือข่ายที่ไม่ปลอดภัย: </translation>
+    </message>
+    <message>
+        <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
+        <source>%1 notification</source>
+        <translation>การแจ้งเตือนของ %1</translation>
     </message>
 </context>
 <context>
@@ -901,6 +1180,11 @@ Already installed containers were found on the server. All installed containers 
         <location filename="../ui/qml/Pages2/PageHome.qml" line="347"/>
         <source>Servers</source>
         <translation>เซิร์ฟเวอร์</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="118"/>
+        <source>Sign in</source>
+        <translation>ลงชื่อเข้าใช้</translation>
     </message>
 </context>
 <context>
@@ -3367,23 +3651,18 @@ Create one from the current settings.</source>
         <translation>สำรองข้อมูล</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettings.qml" line="126"/>
-        <source>About AmneziaVPN</source>
-        <translation>เกี่ยวกับ AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageSettings.qml" line="140"/>
         <source>Dev console</source>
         <translation>คอนโซลนักพัฒนา</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettings.qml" line="139"/>
+        <source>About %1</source>
+        <translation>เกี่ยวกับ %1</translation>
+    </message>
 </context>
 <context>
     <name>PageSettingsAbout</name>
-    <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="22"/>
-        <source>You have the latest version of AmneziaVPN</source>
-        <translation>คุณมี AmneziaVPN เวอร์ชันล่าสุดแล้ว</translation>
-    </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="26"/>
         <source>Failed to check for updates</source>
@@ -3493,6 +3772,31 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="153"/>
         <source>Visit official website</source>
         <translation>ไปยังเว็บไซต์ทางการ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="22"/>
+        <source>You have the latest version of %1</source>
+        <translation>คุณมี %1 เวอร์ชันล่าสุดแล้ว</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="80"/>
+        <source>AtmosVPN is based on the open-source AmneziaVPN client.</source>
+        <translation>AtmosVPN พัฒนาจากไคลเอนต์โอเพนซอร์ส AmneziaVPN</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="90"/>
+        <source>AtmosVPN source code</source>
+        <translation>ซอร์สโค้ด AtmosVPN</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="114"/>
+        <source>Amnezia community and support</source>
+        <translation>ชุมชนและฝ่ายสนับสนุนของ Amnezia</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="240"/>
+        <source>Amnezia privacy policy</source>
+        <translation>นโยบายความเป็นส่วนตัวของ Amnezia</translation>
     </message>
 </context>
 <context>
@@ -4261,11 +4565,6 @@ Create one from the current settings.</source>
         <translation>คุณสามารถบันทึกการตั้งค่าเป็นไฟล์สำรองข้อมูล เพื่อกู้คืนเมื่อคุณติดตั้งแอปพลิเคชันครั้งถัดไปได้</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
-        <source>The backup will contain your passwords and private keys for all servers added to AmneziaVPN. Keep this information in a secure place.</source>
-        <translation>ข้อมูลสำรองจะมีรหัสผ่านและคีย์ส่วนตัวของเซิร์ฟเวอร์ทั้งหมดที่เพิ่มใน AmneziaVPN กรุณาเก็บข้อมูลนี้ไว้ในที่ปลอดภัย</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="87"/>
         <source>Make a backup</source>
         <translation>สร้างข้อมูลสำรอง</translation>
@@ -4320,6 +4619,11 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="144"/>
         <source>Cannot restore backup settings during active connection</source>
         <translation>ไม่สามารถกู้คืนการตั้งค่าจากข้อมูลสำรองระหว่างการเชื่อมต่อที่ใช้งานอยู่ได้</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
+        <source>The backup will contain your passwords and private keys for all servers added to %1. Keep this information in a secure place.</source>
+        <translation>ข้อมูลสำรองจะมีรหัสผ่านและคีย์ส่วนตัวของเซิร์ฟเวอร์ทั้งหมดที่เพิ่มใน %1 กรุณาเก็บข้อมูลนี้ไว้ในที่ปลอดภัย</translation>
     </message>
 </context>
 <context>
@@ -5537,6 +5841,56 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="266"/>
         <source>I have nothing</source>
         <translation>ไม่มีอะไร</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="59"/>
+        <source>Sign in to import your VPN servers and create new ones.</source>
+        <translation>เข้าสู่ระบบเพื่อนำเข้าเซิร์ฟเวอร์ VPN ของคุณและสร้างเซิร์ฟเวอร์ใหม่</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="88"/>
+        <source>Add a connection manually</source>
+        <translation>เพิ่มการเชื่อมต่อด้วยตนเอง</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="103"/>
+        <source>Connection key</source>
+        <translation>คีย์การเชื่อมต่อ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="104"/>
+        <source>Paste</source>
+        <translation>วาง</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="177"/>
+        <source>Set up a VPN on your own server</source>
+        <translation>ตั้งค่า VPN บนเซิร์ฟเวอร์ของคุณเอง</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="224"/>
+        <source>Import from file</source>
+        <translation>นำเข้าจากไฟล์</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="249"/>
+        <source>Scan QR code</source>
+        <translation>สแกนคิวอาร์โค้ด</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
+        <source>AtmosCompute website</source>
+        <translation>เว็บไซต์ AtmosCompute</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
+        <source>Add a connection</source>
+        <translation>เพิ่มการเชื่อมต่อ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="92"/>
+        <source>Choose a location and billing plan</source>
+        <translation>เลือกตำแหน่งที่ตั้งและแผนการเรียกเก็บเงิน</translation>
     </message>
 </context>
 <context>
@@ -7220,6 +7574,47 @@ For more detailed information, you can
     </message>
 </context>
 <context>
+    <name>ServerCheckControls</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerCheckControls.qml" line="16"/>
+        <source>Check automatically every 15 minutes</source>
+        <translation>ตรวจสอบอัตโนมัติทุก 15 นาที</translation>
+    </message>
+</context>
+<context>
+    <name>ServerHealthBadge</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="14"/>
+        <source>Check unavailable</source>
+        <translation>ไม่สามารถตรวจสอบได้</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="16"/>
+        <source>Internet verified</source>
+        <translation>ยืนยันการเชื่อมต่ออินเทอร์เน็ตแล้ว</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="18"/>
+        <source>Check failed</source>
+        <translation>ตรวจสอบไม่สำเร็จ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="20"/>
+        <source>Result expired</source>
+        <translation>ผลการตรวจสอบหมดอายุ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="21"/>
+        <source>Not checked yet</source>
+        <translation>ยังไม่ได้ตรวจสอบ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="27"/>
+        <source>Last checked %1</source>
+        <translation>ตรวจสอบล่าสุด %1</translation>
+    </message>
+</context>
+<context>
     <name>ServerListItem</name>
     <message>
         <location filename="../ui/qml/Components/ServerListItem.qml" line="36"/>
@@ -7655,6 +8050,102 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/main2.qml" line="286"/>
         <source>Cannot remove server during active connection</source>
         <translation>ไม่สามารถลบเซิร์ฟเวอร์ระหว่างการเชื่อมต่อที่ใช้งานอยู่ได้</translation>
+    </message>
+</context>
+<context>
+    <name>PageCloudServerLaunch</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
+        <source>%1 per hour</source>
+        <translation>%1 ต่อชั่วโมง</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="28"/>
+        <source>%1 per month</source>
+        <translation>%1 ต่อเดือน</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="37"/>
+        <source>Balance hold: %1</source>
+        <translation>ยอดเงินที่กันไว้: %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="38"/>
+        <source>Minimum charge: %1. Minimum duration: %2 seconds. Billing unit: %3 seconds.</source>
+        <translation>ค่าบริการขั้นต่ำ: %1 ระยะเวลาขั้นต่ำ: %2 วินาที หน่วยคิดค่าบริการ: %3 วินาที</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="41"/>
+        <source>Allocated resources can still be billed while stopped.</source>
+        <translation>แม้หยุดเซิร์ฟเวอร์แล้ว ทรัพยากรที่จัดสรรไว้อาจยังมีค่าใช้จ่าย</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="43"/>
+        <source>One month is charged now and renews from the team balance, including while stopped.</source>
+        <translation>เรียกเก็บเงินหนึ่งเดือนทันที และหักค่าต่ออายุจากยอดเงินของทีมแม้จะหยุดเซิร์ฟเวอร์</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="46"/>
+        <source>Outbound traffic: %1 per GB from the first GB.</source>
+        <translation>ข้อมูลขาออก: %1 ต่อ GB ตั้งแต่ GB แรก</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="67"/>
+        <source>Add server</source>
+        <translation>เพิ่มเซิร์ฟเวอร์</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="94"/>
+        <source>Server creation is unavailable for this session. Sign in again or open the web dashboard.</source>
+        <translation>ไม่สามารถสร้างเซิร์ฟเวอร์ในเซสชันนี้ได้ เข้าสู่ระบบอีกครั้งหรือเปิดแดชบอร์ดในเบราว์เซอร์</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="105"/>
+        <source>Monthly</source>
+        <translation>รายเดือน</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="105"/>
+        <source>Hourly</source>
+        <translation>รายชั่วโมง</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="135"/>
+        <source>Change location</source>
+        <translation>เปลี่ยนตำแหน่งที่ตั้ง</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="150"/>
+        <source>Confirm purchase</source>
+        <translation>ยืนยันการซื้อ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="150"/>
+        <source>Insufficient team balance</source>
+        <translation>ยอดเงินของทีมไม่เพียงพอ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="156"/>
+        <source>Retry same order</source>
+        <translation>ส่งคำสั่งซื้อเดิมอีกครั้ง</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="171"/>
+        <source>Add another server</source>
+        <translation>เพิ่มเซิร์ฟเวอร์อีกเครื่อง</translation>
+    </message>
+</context>
+<context>
+    <name>ServerPickerActions</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerPickerActions.qml" line="29"/>
+        <source>Check now</source>
+        <translation>ตรวจสอบตอนนี้</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
+        <source>Automatic checks are off.</source>
+        <translation>ปิดการตรวจสอบอัตโนมัติอยู่</translation>
     </message>
 </context>
 </TS>

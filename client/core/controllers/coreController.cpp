@@ -193,7 +193,16 @@ void CoreController::initControllers()
     m_connectionUiController = new ConnectionUiController(m_connectionController, m_serversController, this);
     setQmlContextProperty("ConnectionController", m_connectionUiController);
 #ifdef Q_OS_WIN
-    setQmlContextProperty("SelfHostedServerScan", m_connectionController->serverScan());
+    auto *scan = m_connectionController->serverScan();
+    setQmlContextProperty("SelfHostedServerScan", scan);
+    scan->restoreHealth(m_settings->value("ServerChecks/history").toList());
+    scan->setAutomaticChecks(m_settings->value("ServerChecks/automatic", true).toBool());
+    connect(scan, &ServerScan::automaticChecksChanged, this, [this, scan] {
+        m_settings->setValue("ServerChecks/automatic", scan->automaticChecks());
+    });
+    connect(scan, &ServerScan::healthHistoryChanged, this, [this, scan] {
+        m_settings->setValue("ServerChecks/history", scan->healthHistory());
+    });
     auto *cloudAccount = new CloudAccount(
             new QNetworkAccessManager(this),
             [this](const QVariantMap &session) {

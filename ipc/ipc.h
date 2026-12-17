@@ -8,7 +8,12 @@
 
 #include "../client/core/utils/utilities.h"
 
+#ifdef Q_OS_WIN
+#include "version.h"
+#define IPC_SERVICE_URL "local:" APPLICATION_NAME "IpcInterface"
+#else
 #define IPC_SERVICE_URL "local:AmneziaVpnIpcInterface"
+#endif
 
 namespace amnezia {
 

@@ -13,7 +13,8 @@ public:
                       SecureAppSettingsRepository *settings);
 
 private:
-    void startScan(bool inBackground);
+    enum class Mode { Foreground, Background, Automatic };
+    void startScan(Mode mode);
     void checkBackground(const QString &id, quint64 token);
     void checkNetwork();
     void updateTimer();

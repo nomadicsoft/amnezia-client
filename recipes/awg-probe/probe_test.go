@@ -59,11 +59,12 @@ func newDevice(t *testing.T, local netip.Addr, dns []netip.Addr, settings string
 }
 
 type peerFixture struct {
-	profile   profile
-	stack     *netstack.Net
-	answerDNS atomic.Bool
-	https     atomic.Pointer[string]
-	checks    checks
+	profile      profile
+	stack        *netstack.Net
+	answerDNS    atomic.Bool
+	dropFirstDNS atomic.Bool
+	https        atomic.Pointer[string]
+	checks       checks
 }
 
 func newPeer(t *testing.T) *peerFixture {
@@ -115,7 +116,7 @@ func newPeer(t *testing.T) *peerFixture {
 				return
 			}
 			var msg dnsmessage.Message
-			if !f.answerDNS.Load() || msg.Unpack(buf[:n]) != nil || len(msg.Questions) != 1 {
+			if !f.answerDNS.Load() || msg.Unpack(buf[:n]) != nil || len(msg.Questions) != 1 || f.dropFirstDNS.Swap(false) {
 				continue
 			}
 			msg.Header.Response = true
@@ -185,6 +186,7 @@ func TestIsolatedProbeWhileConnected(t *testing.T) {
 		change     func(*peerFixture, *profile, *checks)
 	}{
 		{"healthy", working, func(*peerFixture, *profile, *checks) {}},
+		{"first DNS reply lost", working, func(candidate *peerFixture, _ *profile, _ *checks) { candidate.dropFirstDNS.Store(true) }},
 		{"wrong content", httpsFailed, func(candidate *peerFixture, _ *profile, _ *checks) { s := "captive portal"; candidate.https.Store(&s) }},
 		{"redirect", httpsFailed, func(_ *peerFixture, _ *profile, c *checks) { c.targets[0].path = "/redirect" }},
 		{"second target succeeds", working, func(_ *peerFixture, _ *profile, c *checks) {

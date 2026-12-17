@@ -58,6 +58,7 @@ signals:
     void goToPage(PageLoader::PageEnum page, bool slide = true, const QVariantMap &pageProperties = {});
     void goToStartPage();
     void goToPageHome();
+    void goToServerList();
     void goToPageSettings();
     void goToPageViewConfig();
     void goToPageSettingsServerServices();

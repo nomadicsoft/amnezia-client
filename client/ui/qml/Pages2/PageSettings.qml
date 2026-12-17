@@ -14,6 +14,9 @@ import "../Config"
 PageType {
     id: root
 
+    property bool expandCloudAccount: false
+    readonly property bool acceptsSyncedServerList: cloudAccountLoader.item !== null && cloudAccountLoader.item.expanded
+
     Connections {
         target: ApiNewsController
         function onFetchNewsFinished() {
@@ -52,11 +55,15 @@ PageType {
             }
 
             Loader {
+                id: cloudAccountLoader
                 Layout.fillWidth: true
                 active: typeof CloudAccountController !== "undefined"
                 visible: active
                 source: active ? "../Components/CloudAccountSettings.qml" : ""
-                onLoaded: item.account = CloudAccountController
+                onLoaded: {
+                    item.account = CloudAccountController
+                    item.expanded = root.expandCloudAccount
+                }
             }
 
             ListItemType {
@@ -131,8 +138,8 @@ PageType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
-                text: qsTr("About AmneziaVPN")
-                icon.source: "qrc:/images/controls/amnezia.svg"
+                text: qsTr("About %1").arg(Qt.application.displayName)
+                icon.source: GC.isAtmosVpn ? "qrc:/atmos/mark.svg" : "qrc:/images/controls/amnezia.svg"
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"
 
                 onClicked: PageController.goToPage(PageEnum.PageSettingsAbout)

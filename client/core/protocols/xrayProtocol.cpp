@@ -20,7 +20,10 @@
 
 #include <exception>
 
-#ifdef Q_OS_MACOS
+#ifdef Q_OS_WIN
+#include "version.h"
+static const QString tunName = APPLICATION_NAME "-XRay";
+#elif defined(Q_OS_MACOS)
 static const QString tunName = "utun22";
 #else
 static const QString tunName = "tun2";

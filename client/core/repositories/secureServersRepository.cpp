@@ -203,6 +203,7 @@ void SecureServersRepository::syncToStorage()
 void SecureServersRepository::invalidateCache()
 {
     loadFromStorage();
+    emit serversReset();
 }
 
 int SecureServersRepository::unsupportedFormatConfigsCount() const
@@ -217,6 +218,7 @@ void SecureServersRepository::clearServers()
     m_defaultServerId.clear();
 
     syncToStorage();
+    emit serversReset();
 }
 
 QString SecureServersRepository::nextAvailableServerName() const

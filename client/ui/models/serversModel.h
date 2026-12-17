@@ -30,6 +30,7 @@ public:
         IsServerFromGatewayApiRole,
         IsSubscriptionExpiredRole,
         IsSubscriptionExpiringSoonRole,
+        BackgroundCheckSupportedRole,
     };
 
     ServersModel(QObject *parent = nullptr);

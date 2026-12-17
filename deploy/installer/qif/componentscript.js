@@ -59,6 +59,14 @@ Component.prototype.installationFinishedPageIsShown = function()
 
 Component.prototype.createOperations = function()
 {
+    if (runningOnWindows()) {
+        var target = installer.value("TargetDir") + "/";
+        if (installer.fileExists(target + "AmneziaVPN.exe") || installer.fileExists(target + "AmneziaVPN-service.exe")
+                || installer.fileExists(target + "maintenancetool.exe")) {
+            installer.setCancelled();
+            throw new Error("Choose a separate folder for " + appName() + ".");
+        }
+    }
     component.createOperations();
 
     if (runningOnWindows()) {
@@ -86,7 +94,7 @@ Component.prototype.createOperations = function()
 
         let pu_path = installer.value("TargetDir").replace(/\//g, '\\') + "\\"
         component.addElevatedOperation("Execute",
-                                       ["sc", "create", serviceName(), "binpath=", pu_path + serviceName() + ".exe",
+                                       ["sc", "create", serviceName(), "binpath=", '"' + pu_path + serviceName() + '.exe"',
                                         "start=", "auto", "depend=", "BFE/nsi"],
                                         "UNDOEXECUTE", "cmd", "/c", pu_path + "post_uninstall.cmd");
 										

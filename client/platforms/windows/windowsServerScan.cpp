@@ -56,6 +56,12 @@ WindowsServerScan::WindowsServerScan(ConnectionController *controller, VpnConnec
 {
     connect(&m_networkTimer, &QTimer::timeout, this, &WindowsServerScan::checkNetwork);
     connect(this, &ServerScan::changed, this, &WindowsServerScan::updateTimer);
+    connect(this, &ServerScan::automaticChecksChanged, this, &WindowsServerScan::updateTimer);
+    connect(servers, &SecureServersRepository::serverAdded, this, &ServerScan::scheduleAutomaticCheck);
+    connect(servers, &SecureServersRepository::serverEdited, this, &ServerScan::forgetProfile);
+    connect(servers, &SecureServersRepository::serverRemoved, this, &ServerScan::forgetProfile);
+    connect(servers, &SecureServersRepository::serversReset, this, &ServerScan::resetProfiles);
+    connect(settings, &SecureAppSettingsRepository::settingsCleared, this, [this] { setAutomaticChecks(true); });
     connect(this, &ServerScan::viewingResults, this, [this](bool visible) {
         m_viewing = visible;
         if (visible)
@@ -63,9 +69,12 @@ WindowsServerScan::WindowsServerScan(ConnectionController *controller, VpnConnec
         updateTimer();
     });
     connect(controller, &ConnectionController::connectionStateChanged, this, [this](Vpn::ConnectionState state) {
-        if (state != m_connectionState)
-            cancelBackground();
+        if (state == m_connectionState)
+            return;
+        cancelBackground();
         m_connectionState = state;
+        if (!running() && (state == Vpn::Connected || state == Vpn::Disconnected || state == Vpn::Error))
+            scheduleAutomaticCheck();
     });
     connect(controller, &ConnectionController::closeConnectionRequested, this, &WindowsServerScan::cancelBackground);
     connect(controller, &ConnectionController::killSwitchModeChangedRequested, this,
@@ -107,8 +116,9 @@ WindowsServerScan::WindowsServerScan(ConnectionController *controller, VpnConnec
                 if (token == m_probeAttempt || (background() && token == m_activeAttempt))
                     m_probe.setInterface(adapter, address);
             });
-    connect(this, &ServerScan::startRequested, this, [this] { startScan(false); });
-    connect(this, &ServerScan::backgroundStartRequested, this, [this] { startScan(true); });
+    connect(this, &ServerScan::startRequested, this, [this] { startScan(Mode::Foreground); });
+    connect(this, &ServerScan::backgroundStartRequested, this, [this] { startScan(Mode::Background); });
+    connect(this, &ServerScan::automaticCheckRequested, this, [this] { startScan(Mode::Automatic); });
     connect(this, &ServerScan::checkBackgroundProfile, this, &WindowsServerScan::checkBackground);
     connect(this, &ServerScan::openProfile, this, [this, controller, servers](const QString &id, quint64 token) {
         checkNetwork();
@@ -156,23 +166,45 @@ WindowsServerScan::WindowsServerScan(ConnectionController *controller, VpnConnec
     });
 }
 
-void WindowsServerScan::startScan(bool inBackground)
+void WindowsServerScan::startScan(Mode mode)
 {
-    if (m_connectionState != Vpn::Connected && m_connectionState != Vpn::Disconnected
-        && (inBackground || m_connectionState != Vpn::Error)) {
+    checkNetwork();
+    const bool inBackground = mode != Mode::Foreground;
+    if (TunnelNetwork::stockTunnelActive()) {
+        unavailable(mode == Mode::Automatic ? tr("AmneziaVPN is using a tunnel.")
+                                           : tr("Disconnect AmneziaVPN before checking these servers."));
+        return;
+    }
+    const bool canCheckAfterError = m_connectionState == Vpn::Error && (!inBackground || !m_openingServer.isEmpty());
+    if (m_connectionState != Vpn::Connected && m_connectionState != Vpn::Disconnected && !canCheckAfterError) {
         unavailable(tr("Wait for the current connection attempt to finish."));
         return;
     }
-    checkNetwork();
-    if (m_network.isEmpty() || (m_connectionState == Vpn::Connected && m_activeServer.isEmpty())) {
+    if (m_network.isEmpty()) {
+        unavailable(tr("Could not identify the ISP interface for this server"));
+        return;
+    }
+    if (m_connectionState == Vpn::Connected && m_activeServer.isEmpty()) {
         unavailable(tr("Could not identify the current connection."));
         return;
     }
     QStringList profiles;
     for (const auto &id : m_servers->orderedServerIds()) {
         const auto kind = m_servers->serverKind(id);
-        if (kind == serverConfigUtils::SelfHostedAdmin || kind == serverConfigUtils::SelfHostedUser)
-            profiles.append(id);
+        const bool selfHosted = kind == serverConfigUtils::SelfHostedAdmin || kind == serverConfigUtils::SelfHostedUser;
+        if (!selfHosted && !(inBackground && kind == serverConfigUtils::Native))
+            continue;
+        if (mode == Mode::Automatic || kind == serverConfigUtils::Native) {
+            DockerContainer container = DockerContainer::None;
+            if (m_controller->defaultContainerForServer(id, container) != ErrorCode::NoError
+                || !ContainerUtils::isAwgContainer(container))
+                continue;
+        }
+        profiles.append(id);
+    }
+    if (profiles.isEmpty() && mode == Mode::Automatic) {
+        unavailable(tr("Background check requires a saved AmneziaWG profile"));
+        return;
     }
     if (inBackground) {
         beginBackground(profiles);
@@ -237,7 +269,8 @@ void WindowsServerScan::checkBackground(const QString &id, quint64 token)
         return;
     }
     // A second handshake to the same peer could move the active session's return traffic.
-    if (m_connectionState == Vpn::Connected && m_activeUsesWg && (m_activePeer.isEmpty() || m_activePeer == peer)) {
+    const bool protectPeer = (m_connectionState == Vpn::Connected || m_connectionState == Vpn::Error) && m_activeUsesWg;
+    if (protectPeer && (m_activePeer.isEmpty() || m_activePeer == peer)) {
         backgroundResult(token, tr("Skipped to protect the active WireGuard peer"));
         return;
     }
@@ -305,9 +338,9 @@ void WindowsServerScan::checkBackground(const QString &id, quint64 token)
             if (result == "https_failed")
                 return checked(token, Outcome::HttpsFailed);
             if (result == "no_handshake") {
-                if (m_settings->isKillSwitchEnabled() && m_connectionState == Vpn::Connected)
+                if (m_settings->isKillSwitchEnabled() && m_connectionState != Vpn::Disconnected)
                     return backgroundResult(token, tr("No handshake · the kill switch may block background checks"));
-                return backgroundResult(token, tr("Could not establish the tunnel"));
+                return backgroundResult(token, tr("Could not establish the tunnel"), false);
             }
         }
         backgroundResult(token, tr("Background check unavailable for this profile"));
@@ -327,12 +360,14 @@ void WindowsServerScan::checkNetwork()
 {
     m_network = TunnelNetwork::physicalNetwork();
     observeNetwork(m_network);
+    if (background() && TunnelNetwork::stockTunnelActive())
+        unavailable(tr("AmneziaVPN is using a tunnel."));
 }
 
 void WindowsServerScan::updateTimer()
 {
-    if (running() || m_viewing) {
-        const int interval = running() ? 750 : 3000;
+    if (running() || m_viewing || automaticChecks()) {
+        const int interval = running() ? 750 : (m_viewing ? 3000 : 30000);
         if (!m_networkTimer.isActive() || m_networkTimer.interval() != interval)
             m_networkTimer.start(interval);
     } else {
