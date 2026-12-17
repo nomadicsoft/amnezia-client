@@ -461,7 +461,7 @@ print('SONAME patch done.')
 endif()
 
 if(WIN32)
-    add_executable(test_cloud_account testCloudAccount.cpp ../core/controllers/cloudAccount.cpp)
+    add_executable(test_cloud_account testCloudAccount.cpp ../core/controllers/cloudAccount.cpp ../core/controllers/cloudAccountLaunch.cpp)
     target_include_directories(test_cloud_account PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
     target_link_libraries(test_cloud_account PRIVATE Qt6::Gui Qt6::Network Qt6::NetworkAuth Qt6::Test)
     add_test(NAME CloudAccountTest COMMAND test_cloud_account)

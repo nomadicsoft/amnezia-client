@@ -37,7 +37,6 @@ WindowsDaemon::WindowsDaemon() : Daemon(nullptr) {
 
   m_wgutils = WireguardUtilsWindows::create(m_firewallManager, this);
   m_dnsutils = new DnsUtilsWindows(this);
-  m_splitTunnelManager = WindowsSplitTunnel::create(m_firewallManager);
 
   connect(m_wgutils.get(), &WireguardUtilsWindows::backendFailure, this,
           &WindowsDaemon::monitorBackendFailure);
@@ -62,6 +61,9 @@ void WindowsDaemon::prepareActivation(const InterfaceConfig& config, int inetAda
 }
 
 void WindowsDaemon::activateSplitTunnel(const InterfaceConfig& config, int vpnAdapterIndex) {
+    if (!m_splitTunnelManager && !config.m_vpnDisabledApps.isEmpty()) {
+        m_splitTunnelManager = WindowsSplitTunnel::create(m_firewallManager);
+    }
     if (m_splitTunnelManager == nullptr) {
         if (config.m_vpnDisabledApps.length() > 0) {
             logger.error() << "Split tunnel manager is not initialized";
@@ -91,7 +93,13 @@ void WindowsDaemon::activateSplitTunnel(const InterfaceConfig& config, int vpnAd
 }
 
 bool WindowsDaemon::run(Op op, const InterfaceConfig& config) {
+  if (!m_splitTunnelManager && op != Down && !config.m_vpnDisabledApps.isEmpty()) {
+    m_splitTunnelManager = WindowsSplitTunnel::create(m_firewallManager);
+  }
   if (!m_splitTunnelManager) {
+    if (op == Down) {
+      return true;
+    }
     if (config.m_vpnDisabledApps.length() > 0) {
       // The Client has sent us a list of disabled apps, but we failed
       // to init the the split tunnel driver.

@@ -19,7 +19,7 @@ PageType {
         target: UpdateController
 
         function onUpdateNotFound() {
-            PageController.showNotificationMessage(qsTr("You have the latest version of AmneziaVPN"))
+            PageController.showNotificationMessage(qsTr("You have the latest version of %1").arg(Qt.application.displayName))
         }
 
         function onUpdateCheckFailed() {
@@ -54,7 +54,7 @@ PageType {
                 Layout.preferredWidth: 153
                 Layout.preferredHeight: 131
 
-                source: "qrc:/images/amneziaLogo.svg"
+                source: GC.isAtmosVpn ? "qrc:/atmos/mark.svg" : "qrc:/images/amneziaLogo.svg"
                 sourceSize: Qt.size(153 * Screen.devicePixelRatio, 131 * Screen.devicePixelRatio)
                 fillMode: Image.PreserveAspectFit
             }
@@ -66,7 +66,7 @@ PageType {
                 Layout.rightMargin: 16
 
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("Support Amnezia")
+                text: GC.isAtmosVpn ? Qt.application.displayName : qsTr("Support Amnezia")
             }
 
             BodyTextType {
@@ -77,7 +77,20 @@ PageType {
 
                 horizontalAlignment: Text.AlignHCenter
                 color: AmneziaStyle.color.textSecondary
-                text: qsTr("Amnezia is a free and open-source application. You can support the developers if you like it.")
+                text: GC.isAtmosVpn ? qsTr("AtmosVPN is based on the open-source AmneziaVPN client.")
+                                    : qsTr("Amnezia is a free and open-source application. You can support the developers if you like it.")
+            }
+
+            ListItemType {
+                Layout.fillWidth: true
+                Layout.topMargin: 16
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                visible: GC.isAtmosVpn
+                text: qsTr("AtmosVPN source code")
+                icon.source: "qrc:/images/controls/github.svg"
+                trailingIconSource: "qrc:/images/controls/external-link.svg"
+                onClicked: Qt.openUrlExternally("https://github.com/nomadicsoft/amnezia-client")
             }
 
             ColumnLayout {
@@ -98,7 +111,7 @@ PageType {
                         Layout.fillWidth: true
 
                         color: AmneziaStyle.color.textTertiary
-                        text: qsTr("Contacts")
+                        text: GC.isAtmosVpn ? qsTr("Amnezia community and support") : qsTr("Contacts")
                     }
 
                     ColumnLayout {
@@ -138,6 +151,7 @@ PageType {
 
                         ListItemType {
                             Layout.fillWidth: true
+                            visible: !GC.isAtmosVpn
 
                             text: qsTr("GitHub")
                             subtitle: qsTr("Discover the source code")
@@ -205,6 +219,7 @@ PageType {
 
                         variant: ButtonType.Text
                         size: ButtonType.Medium
+                        visible: !GC.isAtmosVpn
                         loading: UpdateController.isCheckRunning
                         enabled: !UpdateController.isCheckRunning
 
@@ -222,7 +237,7 @@ PageType {
 
                         variant: ButtonType.Text
                         size: ButtonType.Medium
-                        text: qsTr("Privacy Policy")
+                        text: GC.isAtmosVpn ? qsTr("Amnezia privacy policy") : qsTr("Privacy Policy")
 
                         onClicked: {
                             Qt.openUrlExternally(LanguageUiController.getCurrentSiteUrl("policy"))

@@ -131,6 +131,291 @@
     </message>
 </context>
 <context>
+    <name>CloudAccount</name>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="39"/>
+        <source>Sign-in timed out. Please try again.</source>
+        <translation>Время ожидания входа истекло. Попробуйте ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="80"/>
+        <source>Signed out on this device. Server sign-out could not be confirmed.</source>
+        <translation>Вы вышли на этом устройстве. Подтвердить выход на сервере не удалось.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="101"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="165"/>
+        <source>Refreshing account…</source>
+        <translation>Обновляем данные аккаунта…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="121"/>
+        <source>Could not open the browser for sign-in.</source>
+        <translation>Не удалось открыть браузер для входа.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="127"/>
+        <source>Please sign in again.</source>
+        <translation>Войдите ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="129"/>
+        <source>Sign-in was declined.</source>
+        <translation>Запрос на вход отклонён.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="130"/>
+        <source>The account service could not complete sign-in.</source>
+        <translation>Сервис аккаунтов не смог завершить вход.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="134"/>
+        <source>Could not complete sign-in. Check your connection and try again.</source>
+        <translation>Не удалось войти. Проверьте подключение и попробуйте ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="147"/>
+        <source>The account service returned an incomplete session.</source>
+        <translation>Сервис вернул неполные данные сеанса.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="186"/>
+        <source>Connecting to the account service…</source>
+        <translation>Подключаемся к сервису аккаунтов…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="199"/>
+        <source>Sign-in is unavailable for this service.</source>
+        <translation>Вход в этот сервис недоступен.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="260"/>
+        <source>Sign out and sign in again to import your servers.</source>
+        <translation>Чтобы импортировать серверы, выйдите из аккаунта и войдите снова.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="218"/>
+        <source>Return to the VPN app to finish signing in.</source>
+        <translation>Вернитесь в VPN-приложение, чтобы завершить вход.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="220"/>
+        <source>The local sign-in port is in use. Close the other sign-in window and try again.</source>
+        <translation>Локальный порт для входа занят. Закройте другое окно входа и попробуйте ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="227"/>
+        <source>Continue in your browser.</source>
+        <translation>Продолжите вход в браузере.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="234"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="390"/>
+        <source>Loading your account…</source>
+        <translation>Загружаем данные аккаунта…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="244"/>
+        <source>This account session is no longer available. Please sign in again.</source>
+        <translation>Сеанс завершён. Войдите ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="251"/>
+        <source>Could not load your account. Check your connection and try again.</source>
+        <translation>Не удалось загрузить данные аккаунта. Проверьте подключение и попробуйте ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="278"/>
+        <source>Checking cloud servers…</source>
+        <translation>Проверяем серверы в облаке…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="301"/>
+        <source>You do not have access to this team’s VPN connections.</source>
+        <translation>У вас нет доступа к VPN-подключениям этой команды.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="305"/>
+        <source>Could not finish refreshing. Try Refresh again.</source>
+        <translation>Не удалось завершить обновление. Нажмите «Обновить» ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="313"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="326"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="344"/>
+        <source>The service returned an invalid server list.</source>
+        <translation>Сервис вернул некорректный список серверов.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="358"/>
+        <source>Added %1 · Already saved %2</source>
+        <translation>Добавлено: %1 · Уже сохранено: %2</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="364"/>
+        <source>No Amnezia servers in this team.</source>
+        <translation>У этой команды нет серверов Amnezia.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="420"/>
+        <source>Signing out…</source>
+        <translation>Выходим из аккаунта…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="182"/>
+        <source>Checking server setup…</source>
+        <translation>Проверяем настройку сервера…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="199"/>
+        <source>The order was not confirmed. Retry the same order to check it.</source>
+        <translation>Подтверждение заказа не получено. Повторите тот же заказ, чтобы проверить его статус.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="118"/>
+        <source>Loading locations and prices…</source>
+        <translation>Загружаем локации и цены…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="132"/>
+        <source>Could not load locations and prices.</source>
+        <translation>Не удалось загрузить локации и цены.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="138"/>
+        <source>No locations available for this billing period.</source>
+        <translation>Для этого расчётного периода нет доступных локаций.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="168"/>
+        <source>Submitting your order…</source>
+        <translation>Отправляем заказ…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="191"/>
+        <source>The team balance is too low for this order.</source>
+        <translation>На балансе команды недостаточно средств.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="192"/>
+        <source>The price or availability changed. Review a new quote.</source>
+        <translation>Цена или доступность изменились. Проверьте новые условия.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="194"/>
+        <source>Verify your email before retrying this order.</source>
+        <translation>Подтвердите электронную почту перед повторной отправкой заказа.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="233"/>
+        <source>This order’s server is no longer available.</source>
+        <translation>Сервер по этому заказу больше недоступен.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="237"/>
+        <source>Server ordered. Waiting for a status update…</source>
+        <translation>Сервер заказан. Ожидаем обновления статуса…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="250"/>
+        <source>Creating the server…</source>
+        <translation>Создаём сервер…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="250"/>
+        <source>Installing AmneziaWG…</source>
+        <translation>Устанавливаем AmneziaWG…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="261"/>
+        <source>%1 is ready and saved in your server list.</source>
+        <translation>Сервер %1 готов и добавлен в ваш список.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="268"/>
+        <source>Setup failed. Open the web panel to manage this server and its charges.</source>
+        <translation>Настройка не удалась. Управлять сервером и расходами можно в веб-панели.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="270"/>
+        <source>Server ordered. The connection could not be imported yet.</source>
+        <translation>Сервер заказан. Пока не удалось импортировать подключение.</translation>
+    </message>
+</context>
+<context>
+    <name>CloudAccountSettings</name>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="19"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="118"/>
+        <source>Cloud account</source>
+        <translation>Облачный аккаунт</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="42"/>
+        <source>Signed in as %1</source>
+        <translation>Вы вошли как %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="50"/>
+        <source>Team · %1</source>
+        <translation>Команда · %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="64"/>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="72"/>
+        <source>Sign in to %1</source>
+        <translation>Войти в %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="79"/>
+        <source>View servers</source>
+        <translation>Перейти к серверам</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="87"/>
+        <source>Refresh</source>
+        <translation>Обновить</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="100"/>
+        <source>Open in browser</source>
+        <translation>Открыть в браузере</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="107"/>
+        <source>Cancel</source>
+        <translation>Отменить</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="113"/>
+        <source>Retry</source>
+        <translation>Повторить</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="120"/>
+        <source>Sign out</source>
+        <translation>Выйти</translation>
+    </message>
+</context>
+<context>
+    <name>CloudServerSetupList</name>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="19"/>
+        <source>Needs setup (%1)</source>
+        <translation>Требуется настройка (%1)</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="27"/>
+        <source>There is no usable cloud profile for these servers. Open a server’s setup page, then refresh once its connection key is ready.</source>
+        <translation>В облаке нет подходящего профиля подключения для этих серверов. Откройте страницу настройки сервера. Когда ключ подключения будет готов, обновите список.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="37"/>
+        <source>Open server setup in browser</source>
+        <translation>Открыть настройки сервера в браузере</translation>
+    </message>
+</context>
+<context>
     <name>ConnectButton</name>
     <message>
         <location filename="../ui/qml/Components/ConnectButton.qml" line="28"/>
@@ -786,12 +1071,6 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>NotificationHandler</name>
     <message>
-        <location filename="../ui/utils/notificationHandler.cpp" line="57"/>
-        <location filename="../ui/utils/notificationHandler.cpp" line="64"/>
-        <source>AmneziaVPN</source>
-        <translation>AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="58"/>
         <source>VPN Connected</source>
         <translation>VPN подключен</translation>
@@ -802,14 +1081,14 @@ Already installed containers were found on the server. All installed containers 
         <translation>VPN выключен</translation>
     </message>
     <message>
-        <location filename="../ui/utils/notificationHandler.cpp" line="88"/>
-        <source>AmneziaVPN notification</source>
-        <translation>Уведомление AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
         <source>Unsecured network detected: </source>
         <translation>Обнаружена незащищенная сеть: </translation>
+    </message>
+    <message>
+        <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
+        <source>%1 notification</source>
+        <translation>Уведомление %1</translation>
     </message>
 </context>
 <context>
@@ -902,6 +1181,11 @@ Already installed containers were found on the server. All installed containers 
         <location filename="../ui/qml/Pages2/PageHome.qml" line="347"/>
         <source>Servers</source>
         <translation>Серверы</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="118"/>
+        <source>Sign in</source>
+        <translation>Войти</translation>
     </message>
 </context>
 <context>
@@ -3368,23 +3652,18 @@ Create one from the current settings.</source>
         <translation>Резервное копирование</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettings.qml" line="126"/>
-        <source>About AmneziaVPN</source>
-        <translation>Об AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageSettings.qml" line="140"/>
         <source>Dev console</source>
         <translation>Консоль разработчика</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettings.qml" line="139"/>
+        <source>About %1</source>
+        <translation>Об %1</translation>
+    </message>
 </context>
 <context>
     <name>PageSettingsAbout</name>
-    <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="22"/>
-        <source>You have the latest version of AmneziaVPN</source>
-        <translation>У вас установлена последняя версия AmneziaVPN</translation>
-    </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="26"/>
         <source>Failed to check for updates</source>
@@ -3494,6 +3773,31 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="153"/>
         <source>Visit official website</source>
         <translation>Посетить официальный сайт</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="22"/>
+        <source>You have the latest version of %1</source>
+        <translation>У вас установлена последняя версия %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="80"/>
+        <source>AtmosVPN is based on the open-source AmneziaVPN client.</source>
+        <translation>AtmosVPN основан на клиенте AmneziaVPN с открытым исходным кодом.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="90"/>
+        <source>AtmosVPN source code</source>
+        <translation>Исходный код AtmosVPN</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="114"/>
+        <source>Amnezia community and support</source>
+        <translation>Сообщество и поддержка Amnezia</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="240"/>
+        <source>Amnezia privacy policy</source>
+        <translation>Политика конфиденциальности Amnezia</translation>
     </message>
 </context>
 <context>
@@ -4262,11 +4566,6 @@ Create one from the current settings.</source>
         <translation>Вы можете сохранить настройки в файл резервной копии, чтобы восстановить их при следующей установке приложения.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
-        <source>The backup will contain your passwords and private keys for all servers added to AmneziaVPN. Keep this information in a secure place.</source>
-        <translation>Резервная копия будет содержать ваши пароли и закрытые ключи для всех серверов, добавленных в AmneziaVPN. Храните эту информацию в надежном месте.</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="87"/>
         <source>Make a backup</source>
         <translation>Создать резервную копию</translation>
@@ -4321,6 +4620,11 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="144"/>
         <source>Cannot restore backup settings during active connection</source>
         <translation>Невозможно восстановить настройки из резервной копии во время активного соединения</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
+        <source>The backup will contain your passwords and private keys for all servers added to %1. Keep this information in a secure place.</source>
+        <translation>Резервная копия будет содержать ваши пароли и закрытые ключи для всех серверов, добавленных в %1. Храните эту информацию в надежном месте.</translation>
     </message>
 </context>
 <context>
@@ -5544,6 +5848,56 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="266"/>
         <source>I have nothing</source>
         <translation>У меня ничего нет</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="59"/>
+        <source>Sign in to import your VPN servers and create new ones.</source>
+        <translation>Войдите, чтобы импортировать свои VPN-серверы и создавать новые.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="88"/>
+        <source>Add a connection manually</source>
+        <translation>Добавить подключение вручную</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="103"/>
+        <source>Connection key</source>
+        <translation>Ключ подключения</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="104"/>
+        <source>Paste</source>
+        <translation>Вставить</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="177"/>
+        <source>Set up a VPN on your own server</source>
+        <translation>Настройте VPN на своём сервере</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="224"/>
+        <source>Import from file</source>
+        <translation>Импортировать из файла</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="249"/>
+        <source>Scan QR code</source>
+        <translation>Сканировать QR-код</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
+        <source>AtmosCompute website</source>
+        <translation>Сайт AtmosCompute</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
+        <source>Add a connection</source>
+        <translation>Добавить подключение</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="92"/>
+        <source>Choose a location and billing plan</source>
+        <translation>Выберите регион и тариф</translation>
     </message>
 </context>
 <context>
@@ -7232,6 +7586,47 @@ FileZilla или другие SFTP-клиенты, а также смонтир�
     </message>
 </context>
 <context>
+    <name>ServerCheckControls</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerCheckControls.qml" line="16"/>
+        <source>Check automatically every 15 minutes</source>
+        <translation>Проверять автоматически каждые 15 минут</translation>
+    </message>
+</context>
+<context>
+    <name>ServerHealthBadge</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="14"/>
+        <source>Check unavailable</source>
+        <translation>Проверка недоступна</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="16"/>
+        <source>Internet verified</source>
+        <translation>Интернет работает</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="18"/>
+        <source>Check failed</source>
+        <translation>Проверка не пройдена</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="20"/>
+        <source>Result expired</source>
+        <translation>Результат устарел</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="21"/>
+        <source>Not checked yet</source>
+        <translation>Проверки ещё не было</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="27"/>
+        <source>Last checked %1</source>
+        <translation>Последняя проверка: %1</translation>
+    </message>
+</context>
+<context>
     <name>ServerListItem</name>
     <message>
         <location filename="../ui/qml/Components/ServerListItem.qml" line="36"/>
@@ -7667,6 +8062,102 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/main2.qml" line="286"/>
         <source>Cannot remove server during active connection</source>
         <translation>Невозможно удалить сервер во время активного соединения</translation>
+    </message>
+</context>
+<context>
+    <name>PageCloudServerLaunch</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
+        <source>%1 per hour</source>
+        <translation>%1 в час</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="28"/>
+        <source>%1 per month</source>
+        <translation>%1 в месяц</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="37"/>
+        <source>Balance hold: %1</source>
+        <translation>Резерв на балансе: %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="38"/>
+        <source>Minimum charge: %1. Minimum duration: %2 seconds. Billing unit: %3 seconds.</source>
+        <translation>Минимальная сумма: %1. Минимальный срок: %2 с. Шаг тарификации: %3 с.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="41"/>
+        <source>Allocated resources can still be billed while stopped.</source>
+        <translation>Плата за выделенные ресурсы может начисляться и после остановки сервера.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="43"/>
+        <source>One month is charged now and renews from the team balance, including while stopped.</source>
+        <translation>Плата за месяц списывается сейчас. Продление оплачивается с баланса команды, даже если сервер остановлен.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="46"/>
+        <source>Outbound traffic: %1 per GB from the first GB.</source>
+        <translation>Исходящий трафик: %1 за ГБ с первого гигабайта.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="67"/>
+        <source>Add server</source>
+        <translation>Добавить сервер</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="94"/>
+        <source>Server creation is unavailable for this session. Sign in again or open the web dashboard.</source>
+        <translation>В этом сеансе нельзя создать сервер. Войдите снова или откройте панель управления в браузере.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="105"/>
+        <source>Monthly</source>
+        <translation>Помесячно</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="105"/>
+        <source>Hourly</source>
+        <translation>Почасово</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="135"/>
+        <source>Change location</source>
+        <translation>Изменить локацию</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="150"/>
+        <source>Confirm purchase</source>
+        <translation>Подтвердить покупку</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="150"/>
+        <source>Insufficient team balance</source>
+        <translation>Недостаточно средств на балансе команды</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="156"/>
+        <source>Retry same order</source>
+        <translation>Повторить тот же заказ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="171"/>
+        <source>Add another server</source>
+        <translation>Добавить ещё сервер</translation>
+    </message>
+</context>
+<context>
+    <name>ServerPickerActions</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerPickerActions.qml" line="29"/>
+        <source>Check now</source>
+        <translation>Проверить сейчас</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
+        <source>Automatic checks are off.</source>
+        <translation>Автоматическая проверка отключена.</translation>
     </message>
 </context>
 </TS>

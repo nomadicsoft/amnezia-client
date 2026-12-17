@@ -131,6 +131,291 @@
     </message>
 </context>
 <context>
+    <name>CloudAccount</name>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="39"/>
+        <source>Sign-in timed out. Please try again.</source>
+        <translation>انتهت مهلة تسجيل الدخول. حاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="80"/>
+        <source>Signed out on this device. Server sign-out could not be confirmed.</source>
+        <translation>تم تسجيل الخروج على هذا الجهاز. تعذّر تأكيد تسجيل الخروج على الخادم.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="101"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="165"/>
+        <source>Refreshing account…</source>
+        <translation>جارٍ تحديث الحساب…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="121"/>
+        <source>Could not open the browser for sign-in.</source>
+        <translation>تعذّر فتح المتصفح لتسجيل الدخول.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="127"/>
+        <source>Please sign in again.</source>
+        <translation>يرجى تسجيل الدخول مجددًا.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="129"/>
+        <source>Sign-in was declined.</source>
+        <translation>رُفض تسجيل الدخول.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="130"/>
+        <source>The account service could not complete sign-in.</source>
+        <translation>تعذّر على خدمة الحسابات إكمال تسجيل الدخول.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="134"/>
+        <source>Could not complete sign-in. Check your connection and try again.</source>
+        <translation>تعذّر إكمال تسجيل الدخول. تحقّق من اتصالك وحاول مجددًا.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="147"/>
+        <source>The account service returned an incomplete session.</source>
+        <translation>أعادت خدمة الحسابات بيانات جلسة غير مكتملة.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="186"/>
+        <source>Connecting to the account service…</source>
+        <translation>جارٍ الاتصال بخدمة الحسابات…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="199"/>
+        <source>Sign-in is unavailable for this service.</source>
+        <translation>تسجيل الدخول غير متاح لهذه الخدمة.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="260"/>
+        <source>Sign out and sign in again to import your servers.</source>
+        <translation>سجّل الخروج ثم سجّل الدخول مجددًا لاستيراد خوادمك.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="218"/>
+        <source>Return to the VPN app to finish signing in.</source>
+        <translation>ارجع إلى تطبيق VPN لإكمال تسجيل الدخول.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="220"/>
+        <source>The local sign-in port is in use. Close the other sign-in window and try again.</source>
+        <translation>منفذ تسجيل الدخول المحلي قيد الاستخدام. أغلق نافذة تسجيل الدخول الأخرى وحاول مجددًا.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="227"/>
+        <source>Continue in your browser.</source>
+        <translation>تابع في متصفحك.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="234"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="390"/>
+        <source>Loading your account…</source>
+        <translation>جارٍ تحميل حسابك…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="244"/>
+        <source>This account session is no longer available. Please sign in again.</source>
+        <translation>لم تعد هذه الجلسة متاحة. يرجى تسجيل الدخول مجددًا.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="251"/>
+        <source>Could not load your account. Check your connection and try again.</source>
+        <translation>تعذّر تحميل حسابك. تحقّق من اتصالك وحاول مجددًا.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="278"/>
+        <source>Checking cloud servers…</source>
+        <translation>جارٍ التحقق من الخوادم السحابية…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="301"/>
+        <source>You do not have access to this team’s VPN connections.</source>
+        <translation>لا تملك صلاحية الوصول إلى اتصالات VPN الخاصة بهذا الفريق.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="305"/>
+        <source>Could not finish refreshing. Try Refresh again.</source>
+        <translation>تعذّر إكمال التحديث. اضغط على «تحديث» مرة أخرى.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="313"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="326"/>
+        <location filename="../core/controllers/cloudAccount.cpp" line="344"/>
+        <source>The service returned an invalid server list.</source>
+        <translation>أعادت الخدمة قائمة خوادم غير صالحة.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="358"/>
+        <source>Added %1 · Already saved %2</source>
+        <translation>تمت الإضافة: %1 · محفوظة مسبقًا: %2</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="364"/>
+        <source>No Amnezia servers in this team.</source>
+        <translation>لا توجد خوادم Amnezia لهذا الفريق.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccount.cpp" line="420"/>
+        <source>Signing out…</source>
+        <translation>جارٍ تسجيل الخروج…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="182"/>
+        <source>Checking server setup…</source>
+        <translation>جارٍ التحقق من إعداد الخادم…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="199"/>
+        <source>The order was not confirmed. Retry the same order to check it.</source>
+        <translation>لم يتأكد الطلب. أعد إرسال الطلب نفسه للتحقق من حالته.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="118"/>
+        <source>Loading locations and prices…</source>
+        <translation>جارٍ تحميل المواقع والأسعار…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="132"/>
+        <source>Could not load locations and prices.</source>
+        <translation>تعذر تحميل المواقع والأسعار.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="138"/>
+        <source>No locations available for this billing period.</source>
+        <translation>لا توجد مواقع متاحة لفترة الفوترة هذه.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="168"/>
+        <source>Submitting your order…</source>
+        <translation>جارٍ إرسال الطلب…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="191"/>
+        <source>The team balance is too low for this order.</source>
+        <translation>رصيد الفريق غير كافٍ لهذا الطلب.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="192"/>
+        <source>The price or availability changed. Review a new quote.</source>
+        <translation>تغير السعر أو التوفر. راجع عرض السعر الجديد.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="194"/>
+        <source>Verify your email before retrying this order.</source>
+        <translation>تحقق من بريدك الإلكتروني قبل إعادة إرسال الطلب.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="233"/>
+        <source>This order’s server is no longer available.</source>
+        <translation>لم يعد خادم هذا الطلب متاحًا.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="237"/>
+        <source>Server ordered. Waiting for a status update…</source>
+        <translation>تم طلب الخادم. في انتظار تحديث الحالة…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="250"/>
+        <source>Creating the server…</source>
+        <translation>جارٍ إنشاء الخادم…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="250"/>
+        <source>Installing AmneziaWG…</source>
+        <translation>جارٍ تثبيت AmneziaWG…</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="261"/>
+        <source>%1 is ready and saved in your server list.</source>
+        <translation>الخادم %1 جاهز ومحفوظ في قائمة خوادمك.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="268"/>
+        <source>Setup failed. Open the web panel to manage this server and its charges.</source>
+        <translation>تعذر إكمال الإعداد. افتح لوحة الويب لإدارة الخادم وتكاليفه.</translation>
+    </message>
+    <message>
+        <location filename="../core/controllers/cloudAccountLaunch.cpp" line="270"/>
+        <source>Server ordered. The connection could not be imported yet.</source>
+        <translation>تم طلب الخادم. تعذر استيراد الاتصال حتى الآن.</translation>
+    </message>
+</context>
+<context>
+    <name>CloudAccountSettings</name>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="19"/>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="118"/>
+        <source>Cloud account</source>
+        <translation>الحساب السحابي</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="42"/>
+        <source>Signed in as %1</source>
+        <translation>تم تسجيل الدخول باسم %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="50"/>
+        <source>Team · %1</source>
+        <translation>الفريق · %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="64"/>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="72"/>
+        <source>Sign in to %1</source>
+        <translation>تسجيل الدخول إلى %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="79"/>
+        <source>View servers</source>
+        <translation>عرض الخوادم</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="87"/>
+        <source>Refresh</source>
+        <translation>تحديث</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="100"/>
+        <source>Open in browser</source>
+        <translation>فتح في المتصفح</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="107"/>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="113"/>
+        <source>Retry</source>
+        <translation>إعادة المحاولة</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudAccountSettings.qml" line="120"/>
+        <source>Sign out</source>
+        <translation>تسجيل الخروج</translation>
+    </message>
+</context>
+<context>
+    <name>CloudServerSetupList</name>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="19"/>
+        <source>Needs setup (%1)</source>
+        <translation>تحتاج إلى إعداد (%1)</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="27"/>
+        <source>There is no usable cloud profile for these servers. Open a server’s setup page, then refresh once its connection key is ready.</source>
+        <translation>لا يتوفر ملف اتصال سحابي صالح لهذه الخوادم. افتح صفحة إعداد الخادم، ثم حدّث القائمة عندما يصبح مفتاح الاتصال جاهزًا.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/CloudServerSetupList.qml" line="37"/>
+        <source>Open server setup in browser</source>
+        <translation>فتح إعداد الخادم في المتصفح</translation>
+    </message>
+</context>
+<context>
     <name>ConnectButton</name>
     <message>
         <location filename="../ui/qml/Components/ConnectButton.qml" line="28"/>
@@ -786,12 +1071,6 @@ Already installed containers were found on the server. All installed containers 
 <context>
     <name>NotificationHandler</name>
     <message>
-        <location filename="../ui/utils/notificationHandler.cpp" line="57"/>
-        <location filename="../ui/utils/notificationHandler.cpp" line="64"/>
-        <source>AmneziaVPN</source>
-        <translation>AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="58"/>
         <source>VPN Connected</source>
         <translation>تم الاتصال</translation>
@@ -802,14 +1081,14 @@ Already installed containers were found on the server. All installed containers 
         <translation>تم إنهاء الاتصال</translation>
     </message>
     <message>
-        <location filename="../ui/utils/notificationHandler.cpp" line="88"/>
-        <source>AmneziaVPN notification</source>
-        <translation>إشعار من AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
         <source>Unsecured network detected: </source>
         <translation>تم العثور علي شبكة غير مؤمنة: </translation>
+    </message>
+    <message>
+        <location filename="../ui/utils/notificationHandler.cpp" line="89"/>
+        <source>%1 notification</source>
+        <translation>إشعار من %1</translation>
     </message>
 </context>
 <context>
@@ -902,6 +1181,11 @@ Already installed containers were found on the server. All installed containers 
         <location filename="../ui/qml/Pages2/PageHome.qml" line="347"/>
         <source>Servers</source>
         <translation>الخوادم</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageHome.qml" line="118"/>
+        <source>Sign in</source>
+        <translation>تسجيل الدخول</translation>
     </message>
 </context>
 <context>
@@ -3368,23 +3652,18 @@ Create one from the current settings.</source>
         <translation>نسخة احتياطية</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettings.qml" line="126"/>
-        <source>About AmneziaVPN</source>
-        <translation>عن AmneziaVPN</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageSettings.qml" line="140"/>
         <source>Dev console</source>
         <translation>وحدة تحكم التطوير</translation>
     </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettings.qml" line="139"/>
+        <source>About %1</source>
+        <translation>عن %1</translation>
+    </message>
 </context>
 <context>
     <name>PageSettingsAbout</name>
-    <message>
-        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="22"/>
-        <source>You have the latest version of AmneziaVPN</source>
-        <translation>لديك أحدث إصدار من AmneziaVPN</translation>
-    </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="26"/>
         <source>Failed to check for updates</source>
@@ -3494,6 +3773,31 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="153"/>
         <source>Visit official website</source>
         <translation>زيارة الموقع الرسمي</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="22"/>
+        <source>You have the latest version of %1</source>
+        <translation>لديك أحدث إصدار من %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="80"/>
+        <source>AtmosVPN is based on the open-source AmneziaVPN client.</source>
+        <translation>يعتمد AtmosVPN على عميل AmneziaVPN مفتوح المصدر.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="90"/>
+        <source>AtmosVPN source code</source>
+        <translation>الشيفرة المصدرية لـ AtmosVPN</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="114"/>
+        <source>Amnezia community and support</source>
+        <translation>مجتمع Amnezia والدعم</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsAbout.qml" line="240"/>
+        <source>Amnezia privacy policy</source>
+        <translation>سياسة خصوصية Amnezia</translation>
     </message>
 </context>
 <context>
@@ -4262,11 +4566,6 @@ Create one from the current settings.</source>
         <translation>يمكنك حفظ الإعدادات في ملف نسخة احتياطية لأعادتهم في المرة القادمة التي تثبت فيها التطبيق.</translation>
     </message>
     <message>
-        <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
-        <source>The backup will contain your passwords and private keys for all servers added to AmneziaVPN. Keep this information in a secure place.</source>
-        <translation>ستحتوي النسخة الاحتياطية علي كلمات مرورك و المفاتيح الخاصة للخوادم المٌضافة إلي AmneziaVPN. احفظ هذه المعلومات في مكان امن.</translation>
-    </message>
-    <message>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="87"/>
         <source>Make a backup</source>
         <translation>إضافة نسخة احتياطية</translation>
@@ -4321,6 +4620,11 @@ Create one from the current settings.</source>
         <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="144"/>
         <source>Cannot restore backup settings during active connection</source>
         <translation>لا يمكن استعادة إعدادات النسخ الاحتياطي أثناء الاتصال النشط</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSettingsBackup.qml" line="64"/>
+        <source>The backup will contain your passwords and private keys for all servers added to %1. Keep this information in a secure place.</source>
+        <translation>ستحتوي النسخة الاحتياطية علي كلمات مرورك و المفاتيح الخاصة للخوادم المٌضافة إلي %1. احفظ هذه المعلومات في مكان امن.</translation>
     </message>
 </context>
 <context>
@@ -5553,6 +5857,56 @@ Only one can be active at a time: VPN or local proxy</source>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="266"/>
         <source>I have nothing</source>
         <translation>ليس لدي اي شئ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="59"/>
+        <source>Sign in to import your VPN servers and create new ones.</source>
+        <translation>سجّل الدخول لاستيراد خوادم VPN الخاصة بك وإنشاء خوادم جديدة.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="88"/>
+        <source>Add a connection manually</source>
+        <translation>إضافة اتصال يدويًا</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="103"/>
+        <source>Connection key</source>
+        <translation>مفتاح الاتصال</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="104"/>
+        <source>Paste</source>
+        <translation>لصق</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="177"/>
+        <source>Set up a VPN on your own server</source>
+        <translation>إعداد VPN على خادمك الخاص</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="224"/>
+        <source>Import from file</source>
+        <translation>استيراد من ملف</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="249"/>
+        <source>Scan QR code</source>
+        <translation>مسح رمز QR</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
+        <source>AtmosCompute website</source>
+        <translation>موقع AtmosCompute</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
+        <source>Add a connection</source>
+        <translation>إضافة اتصال</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="92"/>
+        <source>Choose a location and billing plan</source>
+        <translation>اختر موقعًا وخطة فوترة</translation>
     </message>
 </context>
 <context>
@@ -7236,6 +7590,47 @@ For more detailed information, you can
     </message>
 </context>
 <context>
+    <name>ServerCheckControls</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerCheckControls.qml" line="16"/>
+        <source>Check automatically every 15 minutes</source>
+        <translation>التحقق تلقائيًا كل 15 دقيقة</translation>
+    </message>
+</context>
+<context>
+    <name>ServerHealthBadge</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="14"/>
+        <source>Check unavailable</source>
+        <translation>الفحص غير متاح</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="16"/>
+        <source>Internet verified</source>
+        <translation>تم التحقق من الاتصال بالإنترنت</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="18"/>
+        <source>Check failed</source>
+        <translation>فشل الفحص</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="20"/>
+        <source>Result expired</source>
+        <translation>انتهت صلاحية النتيجة</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="21"/>
+        <source>Not checked yet</source>
+        <translation>لم يُفحص بعد</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerHealthBadge.qml" line="27"/>
+        <source>Last checked %1</source>
+        <translation>آخر فحص في %1</translation>
+    </message>
+</context>
+<context>
     <name>ServerListItem</name>
     <message>
         <location filename="../ui/qml/Components/ServerListItem.qml" line="36"/>
@@ -7671,6 +8066,102 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/main2.qml" line="286"/>
         <source>Cannot remove server during active connection</source>
         <translation>لا يمكن إزالة الخادم أثناء الاتصال النشط</translation>
+    </message>
+</context>
+<context>
+    <name>PageCloudServerLaunch</name>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
+        <source>%1 per hour</source>
+        <translation>%1 في الساعة</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="28"/>
+        <source>%1 per month</source>
+        <translation>%1 في الشهر</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="37"/>
+        <source>Balance hold: %1</source>
+        <translation>المبلغ المحجوز من الرصيد: %1</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="38"/>
+        <source>Minimum charge: %1. Minimum duration: %2 seconds. Billing unit: %3 seconds.</source>
+        <translation>الحد الأدنى للرسوم: %1. الحد الأدنى للمدة: %2 ثانية. وحدة الفوترة: %3 ثانية.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="41"/>
+        <source>Allocated resources can still be billed while stopped.</source>
+        <translation>قد تستمر رسوم الموارد المخصصة بعد إيقاف الخادم.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="43"/>
+        <source>One month is charged now and renews from the team balance, including while stopped.</source>
+        <translation>تُخصم رسوم شهر الآن، ويُجدد الاشتراك من رصيد الفريق حتى عند إيقاف الخادم.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="46"/>
+        <source>Outbound traffic: %1 per GB from the first GB.</source>
+        <translation>البيانات الصادرة: %1 لكل غيغابايت بدءًا من أول غيغابايت.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="67"/>
+        <source>Add server</source>
+        <translation>إضافة خادم</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="94"/>
+        <source>Server creation is unavailable for this session. Sign in again or open the web dashboard.</source>
+        <translation>لا يمكنك إنشاء خادم في هذه الجلسة. سجّل الدخول مجددًا أو افتح لوحة التحكم في المتصفح.</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="105"/>
+        <source>Monthly</source>
+        <translation>شهريًا</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="105"/>
+        <source>Hourly</source>
+        <translation>بالساعة</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="135"/>
+        <source>Change location</source>
+        <translation>تغيير الموقع</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="150"/>
+        <source>Confirm purchase</source>
+        <translation>تأكيد الشراء</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="150"/>
+        <source>Insufficient team balance</source>
+        <translation>رصيد الفريق غير كافٍ</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="156"/>
+        <source>Retry same order</source>
+        <translation>إعادة إرسال الطلب نفسه</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="171"/>
+        <source>Add another server</source>
+        <translation>إضافة خادم آخر</translation>
+    </message>
+</context>
+<context>
+    <name>ServerPickerActions</name>
+    <message>
+        <location filename="../ui/qml/Components/ServerPickerActions.qml" line="29"/>
+        <source>Check now</source>
+        <translation>تحقق الآن</translation>
+    </message>
+    <message>
+        <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
+        <source>Automatic checks are off.</source>
+        <translation>عمليات التحقق التلقائية متوقفة.</translation>
     </message>
 </context>
 </TS>

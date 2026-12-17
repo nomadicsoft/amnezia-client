@@ -62,7 +62,7 @@ PageType {
                 Layout.bottomMargin: 24
 
                 text: qsTr("The backup will contain your passwords and private keys for all servers added " +
-                                 "to AmneziaVPN. Keep this information in a secure place.")
+                                 "to %1. Keep this information in a secure place.").arg(Qt.application.displayName)
             }
         }
     }
@@ -93,7 +93,7 @@ PageType {
                 } else {
                     fileName = SystemController.getFileName(qsTr("Save backup file"),
                                                             qsTr("Backup files (*.backup)"),
-                                                            StandardPaths.standardLocations(StandardPaths.DocumentsLocation) + "/AmneziaVPN",
+                                                            StandardPaths.standardLocations(StandardPaths.DocumentsLocation) + "/" + Qt.application.displayName,
                                                             true,
                                                             ".backup")
                 }

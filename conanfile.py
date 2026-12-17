@@ -21,7 +21,7 @@ class AmneziaVPN(ConanFile):
 
         if has_service:
             if os == "Windows":
-                self.requires("awg-probe/1.0.0")
+                self.requires("awg-probe/1.0.1")
                 self.requires("awg-windows/3.1.20260814")
                 self.requires("tap-windows6/9.27.0")
                 self.requires("win-split-tunnel/1.2.5.0")

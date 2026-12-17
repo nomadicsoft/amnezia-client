@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "windowssplittunnel.h"
+#include "version.h"
 
 #include <qassert.h>
 
@@ -120,7 +121,7 @@ using ProcessInfo = struct {
 
 constexpr static const auto DRIVER_SYMLINK = L"\\\\.\\MULLVADSPLITTUNNEL";
 constexpr static const auto DRIVER_FILENAME = "mullvad-split-tunnel.sys";
-constexpr static const auto DRIVER_SERVICE_NAME = L"AmneziaVPNSplitTunnel";
+constexpr static const auto DRIVER_SERVICE_NAME = TEXT(APPLICATION_NAME) L"SplitTunnel";
 constexpr static const auto MV_SERVICE_NAME = L"MullvadVPN";
 
 #pragma endregion
@@ -217,25 +218,7 @@ std::unique_ptr<WindowsSplitTunnel> WindowsSplitTunnel::create(
   ;
   if (driverFile == INVALID_HANDLE_VALUE) {
     WindowsUtils::windowsLog("Failed to open Driver: ");
-    // Only once, if the opening did not work. Try to reboot it. #
-    logger.info()
-        << "Failed to open driver, attempting only once to reboot driver";
-    if (!driver_manager->stopService()) {
-      logger.error() << "Unable stop driver";
-      return nullptr;
-    };
-    logger.info() << "Stopped driver, starting it again.";
-    if (!driver_manager->startService()) {
-      logger.error() << "Unable start driver";
-      return nullptr;
-    };
-    logger.info() << "Opening again.";
-    driverFile = CreateFileW(DRIVER_SYMLINK, GENERIC_READ | GENERIC_WRITE, 0,
-                             nullptr, OPEN_EXISTING, 0, nullptr);
-    if (driverFile == INVALID_HANDLE_VALUE) {
-      logger.error() << "Opening Failed again, sorry!";
-      return nullptr;
-    }
+    return nullptr;
   }
   if (!initDriver(driverFile)) {
     logger.error() << "Failed to init driver";
@@ -618,7 +601,7 @@ std::vector<uint8_t> WindowsSplitTunnel::generateProcessBlob() {
 
 // static
 SC_HANDLE WindowsSplitTunnel::installDriver() {
-  LPCWSTR displayName = L"Amnezia Split Tunnel Service";
+  LPCWSTR displayName = TEXT(APPLICATION_NAME) L" Split Tunnel Service";
   QFileInfo driver(qApp->applicationDirPath() + "/" + DRIVER_FILENAME);
   if (!driver.exists()) {
     logger.error() << "Split Tunnel Driver File not found "
@@ -727,35 +710,30 @@ QString WindowsSplitTunnel::convertPath(const QString& path) {
 
 // static
 bool WindowsSplitTunnel::detectConflict() {
-  auto scm_rights = SC_MANAGER_ENUMERATE_SERVICE;
-  auto serviceManager = OpenSCManager(NULL,  // local computer
-                                      NULL,  // servicesActive database
-                                      scm_rights);
-  auto cleanup = qScopeGuard([&] { CloseServiceHandle(serviceManager); });
-  // Query for Mullvad Service.
-  auto servicehandle =
-      OpenService(serviceManager, MV_SERVICE_NAME, GENERIC_READ);
-  auto err = GetLastError();
-  CloseServiceHandle(servicehandle);
-  if (err != ERROR_SERVICE_DOES_NOT_EXIST) {
-    WindowsUtils::windowsLog("Mullvad Detected - Disabling SplitTunnel: ");
-    // Mullvad is installed, so we would certainly break things.
+  const auto manager = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
+  if (!manager) {
     return true;
   }
-  auto symlink = QFileInfo(QString::fromWCharArray(DRIVER_SYMLINK));
-  if (!symlink.exists()) {
-    // The driver is not loaded / installed.. MV is not installed, all good!
-    logger.info() << "No Split-Tunnel Conflict detected, continue.";
+  const auto cleanup = qScopeGuard([&] { CloseServiceHandle(manager); });
+  for (const auto name : {MV_SERVICE_NAME, L"AmneziaVPN-service", L"AmneziaVPNSplitTunnel"}) {
+    const auto other = OpenServiceW(manager, name, SERVICE_QUERY_STATUS);
+    if (other) {
+      CloseServiceHandle(other);
+      return true;
+    }
+    if (GetLastError() != ERROR_SERVICE_DOES_NOT_EXIST) {
+      return true;
+    }
+  }
+  if (!QFileInfo::exists(QString::fromWCharArray(DRIVER_SYMLINK))) {
     return false;
   }
-  // The driver exists, so let's check if it has been created by us.
-  // If our service is not present, it's has been created by
-  // someone else so we should not use that :)
-  servicehandle =
-      OpenService(serviceManager, DRIVER_SERVICE_NAME, GENERIC_READ);
-  err = GetLastError();
-  CloseServiceHandle(servicehandle);
-  return err == ERROR_SERVICE_DOES_NOT_EXIST;
+  const auto own = OpenServiceW(manager, DRIVER_SERVICE_NAME, SERVICE_QUERY_STATUS);
+  if (!own) {
+    return true;
+  }
+  CloseServiceHandle(own);
+  return false;
 }
 
 bool WindowsSplitTunnel::isRunning() { return getState() == STATE_RUNNING; }

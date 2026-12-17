@@ -37,6 +37,7 @@ public:
                                DockerContainer& container);
 
     ErrorCode isConnectionSupported(const QString &serverId) const;
+    ErrorCode defaultContainerForServer(const QString &serverId, DockerContainer &container) const;
 
     ErrorCode openConnection(const QString &serverId, quint64 attempt = 0);
     bool isCheckingServers() const;
@@ -84,8 +85,6 @@ signals:
 #endif
 
 private:
-    ErrorCode defaultContainerForServer(const QString &serverId, DockerContainer &container) const;
-
     SecureServersRepository* m_serversRepository;
     SecureAppSettingsRepository* m_appSettingsRepository;
     VpnConnection* m_vpnConnection;

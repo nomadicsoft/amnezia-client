@@ -1,6 +1,10 @@
 #ifndef PROTOCOLCONSTANTS_H
 #define PROTOCOLCONSTANTS_H
 
+#ifdef _WIN32
+#include "version.h"
+#endif
+
 namespace amnezia
 {
 
@@ -245,7 +249,9 @@ namespace amnezia
 
         namespace wireguard
         {
-            constexpr char windowsInterfaceName[] = "AmneziaVPN";
+#ifdef _WIN32
+            constexpr char windowsInterfaceName[] = APPLICATION_NAME;
+#endif
             // Config file keys ([Interface] / [Peer] sections) - case-sensitive
             constexpr char PrivateKey[] = "PrivateKey";
             constexpr char Address[] = "Address";

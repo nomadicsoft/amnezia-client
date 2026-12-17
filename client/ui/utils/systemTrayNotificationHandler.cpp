@@ -49,6 +49,9 @@ SystemTrayNotificationHandler::SystemTrayNotificationHandler(QObject* parent) :
     m_statusIcon = new MacOSStatusIcon(this);
     m_statusIcon->setMenu(&m_menu);
 #else
+#ifdef Q_OS_WIN
+    m_systemTrayIcon.setToolTip(QApplication::applicationDisplayName());
+#endif
     m_systemTrayIcon.show();
     connect(&m_systemTrayIcon, &QSystemTrayIcon::activated, this,
             &SystemTrayNotificationHandler::onTrayActivated);
@@ -88,6 +91,8 @@ void SystemTrayNotificationHandler::setTrayIcon(const QString &iconPath)
 {
 #ifdef Q_OS_MAC
     m_statusIcon->setIcon(iconPath);
+#elif defined(Q_OS_WIN)
+    m_systemTrayIcon.setIcon(QIcon(iconPath));
 #else
     QIcon trayIconMask(QPixmap(iconPath).scaled(128,128));
     trayIconMask.setIsMask(true);
@@ -104,7 +109,11 @@ void SystemTrayNotificationHandler::onTrayActivated(QSystemTrayIcon::ActivationR
 
 void SystemTrayNotificationHandler::setTrayState(Vpn::ConnectionState state)
 {
-    QString resourcesPath = ":/images/tray/%1";
+#ifdef Q_OS_WIN
+    const QString resourcesPath = QStringLiteral(":/atmos/tray/%1");
+#else
+    const QString resourcesPath = QStringLiteral(":/images/tray/%1");
+#endif
 
     switch (state) {
     case Vpn::ConnectionState::Disconnected:
@@ -169,7 +178,7 @@ void SystemTrayNotificationHandler::notify(NotificationHandler::Message type,
   Q_UNUSED(timerMsec);
   m_statusIcon->showMessage(title, message);
 #else
-  QIcon icon(ConnectedTrayIconName);
+  const QIcon icon = m_systemTrayIcon.icon();
   m_systemTrayIcon.showMessage(title, message, icon, timerMsec);
 #endif
 }

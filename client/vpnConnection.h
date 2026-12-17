@@ -95,6 +95,7 @@ private:
     DockerContainer m_activeContainer = DockerContainer::None;
 #ifdef Q_OS_WIN
     bool m_checkingServers = false;
+    bool m_blockedByStockTunnel = false;
     quint64 m_attempt = 0;
     QString m_activeServerId;
 #endif

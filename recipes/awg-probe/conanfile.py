@@ -9,7 +9,7 @@ from conan.tools.layout import basic_layout
 
 class AwgProbe(ConanFile):
     name = "awg-probe"
-    version = "1.0.0"
+    version = "1.0.1"
     package_type = "application"
     settings = "os", "arch"
     exports_sources = "go.mod", "go.sum", "*.go"

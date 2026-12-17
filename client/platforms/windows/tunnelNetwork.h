@@ -22,4 +22,5 @@ namespace TunnelNetwork
     Interface find(const QString &adapterName, const QString &localAddress, const QStringList &configuredDns);
     quint32 physicalInterface(const QHostAddress &endpoint);
     QByteArray physicalNetwork();
+    bool stockTunnelActive();
 }

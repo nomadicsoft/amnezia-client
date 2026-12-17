@@ -11,6 +11,7 @@
 //#include "commandlineparser.h"
 #include "core/utils/constants.h"
 #include "leakdetector.h"
+#include "version.h"
 #include "logger.h"
 #include "platforms/windows/daemon/wireguardutilswindows.h"
 #include "platforms/windows/windowsutils.h"
@@ -34,7 +35,7 @@ int WindowsDaemonTunnel::run(QStringList& tokens) {
 
   QCoreApplication app();
 
-  QCoreApplication::setApplicationName("Amnezia VPN Tunnel");
+  QCoreApplication::setApplicationName(APPLICATION_NAME " Tunnel");
   QCoreApplication::setApplicationVersion(Constants::versionString());
 
   if (tokens.length() != 2) {

@@ -23,6 +23,9 @@
 
 #include "leakdetector.h"
 #include "logger.h"
+#ifdef MZ_WINDOWS
+#include "version.h"
+#endif
 #include "daemon/daemonerrors.h"
 
 #include "core/protocols/protocolUtils.h"
@@ -106,7 +109,7 @@ void LocalSocketController::initializeInternal() {
   m_daemonState = eInitializing;
 
 #ifdef MZ_WINDOWS
-  QString path = "\\\\.\\pipe\\amneziavpn";
+  QString path = "\\\\.\\pipe\\" APPLICATION_NAME;
 #else
   QString path = "/var/run/amneziavpn/daemon.socket";
   if (!QFileInfo::exists(path)) {

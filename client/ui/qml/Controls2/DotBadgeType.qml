@@ -6,6 +6,7 @@ Item {
     id: root
 
     property color color: AmneziaStyle.color.promoRecommendation
+    property real diameter: 5
 
     implicitWidth: 16
     implicitHeight: 16
@@ -13,8 +14,8 @@ Item {
     Rectangle {
         anchors.centerIn: parent
 
-        width: 5
-        height: 5
+        width: root.diameter
+        height: width
         radius: width / 2
 
         color: root.color

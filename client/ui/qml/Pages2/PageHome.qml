@@ -18,6 +18,15 @@ import "../Components"
 PageType {
     id: root
 
+    readonly property var cloudAccount: typeof CloudAccountController !== "undefined" ? CloudAccountController : null
+    readonly property bool acceptsSyncedServerList: !ConnectionController.isConnected && !ConnectionController.isConnectionInProgress
+                                                   && !drawer.visible && !containersSheet.visible
+                                                   && !protocolSelectionDrawer.visible && !homeSplitTunnelingDrawer.visible
+
+    function openServerList() {
+        drawer.open()
+    }
+
     property var apiAvailableProtocols: []
     property string apiCurrentProtocol: ""
 
@@ -108,6 +117,16 @@ PageType {
             anchors.bottomMargin: 12
 
             spacing: 0
+
+            HomeInfoButton {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: parent.width - 32
+                visible: !!root.cloudAccount
+                text: root.cloudAccount && (root.cloudAccount.hasSession || root.cloudAccount.busy)
+                      ? qsTranslate("CloudAccountSettings", "Cloud account") : qsTr("Sign in")
+                leftImageSource: "qrc:/images/controls/globe-2.svg"
+                onClicked: PageController.goToPage(PageEnum.PageSettings, true, { expandCloudAccount: true })
+            }
 
             HomeInfoButton {
                 id: loggingButton
@@ -289,6 +308,8 @@ PageType {
 
     SheetType {
         id: drawer
+        onAboutToShow: if (serversMenuContent.scan) serversMenuContent.scan.viewResults(true)
+        onClosed: if (serversMenuContent.scan) serversMenuContent.scan.viewResults(false)
 
         bottomY: root.height
         closedY: root.height - collapsedBar.height
@@ -338,19 +359,28 @@ PageType {
                     onClicked: containersSheet.open()
                 }
 
-                BodyTextType {
+                ServerPickerActions {
                     Layout.fillWidth: true
-                    Layout.topMargin: containersDropDown.visible ? 24 : 16
+                    Layout.topMargin: containersDropDown.visible ? 12 : 8
                     Layout.leftMargin: 16
                     Layout.rightMargin: 16
-
-                    text: qsTr("Servers")
-                    color: AmneziaStyle.color.textTertiary
+                    scan: serversMenuContent.scan
                 }
             }
 
             ServersListView {
                 id: serversMenuContent
+
+                header: Loader {
+                    width: serversMenuContent.width - serversMenuContent.leftMargin - serversMenuContent.rightMargin
+                    height: item ? item.implicitHeight : 0
+                    active: !!root.cloudAccount && root.cloudAccount.signedIn && root.cloudAccount.serversNeedingSetup.length > 0
+                    onHeightChanged: Qt.callLater(serversMenuContent.positionViewAtBeginning)
+                    sourceComponent: CloudServerSetupList {
+                        account: root.cloudAccount
+                        showRefresh: true
+                    }
+                }
 
                 anchors.top: serversMenuHeader.bottom
                 anchors.right: parent.right

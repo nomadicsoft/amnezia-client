@@ -8,6 +8,7 @@ import "../Controls2"
 
 ListViewType {
     id: root
+    readonly property var scan: typeof SelfHostedServerScan !== "undefined" ? SelfHostedServerScan : null
 
     signal serverSettingsOpened()
 
@@ -47,9 +48,14 @@ ListViewType {
         width: root.width - root.leftMargin - root.rightMargin
 
         text: name
-        subtitle: subscriptionAlert
+        showHealth: !!root.scan && !isServerFromGatewayApi
+        healthSupported: backgroundCheckSupported
+        healthBlocked: !!root.scan && root.scan.blocked
+        checkResult: root.scan ? root.scan.results[serverId] || "" : ""
+        observation: root.scan ? root.scan.health[serverId] : undefined
+        subtitle: (subscriptionAlert
                   ? (isSubscriptionExpired ? qsTr("Subscription expired. Please renew") : qsTr("Subscription expiring soon"))
-                  : serverDescription
+                  : serverDescription) + (showHealth ? (serverDescription ? "\n" : "") + healthSummary : "")
         subtitleColor: subscriptionAlert
                        ? (isSubscriptionExpired ? AmneziaStyle.color.statusDestructive : AmneziaStyle.color.statusWarning)
                        : AmneziaStyle.color.textTertiary

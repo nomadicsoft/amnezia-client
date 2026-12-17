@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import PageEnum 1.0
 import "../Controls2"
 import "../Controls2/TextTypes"
 
@@ -7,12 +8,15 @@ ColumnLayout {
     id: root
     property var account
     property bool expanded: false
+    property bool onboarding: false
+    readonly property int inset: onboarding ? 16 : 32
     spacing: 0
 
     ListItemType {
         Layout.fillWidth: true
         Layout.leftMargin: 16
         Layout.rightMargin: 16
+        visible: !root.onboarding
         text: qsTr("Cloud account")
         subtitle: root.account ? root.account.message : ""
         icon.source: "qrc:/images/controls/globe-2.svg"
@@ -22,16 +26,26 @@ ColumnLayout {
 
     BodyTextType {
         Layout.fillWidth: true
-        Layout.leftMargin: 32
-        Layout.rightMargin: 32
+        Layout.leftMargin: root.inset
+        Layout.rightMargin: root.inset
+        Layout.bottomMargin: 8
+        visible: root.onboarding && text.length > 0
+        textFormat: Text.PlainText
+        text: root.account ? root.account.message : ""
+    }
+
+    BodyTextType {
+        Layout.fillWidth: true
+        Layout.leftMargin: root.inset
+        Layout.rightMargin: root.inset
         visible: !!root.account && root.account.signedIn
         textFormat: Text.PlainText
         text: visible ? qsTr("Signed in as %1").arg(root.account.userName) : ""
     }
     BodyTextType {
         Layout.fillWidth: true
-        Layout.leftMargin: 32
-        Layout.rightMargin: 32
+        Layout.leftMargin: root.inset
+        Layout.rightMargin: root.inset
         visible: !!root.account && root.account.signedIn
         textFormat: Text.PlainText
         text: visible ? qsTr("Team · %1").arg(root.account.teamName) : ""
@@ -39,27 +53,37 @@ ColumnLayout {
 
     ColumnLayout {
         Layout.fillWidth: true
-        Layout.leftMargin: 32
-        Layout.rightMargin: 32
-        visible: root.expanded && !!root.account
+        Layout.leftMargin: root.inset
+        Layout.rightMargin: root.inset
+        visible: (root.onboarding || root.expanded) && !!root.account
         spacing: 4
 
         ButtonType {
             Layout.fillWidth: true
             visible: !!root.account && !root.account.hasSession && !root.account.busy
-            text: qsTr("Sign in to CloudCompute")
-            onClicked: root.account.signIn("cloudcompute")
-        }
-        ButtonType {
-            Layout.fillWidth: true
-            variant: ButtonType.Secondary
-            visible: !!root.account && !root.account.hasSession && !root.account.busy
-            text: qsTr("Sign in to AtmosCompute")
+            leftImageSource: root.onboarding ? "qrc:/atmos/mark.svg" : ""
+            text: qsTr("Sign in to %1").arg("AtmosCompute")
             onClicked: root.account.signIn("atmoscompute")
         }
         ButtonType {
             Layout.fillWidth: true
+            variant: root.onboarding ? ButtonType.Text : ButtonType.Secondary
+            size: root.onboarding ? ButtonType.Medium : ButtonType.Large
+            visible: !!root.account && !root.account.hasSession && !root.account.busy
+            text: qsTr("Sign in to %1").arg("CloudCompute")
+            onClicked: root.account.signIn("cloudcompute")
+        }
+        ButtonType {
+            id: viewServers
+            Layout.fillWidth: true
+            visible: root.onboarding && !!root.account && root.account.signedIn && ServersUiController.defaultServerId !== ""
+            text: qsTr("View servers")
+            onClicked: PageController.goToServerList()
+        }
+        ButtonType {
+            Layout.fillWidth: true
             visible: !!root.account && root.account.signedIn
+            variant: viewServers.visible ? ButtonType.Secondary : ButtonType.Primary
             enabled: visible && !root.account.pulling
             text: qsTr("Refresh")
             onClicked: root.account.refreshServers()
@@ -71,10 +95,23 @@ ColumnLayout {
             wrapMode: Text.Wrap
             text: root.account ? root.account.pullMessage : ""
         }
+        CloudServerSetupList {
+            Layout.fillWidth: true
+            account: root.account
+            visible: !!root.account && root.account.signedIn && root.account.serversNeedingSetup.length > 0
+            expanded: true
+        }
+        ButtonType {
+            Layout.fillWidth: true
+            visible: !root.onboarding && !!root.account && root.account.signedIn
+            variant: ButtonType.Secondary
+            text: qsTranslate("PageCloudServerLaunch", "Add server")
+            onClicked: PageController.goToPage(PageEnum.PageCloudServerLaunch)
+        }
         ListItemType {
             Layout.fillWidth: true
             visible: !!root.account && root.account.signedIn
-            text: qsTr("Launch in web")
+            text: qsTr("Open in browser")
             icon.source: "qrc:/images/controls/globe-2.svg"
             onClicked: Qt.openUrlExternally(root.account.launchUrl)
         }

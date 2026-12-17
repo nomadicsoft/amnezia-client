@@ -18,11 +18,10 @@
 #include <QtEndian>
 
 #include "logger.h"
+#include "version.h"
 #include "platforms/windows/windowsutils.h"
 
-constexpr const char* VPN_NAME = "AmneziaVPN";
-constexpr const char* WIREGUARD_DIR = "AmneziaWG";
-constexpr const char* DATA_DIR = "Data";
+constexpr const char* VPN_NAME = APPLICATION_NAME;
 
 namespace {
 Logger logger("WindowsCommons");
@@ -88,27 +87,11 @@ QString WindowsCommons::getProgramFilesPath() {
 
 // static
 QString WindowsCommons::getTunnelLogFilePath() {
-  // Return WireGuard's log file path, "\Program Files\WireGuard\Data\log.bin",
-  // if the directory path exists
-  auto programFilesPath = getProgramFilesPath();
-  if (!programFilesPath.isEmpty()) {
-    QDir programFilesDir(programFilesPath);
-
-    if (programFilesDir.exists()) {
-      QDir wireGuardDir(programFilesDir.filePath(WIREGUARD_DIR));
-
-      if (wireGuardDir.exists()) {
-        QDir wireGuardDataDir(wireGuardDir.filePath(DATA_DIR));
-
-        if (wireGuardDataDir.exists()) {
-          return wireGuardDataDir.filePath("log.bin");
-        }
-      }
-    }
+  const auto programFilesPath = getProgramFilesPath();
+  if (programFilesPath.isEmpty()) {
+    return {};
   }
-
-  logger.debug() << "Failed to find WireGuard Tunnel log file";
-  return QString();
+  return QDir(programFilesPath).filePath(APPLICATION_NAME "/Data/log.bin");
 }
 
 // static
@@ -134,7 +117,7 @@ int WindowsCommons::VPNAdapterIndex() {
   // For someReason QNetworkInterface::fromName(MozillaVPN) does not work >:(
   auto adapterList = QNetworkInterface::allInterfaces();
   for (const auto& adapter : adapterList) {
-    if (adapter.humanReadableName().contains("AmneziaVPN")) {
+    if (adapter.humanReadableName().compare(VPN_NAME, Qt::CaseInsensitive) == 0) {
       return adapter.index();
     }
   }

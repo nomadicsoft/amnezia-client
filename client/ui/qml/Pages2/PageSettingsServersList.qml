@@ -16,7 +16,7 @@ import "../Components"
 
 PageType {
     id: root
-    readonly property var scan: Qt.platform.os === "windows" ? SelfHostedServerScan : null
+    readonly property var scan: typeof SelfHostedServerScan !== "undefined" ? SelfHostedServerScan : null
 
     onVisibleChanged: if (scan) scan.viewResults(visible)
     Component.onCompleted: if (scan) scan.viewResults(visible)
@@ -24,11 +24,17 @@ PageType {
 
     ListViewType {
         id: servers
+        property bool userScrolled: false
+        onMovementStarted: userScrolled = true
 
         anchors.fill: parent
 
         header: Column {
             width: servers.width
+            onHeightChanged: {
+                if (!servers.userScrolled || servers.atYBeginning)
+                    Qt.callLater(servers.positionViewAtBeginning)
+            }
 
             NavigationBarType {
                 width: parent.width
@@ -61,10 +67,8 @@ PageType {
                 icon.source: ServersUiController.serverHasOutdatedAwgContainer(serverId) ? "qrc:/images/controls/alert-circle.svg" : ""
                 icon.color: AmneziaStyle.color.statusWarning
 
-                subtitle: {
-                    if (root.scan && root.scan.results[serverId])
-                        return root.scan.results[serverId]
-
+                readonly property string checkResult: root.scan ? root.scan.results[serverId] || "" : ""
+                readonly property string details: {
                     var servicesNameString = ""
                     var servicesName = ServersUiController.getAllInstalledServicesName(index)
                     for (var i = 0; i < servicesName.length; i++) {
@@ -76,6 +80,15 @@ PageType {
                     } else {
                         return servicesNameString + hostName
                     }
+                }
+                subtitle: checkResult ? checkResult + (healthDot.lastChecked ? "\n" + healthDot.lastChecked : "")
+                                      : details + (healthDot.visible ? "\n" + healthDot.summary : "")
+                ServerHealthBadge {
+                    id: healthDot
+                    visible: !!root.scan && !isServerFromGatewayApi
+                    supported: backgroundCheckSupported
+                    blocked: !!root.scan && root.scan.blocked
+                    observation: root.scan ? root.scan.health[serverId] : undefined
                 }
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"
 

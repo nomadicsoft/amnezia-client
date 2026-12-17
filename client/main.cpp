@@ -17,6 +17,7 @@ void anchorOpenSSL() {
 
 #ifdef Q_OS_WIN
     #include "Windows.h"
+    #include <QIcon>
 #endif
 
 #if defined(Q_OS_IOS)
@@ -79,6 +80,9 @@ int main(int argc, char *argv[])
     app.setApplicationName(APPLICATION_NAME);
     app.setOrganizationName(ORGANIZATION_NAME);
     app.setApplicationDisplayName(APPLICATION_NAME);
+#ifdef Q_OS_WIN
+    app.setWindowIcon(QIcon(QStringLiteral(":/atmos/mark.svg")));
+#endif
 
     app.loadFonts();
 

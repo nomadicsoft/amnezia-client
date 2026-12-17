@@ -33,7 +33,9 @@
 
 #include "core/utils/networkUtilities.h"
 #include "core/utils/serverConfigUtils.h"
-#include "vpnConnection.h"
+#ifdef Q_OS_WIN
+#include "platforms/windows/tunnelNetwork.h"
+#endif
 #include <QPointer>
 
 using namespace ProtocolUtils;
@@ -274,6 +276,10 @@ void VpnConnection::disconnectSlots()
 
 ErrorCode VpnConnection::lastError() const
 {
+#ifdef Q_OS_WIN
+    if (m_blockedByStockTunnel && m_connectionState == Vpn::Error)
+        return ErrorCode::OpenVpnAdaptersInUseError;
+#endif
 #ifdef Q_OS_ANDROID
     return ErrorCode::AndroidError;
 #endif
@@ -294,6 +300,16 @@ void VpnConnection::connectToVpn(const QString &serverId, DockerContainer contai
                                  const QJsonObject &vpnConfiguration, quint64 attempt)
 {
 #ifdef Q_OS_WIN
+    m_blockedByStockTunnel = TunnelNetwork::stockTunnelActive();
+    if (m_blockedByStockTunnel) {
+        if (!m_vpnProtocol || m_connectionState == Vpn::Disconnected || m_connectionState == Vpn::Error) {
+            m_attempt = attempt;
+            m_activeServerId = serverId;
+            setConnectionState(Vpn::Error);
+        }
+        emit vpnProtocolError(ErrorCode::OpenVpnAdaptersInUseError);
+        return;
+    }
     m_attempt = attempt;
     m_activeServerId = serverId;
 #else
@@ -558,6 +574,13 @@ void VpnConnection::reconnectToVpn() {
         return;
     }
 
+#ifdef Q_OS_WIN
+    if (TunnelNetwork::stockTunnelActive()) {
+        disconnectFromVpn();
+        emit vpnProtocolError(ErrorCode::OpenVpnAdaptersInUseError);
+        return;
+    }
+#endif
     qDebug() << "Reconnect triggered. Reconnecting to the server";
 
     setConnectionState(Vpn::ConnectionState::Reconnecting);

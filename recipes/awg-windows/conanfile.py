@@ -1,7 +1,7 @@
 from conan import ConanFile
 from conan.tools.layout import basic_layout
 from conan.errors import ConanInvalidConfiguration
-from conan.tools.files import get, copy, chdir
+from conan.tools.files import get, copy, chdir, replace_in_file
 from conan.tools.gnu import AutotoolsToolchain
 
 import os
@@ -64,6 +64,8 @@ class AwgWindows(ConanFile):
     def source(self):
         get(self, f"https://github.com/amnezia-vpn/amneziawg-windows/archive/refs/tags/v{self.version}.zip",
             sha256="d941861e3c0fada70b6b66b08aad4c77098d612aa11dd41b8ad70dd8afa6c61b", strip_root=True)
+        replace_in_file(self, os.path.join(self.source_folder, "conf", "path_windows.go"),
+                        'filepath.Join(root, "AmneziaWG")', 'filepath.Join(root, "AtmosVPN")')
         
     def generate(self):
         tc = AutotoolsToolchain(self)

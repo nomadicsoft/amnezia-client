@@ -57,6 +57,7 @@ public:
     int unsupportedFormatConfigsCount() const;
 
 signals:
+    void serversReset();
     void serverAdded(const QString &serverId);
     void serverEdited(const QString &serverId);
     void serverRemoved(const QString &serverId, int removedIndex);

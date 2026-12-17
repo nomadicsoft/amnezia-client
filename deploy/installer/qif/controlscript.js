@@ -21,8 +21,8 @@ function appExecutableFileName()
 function appInstalled()
 {
     if (runningOnWindows()) {
-        appInstalledUninstallerPath = installer.value("RootDir") + "Program Files/AmneziaVPN/maintenancetool.exe";
-        appInstalledUninstallerPath_x86 = installer.value("RootDir") + "Program Files (x86)/AmneziaVPN/maintenancetool.exe";
+        appInstalledUninstallerPath = installer.value("ApplicationsDirX64") + "/" + appName() + "/" + appName() + "Maintenance.exe";
+        appInstalledUninstallerPath_x86 = installer.value("ApplicationsDirX86") + "/" + appName() + "/" + appName() + "Maintenance.exe";
     } else if (runningOnMacOS()){
         appInstalledUninstallerPath = "/Applications/" + appName() + ".app/maintenancetool.app/Contents/MacOS/maintenancetool";
     } else if (runningOnLinux()){
@@ -254,8 +254,7 @@ function Controller () {
 
         if (appInstalled()) {
             if (QMessageBox.Ok === QMessageBox.information("os.information", appName(),
-                                                           qsTr("The application is already installed.") + " " +
-                                                           qsTr("We need to remove the old installation first. Do you wish to proceed?"),
+                                                           qsTr("Remove the existing installation of %1 and install this build?").arg(appName()),
                                                            QMessageBox.Ok | QMessageBox.Cancel)) {
 
 

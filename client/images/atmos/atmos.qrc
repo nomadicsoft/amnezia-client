@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/atmos">
+        <file>mark.svg</file>
+        <file alias="tray/default.png">mark.png</file>
+        <file alias="tray/active.png">tray-active.png</file>
+        <file alias="tray/error.png">tray-error.png</file>
+    </qresource>
+</RCC>

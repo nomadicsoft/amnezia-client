@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -74,7 +75,7 @@ func probe(ctx context.Context, p profile, bind conn.Bind, checks checks) string
 	resolved := false
 	for _, dest := range checks.targets {
 		attempt, cancel := context.WithTimeout(ctx, checks.perTarget)
-		addresses, err := stack.LookupContextHost(attempt, dest.host)
+		addresses, err := lookupThroughTunnel(attempt, stack, dest.host, checks.perTarget)
 		if err == nil && len(addresses) > 0 {
 			resolved = true
 			for _, addr := range addresses {
@@ -103,6 +104,21 @@ func probe(ctx context.Context, p profile, bind conn.Bind, checks checks) string
 		}
 	}
 	return noHandshake
+}
+
+func lookupThroughTunnel(ctx context.Context, stack *netstack.Net, host string, budget time.Duration) ([]string, error) {
+	wait := min(300*time.Millisecond, budget/12)
+	for i := 0; i < 3; i++ {
+		lookup, cancel := context.WithTimeout(ctx, wait)
+		addresses, err := stack.LookupContextHost(lookup, host)
+		cancel()
+		var timeout net.Error
+		if err == nil || ctx.Err() != nil || !errors.As(err, &timeout) || !timeout.Timeout() {
+			return addresses, err
+		}
+		wait *= 2
+	}
+	return stack.LookupContextHost(ctx, host)
 }
 
 func contentMatches(ctx context.Context, stack *netstack.Net, addr string, dest target, checks checks) bool {

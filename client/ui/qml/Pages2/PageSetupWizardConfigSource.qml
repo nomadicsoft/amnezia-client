@@ -12,11 +12,16 @@ import "./"
 import "../Controls2"
 import "../Controls2/TextTypes"
 import "../Config"
+import "../Components"
 
 PageType {
     id: root
 
     property bool isRestoringBackup: false
+    property bool cloudWelcome: false
+    readonly property bool atmosCloud: GC.isAtmosVpn && typeof CloudAccountController !== "undefined"
+    readonly property bool acceptsSyncedServerList: cloudWelcome && !isRestoringBackup && !moreActionsDrawer.visible
+                                                   && !textKey.textField.activeFocus && textKey.textField.text.length === 0
 
     Connections {
         target: ImportController
@@ -49,8 +54,10 @@ PageType {
             NavigationBarType {
                 Layout.fillWidth: true
 
-                title: qsTr("Connection")
-                description: qsTr("Insert the key, add a configuration file or scan the QR-code")
+                title: root.cloudWelcome ? Qt.application.displayName : (root.atmosCloud ? qsTr("Add a connection") : qsTr("Connection"))
+                description: root.cloudWelcome
+                             ? (CloudAccountController.signedIn ? "" : qsTr("Sign in to import your VPN servers and create new ones."))
+                             : (root.atmosCloud ? "" : qsTr("Insert the key, add a configuration file or scan the QR-code"))
                 backButtonVisible: !PageController.isStartPageVisible() && root.stackView !== null && root.stackView.depth > 1
 
                 IconButtonType {
@@ -59,8 +66,43 @@ PageType {
                     visible: SettingsController.getInstallationUuid() !== "" || PageController.isStartPageVisible()
                     icon.source: "qrc:/images/controls/more-vertical.svg"
 
+                    Accessible.name: qsTr("Settings")
                     onClicked: moreActionsDrawer.open()
                 }
+            }
+
+            Loader {
+                Layout.fillWidth: true
+                active: root.cloudWelcome
+                visible: active
+                sourceComponent: CloudAccountSettings {
+                    account: CloudAccountController
+                    onboarding: true
+                }
+            }
+
+            BasicCardType {
+                Layout.fillWidth: true
+                Layout.topMargin: 12
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                visible: root.atmosCloud
+                enabled: !root.isRestoringBackup
+                text: qsTranslate("PageCloudServerLaunch", "Add server")
+                subtitle: qsTr("Choose a location and billing plan")
+                icon.source: "qrc:/atmos/mark.svg"
+                icon.color: AmneziaStyle.color.transparent
+                onClicked: PageController.goToPage(PageEnum.PageCloudServerLaunch)
+            }
+
+            SmallTextType {
+                Layout.fillWidth: true
+                Layout.topMargin: 20
+                Layout.bottomMargin: 8
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                visible: root.cloudWelcome || root.atmosCloud
+                text: qsTr("Add a connection manually")
             }
 
             ColumnLayout {
@@ -75,8 +117,8 @@ PageType {
 
                     Layout.fillWidth: true
 
-                    headerText: qsTr("Insert key")
-                    buttonText: textField.text === "" ? qsTr("Insert") : ""
+                    headerText: GC.isAtmosVpn ? qsTr("Connection key") : qsTr("Insert key")
+                    buttonText: textField.text === "" ? (GC.isAtmosVpn ? qsTr("Paste") : qsTr("Insert")) : ""
                     trailingIconSource: textField.text === "" ? "" : "qrc:/images/controls/close.svg"
 
                     clickedFunc: function() {
@@ -113,6 +155,7 @@ PageType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
+                visible: !root.cloudWelcome && !root.atmosCloud
                 text: qsTr("Other connection options")
             }
 
@@ -122,10 +165,11 @@ PageType {
                 Layout.rightMargin: 16
                 Layout.leftMargin: 16
 
+                visible: !root.atmosCloud
                 text: qsTr("VPN by Amnezia")
-                subtitle: qsTr("The easiest way to connect to the VPN")
+                subtitle: GC.isAtmosVpn ? "" : qsTr("The easiest way to connect to the VPN")
 
-                badgeText: qsTr("Recommended")
+                badgeText: GC.isAtmosVpn ? "" : qsTr("Recommended")
 
                 icon.source: "qrc:/images/controls/amnezia.svg"
 
@@ -148,7 +192,7 @@ PageType {
                 Layout.leftMargin: 16
 
                 text: qsTr("Self-hosted VPN")
-                subtitle: qsTr("Configure Amnezia VPN on your own server")
+                subtitle: GC.isAtmosVpn ? qsTr("Set up a VPN on your own server") : qsTr("Configure Amnezia VPN on your own server")
 
                 icon.source: "qrc:/images/controls/server.svg"
 
@@ -195,7 +239,7 @@ PageType {
                 Layout.rightMargin: 16
                 Layout.leftMargin: 16
 
-                text: qsTr("File with connection settings")
+                text: GC.isAtmosVpn ? qsTr("Import from file") : qsTr("File with connection settings")
 
                 icon.source: "qrc:/images/controls/folder-search-2.svg"
 
@@ -220,7 +264,7 @@ PageType {
 
                 visible: SettingsController.isCameraPresent()
 
-                text: qsTr("QR code")
+                text: GC.isAtmosVpn ? qsTr("Scan QR code") : qsTr("QR code")
 
                 icon.source: "qrc:/images/controls/scan-line.svg"
 
@@ -261,7 +305,7 @@ PageType {
                 Layout.rightMargin: 16
                 Layout.leftMargin: 16
 
-                visible: PageController.isStartPageVisible() && Qt.platform.os !== "ios" && !IsMacOsNeBuild
+                visible: !GC.isAtmosVpn && PageController.isStartPageVisible() && Qt.platform.os !== "ios" && !IsMacOsNeBuild
 
                 text: qsTr("I have nothing")
 
@@ -287,13 +331,11 @@ PageType {
 
                 visible: Qt.platform.os !== "ios" && !IsMacOsNeBuild
 
-                text: qsTr("Site Amnezia")
+                text: GC.isAtmosVpn ? qsTr("AtmosCompute website") : qsTr("Site Amnezia")
 
                 rightImageSource: "qrc:/images/controls/external-link.svg"
 
-                onClicked: {
-                    Qt.openUrlExternally(LanguageUiController.getCurrentSiteUrl())
-                }
+                onClicked: Qt.openUrlExternally(GC.isAtmosVpn ? "https://atmoscompute.com/" : LanguageUiController.getCurrentSiteUrl())
             }
         }
     }
@@ -369,7 +411,7 @@ PageType {
                     } else {
                         fileName = SystemController.getFileName(qsTr("Save"),
                                                                 qsTr("Logs files (*.log)"),
-                                                                StandardPaths.standardLocations(StandardPaths.DocumentsLocation) + "/AmneziaVPN",
+                                                                StandardPaths.standardLocations(StandardPaths.DocumentsLocation) + "/" + Qt.application.displayName,
                                                                 true,
                                                                 ".log")
                     }

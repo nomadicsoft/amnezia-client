@@ -2,6 +2,7 @@
 #define IKEV2_VPN_PROTOCOL_WINDOWS_H
 
 #include <QObject>
+#include "version.h"
 #include <QProcess>
 #include <QString>
 #include <QTemporaryFile>
@@ -42,7 +43,7 @@ public:
     void stop() override;
     bool stopForServerCheck() override;
 
-    static QString tunnelName() { return "AmneziaVPN IKEv2"; }
+    static QString tunnelName() { return APPLICATION_NAME " IKEv2"; }
 
 public:
     void newConnectionStateEventReceived(UINT unMsg,

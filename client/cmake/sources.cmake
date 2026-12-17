@@ -283,6 +283,7 @@ if(WIN32)
 
     set(SOURCES ${SOURCES}
         ${CLIENT_ROOT_DIR}/core/controllers/cloudAccount.cpp
+        ${CLIENT_ROOT_DIR}/core/controllers/cloudAccountLaunch.cpp
         ${CLIENT_ROOT_DIR}/core/controllers/cloudServerImport.cpp
         ${CLIENT_ROOT_DIR}/core/controllers/serverScan.cpp
         ${CLIENT_ROOT_DIR}/core/network/tunnelCheckPackets.cpp

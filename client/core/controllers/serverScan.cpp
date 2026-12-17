@@ -1,12 +1,162 @@
 #include "serverScan.h"
 
+#include <QCryptographicHash>
 #include <QDateTime>
-#include <QLocale>
+
+namespace
+{
+    constexpr int checkIntervalMs = 15 * 60 * 1000;
+    constexpr int settleMs = 3000;
+    constexpr int retryMs = 60 * 1000;
+    constexpr int rememberedNetworks = 8;
+}
 
 ServerScan::ServerScan(QObject *parent) : QObject(parent)
 {
     m_deadline.setSingleShot(true);
     connect(&m_deadline, &QTimer::timeout, this, &ServerScan::timedOut);
+    m_automaticTimer.setSingleShot(true);
+    connect(&m_automaticTimer, &QTimer::timeout, this, &ServerScan::runAutomaticCheck);
+}
+
+void ServerScan::setAutomaticChecks(bool enabled)
+{
+    if (m_automaticChecks == enabled)
+        return;
+    m_automaticChecks = enabled;
+    m_checkAgain = false;
+    if (enabled) {
+        scheduleAutomaticCheck();
+    } else {
+        m_automaticTimer.stop();
+        if (m_automaticRun && background())
+            cancel();
+    }
+    emit automaticChecksChanged();
+}
+
+void ServerScan::scheduleAutomaticCheck()
+{
+    if (!m_automaticChecks)
+        return;
+    if (running())
+        m_checkAgain = true;
+    else if (!m_automaticTimer.isActive() || m_automaticTimer.remainingTime() > settleMs)
+        m_automaticTimer.start(settleMs);
+}
+
+void ServerScan::runAutomaticCheck()
+{
+    if (!m_automaticChecks || running())
+        return;
+    m_automaticRun = true;
+    emit automaticCheckRequested();
+    if (!running()) {
+        m_automaticRun = false;
+        if (m_automaticChecks)
+            m_automaticTimer.start(retryMs);
+    }
+}
+
+int ServerScan::historyIndex() const
+{
+    if (m_networkId.isEmpty())
+        return -1;
+    for (int i = 0; i < m_healthHistory.size(); ++i) {
+        if (m_healthHistory.at(i).toMap().value("network").toString() == m_networkId)
+            return i;
+    }
+    return -1;
+}
+
+void ServerScan::restoreHealth(const QVariantList &history)
+{
+    m_healthHistory = history.mid(0, rememberedNetworks);
+    refreshHealth();
+}
+
+void ServerScan::refreshHealth()
+{
+    const auto index = historyIndex();
+    auto visible = index < 0 ? QVariantMap() : m_healthHistory.at(index).toMap().value("servers").toMap();
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    for (auto it = visible.begin(); it != visible.end(); ++it) {
+        auto entry = it.value().toMap();
+        const qint64 age = now - entry.value("checkedAt").toLongLong();
+        if (entry.contains("online") && (age < 0 || age >= 2 * checkIntervalMs)) {
+            entry.remove("online");
+            entry.insert("stale", true);
+            it.value() = entry;
+        }
+    }
+    if (m_health != visible) {
+        m_health = visible;
+        emit healthChanged();
+    }
+}
+
+void ServerScan::recordHealth(const QString &id, std::optional<bool> online)
+{
+    if (m_networkId.isEmpty())
+        return;
+    const auto index = historyIndex();
+    auto servers = index < 0 ? QVariantMap() : m_healthHistory.at(index).toMap().value("servers").toMap();
+    auto entry = servers.value(id).toMap();
+    if (online.has_value()) {
+        entry = { { "online", *online }, { "checkedAt", QDateTime::currentMSecsSinceEpoch() } };
+    } else {
+        if (entry.value("unavailable").toBool())
+            return;
+        entry.remove("online");
+        entry.insert("unavailable", true);
+    }
+    servers.insert(id, entry);
+    if (index >= 0)
+        m_healthHistory.removeAt(index);
+    m_healthHistory.prepend(QVariantMap { { "network", m_networkId }, { "servers", servers } });
+    if (m_healthHistory.size() > rememberedNetworks)
+        m_healthHistory.removeLast();
+    refreshHealth();
+    emit healthHistoryChanged();
+}
+
+void ServerScan::forgetProfile(const QString &id)
+{
+    if (background() && m_profiles.contains(id))
+        cancel();
+    bool removed = false;
+    for (auto &network : m_healthHistory) {
+        auto item = network.toMap();
+        auto servers = item.value("servers").toMap();
+        if (servers.remove(id)) {
+            item.insert("servers", servers);
+            network = item;
+            removed = true;
+        }
+    }
+    for (const auto &key : m_networkResults.keys())
+        m_networkResults.object(key)->remove(id);
+    if (m_results.remove(id))
+        emit changed();
+    if (removed) {
+        refreshHealth();
+        emit healthHistoryChanged();
+    }
+    scheduleAutomaticCheck();
+}
+
+void ServerScan::resetProfiles()
+{
+    if (background())
+        cancel();
+    m_networkResults.clear();
+    m_results.clear();
+    restoreHealth({});
+    m_blocked = false;
+    m_status.clear();
+    emit healthHistoryChanged();
+    emit changed();
+    scheduleAutomaticCheck();
 }
 
 void ServerScan::start()
@@ -23,8 +173,14 @@ void ServerScan::startBackground()
 
 void ServerScan::unavailable(const QString &reason)
 {
-    m_results.clear();
+    if (background())
+        interrupt(reason);
+    else
+        m_results.clear();
+    m_blocked = true;
     m_status = reason;
+    if (m_automaticChecks && !running())
+        m_automaticTimer.start(retryMs);
     emit changed();
 }
 
@@ -38,6 +194,9 @@ bool ServerScan::prepare(const QStringList &profiles)
         unavailable(tr("No saved self-hosted servers to check."));
         return false;
     }
+    m_automaticTimer.stop();
+    m_blocked = false;
+    m_checkAgain = false;
     for (const auto &profile : profiles)
         m_results.insert(profile, tr("Untested"));
     m_index = -1;
@@ -81,14 +240,14 @@ void ServerScan::nextBackground()
         emit checkBackgroundProfile(m_profiles.at(m_index), token);
 }
 
-void ServerScan::backgroundResult(quint64 token, const QString &result)
+void ServerScan::backgroundResult(quint64 token, const QString &result, std::optional<bool> online)
 {
     if (m_phase != Phase::Background || token != m_token)
         return;
     m_deadline.stop();
     const auto id = m_profiles.at(m_index);
-    const auto when = QLocale().toString(QDateTime::currentDateTime(), QLocale::ShortFormat);
-    m_results[id] = tr("%1 · %2").arg(result, when);
+    recordHealth(id, online);
+    m_results[id] = result;
     if (!m_networkKey.isEmpty()) {
         if (!m_networkResults.contains(m_networkKey))
             m_networkResults.insert(m_networkKey, new QVariantMap);
@@ -105,11 +264,18 @@ void ServerScan::backgroundResult(quint64 token, const QString &result)
 
 void ServerScan::observeNetwork(const QByteArray &network)
 {
-    if (network == m_networkKey)
+    if (network == m_networkKey) {
+        refreshHealth();
         return;
+    }
     const bool interrupted = running();
     networkChanged();
+    m_blocked = false;
     m_networkKey = network;
+    m_networkId = network.isEmpty() ? QString()
+                                    : QString::fromLatin1(QCryptographicHash::hash(network, QCryptographicHash::Sha256).toHex());
+    refreshHealth();
+    scheduleAutomaticCheck();
     if (!running()) {
         const auto saved = m_networkResults.object(network);
         m_results = saved ? *saved : QVariantMap();
@@ -197,10 +363,15 @@ void ServerScan::checked(quint64 token, Outcome outcome)
     case Outcome::HttpsFailed: result = tr("Connected · HTTPS failed or stalled"); break;
     case Outcome::Inconclusive: result = tr("Inconclusive · could not verify the tunnel route"); break;
     }
-    if (background())
-        backgroundResult(token, result);
-    else
+    std::optional<bool> online;
+    if (outcome != Outcome::Inconclusive)
+        online = outcome == Outcome::Working;
+    if (background()) {
+        backgroundResult(token, result, online);
+    } else {
+        recordHealth(m_profiles.at(m_index), online);
         record(result);
+    }
 }
 
 void ServerScan::connectionFailed(quint64 token, const QString &reason)
@@ -250,8 +421,10 @@ void ServerScan::interrupt(const QString &reason)
 
 void ServerScan::cancel()
 {
-    if (m_reason.isEmpty())
+    if (m_reason.isEmpty()) {
+        m_checkAgain = false;
         interrupt(tr("Server checks cancelled."));
+    }
 }
 
 void ServerScan::networkChanged()
@@ -272,6 +445,10 @@ void ServerScan::finish()
     const bool foreground = !background();
     m_phase = Phase::Idle;
     m_status = m_reason;
+    m_automaticRun = false;
+    if (m_automaticChecks)
+        m_automaticTimer.start(m_checkAgain ? settleMs : checkIntervalMs);
+    m_checkAgain = false;
     if (foreground)
         emit ended();
     emit changed();

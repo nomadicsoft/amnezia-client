@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include <QDebug>
+#include <QGuiApplication>
 #include "notificationHandler.h"
 
 #if defined(Q_OS_IOS)
@@ -54,14 +55,14 @@ void NotificationHandler::setConnectionState(Vpn::ConnectionState state)
     case Vpn::ConnectionState::Connected:
         m_connected = true;
 
-        title = tr("AmneziaVPN");
+        title = QGuiApplication::applicationDisplayName();
         message = tr("VPN Connected");
         break;
 
     case Vpn::ConnectionState::Disconnected:
         if (m_connected) {
             m_connected = false;
-            title = tr("AmneziaVPN");
+            title = QGuiApplication::applicationDisplayName();
             message = tr("VPN Disconnected");
         }
         break;
@@ -85,7 +86,7 @@ void NotificationHandler::unsecuredNetworkNotification(const QString& networkNam
     qDebug() << "Unsecured network notification shown";
 
 
-    QString title = tr("AmneziaVPN notification");
+    QString title = tr("%1 notification").arg(QGuiApplication::applicationDisplayName());
     QString message = tr("Unsecured network detected: ") + networkName;
 
     notifyInternal(UnsecuredNetwork, title, message, 2000);
