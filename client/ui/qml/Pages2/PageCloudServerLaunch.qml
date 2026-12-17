@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import "../Components"
+import "../Components/CloudLocation.js" as CloudLocation
 import "../Controls2"
 import "../Controls2/TextTypes"
 
@@ -11,6 +12,7 @@ PageType {
     readonly property bool authorized: !!account && account.launchAuthorized
     readonly property string phase: account ? account.launchPhase : ""
     readonly property bool hourly: !!account && account.billingMode === "pay_as_you_go"
+    readonly property bool waiting: authorized && ["loading", "submitting", "tracking"].includes(phase)
     property int selection: -1
     readonly property var offer: phase === "choose" && selection >= 0 && selection < account.launchOffers.length
                                  ? account.launchOffers[selection] : null
@@ -34,6 +36,11 @@ PageType {
             return ""
         const ongoing = option.ongoing
         const lines = [rate(option)]
+        if (option.vcpu && option.ram_mb && option.disk_gb)
+            lines.push(qsTr("%1 vCPU · %2 GiB RAM · %3 GB disk").arg(option.vcpu)
+                       .arg(Number(option.ram_mb / 1024).toLocaleString(Qt.locale(), "g", 4)).arg(option.disk_gb))
+        if (option.vendor)
+            lines.push([option.vendor, option.vendor_plan].filter(Boolean).join(" · "))
         if (hourly) {
             lines.push(qsTr("Balance hold: %1").arg(money(Number(option.amount_required_minor) / 100, option.currency, 2)))
             lines.push(qsTr("Minimum charge: %1. Minimum duration: %2 seconds. Billing unit: %3 seconds.")
@@ -112,10 +119,13 @@ PageType {
                     }
                 }
 
-                BodyTextType {
+                OperationProgress {
+                    objectName: "launchProgress"
                     Layout.fillWidth: true
+                    Layout.topMargin: root.waiting ? 32 : 8
+                    Layout.bottomMargin: root.waiting ? 32 : 8
                     visible: text.length > 0
-                    textFormat: Text.PlainText
+                    running: root.waiting
                     text: root.authorized ? root.account.launchMessage : ""
                 }
                 Repeater {
@@ -125,7 +135,8 @@ PageType {
                         required property var modelData
                         Layout.fillWidth: true
                         text: modelData.label
-                        subtitle: root.rate(modelData)
+                        flagCode: CloudLocation.flag(modelData)
+                        subtitle: [root.rate(modelData), modelData.vendor].filter(Boolean).join(" · ")
                         trailingIconSource: "qrc:/images/controls/chevron-right.svg"
                         onClicked: root.selection = index
                     }
@@ -134,6 +145,7 @@ PageType {
                     Layout.fillWidth: true
                     visible: !!root.offer
                     text: root.offer ? root.offer.label : ""
+                    flagCode: CloudLocation.flag(root.offer)
                     subtitle: qsTr("Change location")
                     trailingIconSource: "qrc:/images/controls/chevron-down.svg"
                     onClicked: root.selection = -1

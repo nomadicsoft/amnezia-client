@@ -29,16 +29,25 @@ namespace
     }
 }
 
-cloudServerImport::Result cloudServerImport::append(const QUrl &origin, const QString &deploymentId, const QString &name,
-                                                    const QJsonObject &profile, ImportController &importer,
-                                                    SecureServersRepository &servers, SecureQSettings &settings)
+cloudServerImport::Result cloudServerImport::append(const QUrl &origin, const QString &deploymentId,
+                                                    const QString &name, const QJsonObject &profile,
+                                                    ImportController &importer, SecureServersRepository &servers,
+                                                    SecureQSettings &settings, QString &localId)
 {
+    localId.clear();
     const QUuid urlNamespace(QStringLiteral("6ba7b811-9dad-11d1-80b4-00c04fd430c8"));
     const auto id = QUuid::createUuidV5(urlNamespace, origin.resolved(QUrl("/vps/" + deploymentId)).toEncoded())
                             .toString(QUuid::WithoutBraces);
     const QString alias = "CloudAccount/imports/" + id;
-    if (servers.serverJsonById(id) || servers.serverJsonById(settings.value(alias).toString()))
+    const auto aliasId = settings.value(alias).toString();
+    if (servers.serverJsonById(id)) {
+        localId = id;
         return Result::Existing;
+    }
+    if (!aliasId.isEmpty() && servers.serverJsonById(aliasId)) {
+        localId = aliasId;
+        return Result::Existing;
+    }
     if (profile.isEmpty())
         return Result::NoKey;
 
@@ -59,9 +68,10 @@ cloudServerImport::Result cloudServerImport::append(const QUrl &origin, const QS
         || serverConfigUtils::configTypeFromJson(parsed.config) != serverConfigUtils::ConfigType::Native)
         return Result::Invalid;
 
-    for (const auto &localId : servers.orderedServerIds()) {
-        const auto local = servers.serverJsonById(localId);
+    for (const auto &candidate : servers.orderedServerIds()) {
+        const auto local = servers.serverJsonById(candidate);
         if (local && hasPeer(*local, peer)) {
+            localId = candidate;
             settings.setValue(alias, localId);
             return Result::Existing;
         }
@@ -69,5 +79,8 @@ cloudServerImport::Result cloudServerImport::append(const QUrl &origin, const QS
 
     parsed.config.insert("description", name);
     servers.addServer(id, parsed.config, serverConfigUtils::ConfigType::Native);
-    return servers.serverJsonById(id) ? Result::Added : Result::Invalid;
+    if (!servers.serverJsonById(id))
+        return Result::Invalid;
+    localId = id;
+    return Result::Added;
 }

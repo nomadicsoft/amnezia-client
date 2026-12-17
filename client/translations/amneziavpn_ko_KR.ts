@@ -5879,8 +5879,8 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
-        <source>AtmosCompute website</source>
-        <translation>AtmosCompute 웹사이트</translation>
+        <source>%1 website</source>
+        <translation>%1 웹사이트</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
@@ -8055,6 +8055,10 @@ Remove the server from the app to continue.</source>
 <context>
     <name>PageCloudServerLaunch</name>
     <message>
+        <source>%1 vCPU · %2 GiB RAM · %3 GB disk</source>
+        <translation>vCPU %1개 · RAM %2 GiB · 디스크 %3 GB</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
         <source>%1 per hour</source>
         <translation>시간당 %1</translation>
@@ -8146,6 +8150,33 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
         <source>Automatic checks are off.</source>
         <translation>자동 확인이 꺼져 있습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>ServerScan</name>
+    <message>
+        <source>VPN connected · internet check could not use the tunnel route</source>
+        <translation>VPN 연결됨 · 터널을 통해 인터넷을 확인할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>VPN connected · the tunnel adapter or its DNS is unavailable</source>
+        <translation>VPN 연결됨 · 터널 어댑터 또는 DNS를 사용할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>VPN connected · app split tunneling limits this check</source>
+        <translation>VPN 연결됨 · 앱별 분할 터널링으로 인해 확인이 제한됩니다</translation>
+    </message>
+    <message>
+        <source>Windows could not send the VPN test on this network</source>
+        <translation>Windows에서 이 네트워크로 VPN 테스트 요청을 보낼 수 없습니다</translation>
+    </message>
+    <message>
+        <source>No VPN reply during the background check · kill switch is on</source>
+        <translation>백그라운드 확인 중 VPN 응답 없음 · 킬 스위치 켜짐</translation>
+    </message>
+    <message>
+        <source>No VPN reply from this network during the check</source>
+        <translation>확인 중 이 네트워크에서 보낸 요청에 VPN이 응답하지 않았습니다</translation>
     </message>
 </context>
 </TS>

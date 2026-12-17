@@ -152,7 +152,11 @@ bool TunnelNetwork::Interface::routes(const QHostAddress &destination) const
     remote.Ipv4.sin_addr.s_addr = htonl(destination.toIPv4Address());
     MIB_IPFORWARD_ROW2 route { };
     SOCKADDR_INET bestSource { };
-    return GetBestRoute2(nullptr, 0, nullptr, &remote, 0, &route, &bestSource) == NO_ERROR
+    SOCKADDR_INET local { };
+    local.Ipv4.sin_family = AF_INET;
+    local.Ipv4.sin_addr.s_addr = htonl(source.toIPv4Address());
+    return GetBestRoute2(nullptr, index, &local, &remote, 0, &route, &bestSource) == NO_ERROR
+            && bestSource.si_family == AF_INET && bestSource.Ipv4.sin_addr.s_addr == local.Ipv4.sin_addr.s_addr
             && route.InterfaceLuid.Value == luid && route.InterfaceIndex == index;
 }
 

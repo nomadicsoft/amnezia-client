@@ -252,8 +252,8 @@ void CloudAccount::processLaunchStatus(const QJsonObject &status)
         return;
     }
     if (phase == "ready" && !server.value("name").toString().isEmpty() && !server.value("profile").toObject().isEmpty()) {
-        const auto result = m_importer(m_origin, server.value("id").toString(), server.value("name").toString(),
-                                       server.value("profile").toObject());
+        const auto result = importServer(server);
+        saveLocations();
         if (result == cloudServerImport::Result::Added || result == cloudServerImport::Result::Existing) {
             storeLaunchIntent({ });
             m_hasSyncedServers = true;

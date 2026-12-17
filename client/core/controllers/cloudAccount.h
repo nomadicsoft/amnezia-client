@@ -18,6 +18,9 @@ class QOAuthHttpServerReplyHandler;
 class CloudAccount : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QString serviceName READ serviceName CONSTANT)
+    Q_PROPERTY(QUrl websiteUrl READ websiteUrl CONSTANT)
+    Q_PROPERTY(QVariantMap serverDetails READ serverDetails NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(bool canCancel READ canCancel NOTIFY changed)
     Q_PROPERTY(bool signedIn READ signedIn NOTIFY changed)
@@ -39,10 +42,18 @@ class CloudAccount : public QObject
 
 public:
     using SessionWriter = std::function<void(const QVariantMap &)>;
-    using ServerImporter =
-            std::function<cloudServerImport::Result(const QUrl &, const QString &, const QString &, const QJsonObject &)>;
+    using ServerImporter = std::function<cloudServerImport::Result(const QUrl &, const QString &, const QString &,
+                                                                   const QJsonObject &, QString &)>;
     CloudAccount(QNetworkAccessManager *network, SessionWriter save, ServerImporter importer, QObject *parent = nullptr);
     void restore(const QVariantMap &session);
+
+    void restoreLocations(const QVariantMap &locations);
+    QString serviceName() const;
+    QUrl websiteUrl() const;
+    QVariantMap serverDetails() const
+    {
+        return m_serverDetails;
+    }
 
     bool busy() const
     {
@@ -118,7 +129,7 @@ public:
     Q_INVOKABLE void retryLaunch();
     Q_INVOKABLE void finishLaunch();
     Q_INVOKABLE void refreshServers();
-    Q_INVOKABLE void signIn(const QString &service);
+    Q_INVOKABLE void signIn();
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void retry();
     Q_INVOKABLE void signOut();
@@ -126,6 +137,7 @@ public:
 signals:
     void changed();
     void launchChanged();
+    void locationsChanged(const QVariantMap &locations);
 
 private:
     enum State {
@@ -136,7 +148,8 @@ private:
         Retry,
         SigningOut
     };
-    void createFlow(const QString &service);
+    void createFlow();
+    cloudServerImport::Result importServer(const QJsonObject &server);
     void suspendLaunch();
     void resumeLaunch(const QJsonObject &identity);
     void setLaunchState(const QString &phase, const QString &message = { });
@@ -147,6 +160,7 @@ private:
     void processLaunchStatus(const QJsonObject &status);
     static bool validOffer(const QJsonObject &offer, bool hourly);
     void requestServers(quint64 after);
+    void saveLocations();
     void finishPull(const QString &error = { });
     void resetPull();
     void beginBrowser(const QString &clientId);
@@ -182,8 +196,10 @@ private:
     QString m_orderId;
     quint64 m_launchRun = 0;
     QVariantMap m_session;
-    QString m_service;
-    QUrl m_origin;
+    QVariantMap m_serverDetails;
+    QVariantMap m_locations;
+    bool m_locationsDirty = false;
+    const QUrl m_origin;
     QString m_user;
     QString m_team;
     QString m_message;

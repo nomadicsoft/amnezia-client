@@ -18,6 +18,7 @@ namespace cloudServerImport
     };
 
     Result append(const QUrl &origin, const QString &deploymentId, const QString &name, const QJsonObject &profile,
-                  ImportController &importer, SecureServersRepository &servers, SecureQSettings &settings);
+                  ImportController &importer, SecureServersRepository &servers, SecureQSettings &settings,
+                  QString &localId);
 }
 #endif

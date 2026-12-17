@@ -5882,8 +5882,8 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
-        <source>AtmosCompute website</source>
-        <translation>AtmosCompute کی ویب سائٹ</translation>
+        <source>%1 website</source>
+        <translation>%1 کی ویب سائٹ</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
@@ -8058,6 +8058,10 @@ Remove the server from the app to continue.</source>
 <context>
     <name>PageCloudServerLaunch</name>
     <message>
+        <source>%1 vCPU · %2 GiB RAM · %3 GB disk</source>
+        <translation>%1 vCPU · %2 GiB ریم · %3 GB ڈسک</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
         <source>%1 per hour</source>
         <translation>%1 فی گھنٹہ</translation>
@@ -8149,6 +8153,33 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
         <source>Automatic checks are off.</source>
         <translation>خودکار جانچ بند ہے۔</translation>
+    </message>
+</context>
+<context>
+    <name>ServerScan</name>
+    <message>
+        <source>VPN connected · internet check could not use the tunnel route</source>
+        <translation>VPN منسلک ہے · ٹنل کے ذریعے انٹرنیٹ کی جانچ نہیں ہو سکی</translation>
+    </message>
+    <message>
+        <source>VPN connected · the tunnel adapter or its DNS is unavailable</source>
+        <translation>VPN منسلک ہے · ٹنل کا اڈاپٹر یا اس کا DNS دستیاب نہیں ہے</translation>
+    </message>
+    <message>
+        <source>VPN connected · app split tunneling limits this check</source>
+        <translation>VPN منسلک ہے · ایپ کے لحاظ سے اسپلٹ ٹنلنگ اس جانچ کو محدود کرتی ہے</translation>
+    </message>
+    <message>
+        <source>Windows could not send the VPN test on this network</source>
+        <translation>Windows اس نیٹ ورک پر VPN کی جانچ کی درخواست نہیں بھیج سکا</translation>
+    </message>
+    <message>
+        <source>No VPN reply during the background check · kill switch is on</source>
+        <translation>پس منظر میں جانچ کے دوران VPN نے جواب نہیں دیا · کِل سوئچ فعال ہے</translation>
+    </message>
+    <message>
+        <source>No VPN reply from this network during the check</source>
+        <translation>جانچ کے دوران VPN نے اس نیٹ ورک سے بھیجی گئی درخواست کا جواب نہیں دیا</translation>
     </message>
 </context>
 </TS>

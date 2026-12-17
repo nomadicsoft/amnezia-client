@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
+import "CloudLocation.js" as CloudLocation
 import "../Controls2"
 import "../Controls2/TextTypes"
 
@@ -32,6 +33,8 @@ ColumnLayout {
         delegate: ListItemType {
             required property var modelData
             Layout.fillWidth: true
+            flagCode: CloudLocation.flag(modelData)
+            subtitle: CloudLocation.description(modelData)
             text: modelData.name
             trailingIconSource: "qrc:/images/controls/external-link.svg"
             Accessible.description: qsTr("Open server setup in browser")

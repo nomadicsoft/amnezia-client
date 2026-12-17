@@ -331,11 +331,11 @@ PageType {
 
                 visible: Qt.platform.os !== "ios" && !IsMacOsNeBuild
 
-                text: GC.isAtmosVpn ? qsTr("AtmosCompute website") : qsTr("Site Amnezia")
+                text: root.atmosCloud ? qsTr("%1 website").arg(CloudAccountController.serviceName) : qsTr("Site Amnezia")
 
                 rightImageSource: "qrc:/images/controls/external-link.svg"
 
-                onClicked: Qt.openUrlExternally(GC.isAtmosVpn ? "https://atmoscompute.com/" : LanguageUiController.getCurrentSiteUrl())
+                onClicked: Qt.openUrlExternally(root.atmosCloud ? CloudAccountController.websiteUrl : LanguageUiController.getCurrentSiteUrl())
             }
         }
     }

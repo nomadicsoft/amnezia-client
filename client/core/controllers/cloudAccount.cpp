@@ -1,4 +1,5 @@
 #include "cloudAccount.h"
+#include "cloudAccountBrand.h"
 
 #include <QDesktopServices>
 #include <QHostAddress>
@@ -22,18 +23,24 @@ namespace
     const QByteArray connectionsScope("vpn:connections:read");
     const QByteArray createScope("vpn:servers:create");
 
-    QUrl serviceUrl(const QString &service)
+    QVariantMap locationDetails(const QJsonObject &server)
     {
-        if (service == "cloudcompute")
-            return QUrl(QStringLiteral("https://app.cloudcompute.ru"));
-        if (service == "atmoscompute")
-            return QUrl(QStringLiteral("https://app.atmoscompute.com"));
-        return {};
+        QVariantMap details;
+        for (const auto &field : { "location", "country" }) {
+            const auto value = server.value(field).toString();
+            if (!value.isEmpty())
+                details.insert(field, value);
+        }
+        return details;
     }
 }
 
 CloudAccount::CloudAccount(QNetworkAccessManager *network, SessionWriter save, ServerImporter importer, QObject *parent)
-    : QObject(parent), m_network(network), m_save(std::move(save)), m_importer(std::move(importer))
+    : QObject(parent),
+      m_network(network),
+      m_save(std::move(save)),
+      m_importer(std::move(importer)),
+      m_origin(QString::fromLatin1(cloudAccountBrand::origin))
 {
     m_network->setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);
     m_network->setTransferTimeout(20000);
@@ -41,6 +48,16 @@ CloudAccount::CloudAccount(QNetworkAccessManager *network, SessionWriter save, S
     connect(&m_launchPoll, &QTimer::timeout, this, &CloudAccount::pollLaunch);
     m_deadline.setSingleShot(true);
     connect(&m_deadline, &QTimer::timeout, this, [this] { failed(tr("Sign-in timed out. Please try again.")); });
+}
+
+QString CloudAccount::serviceName() const
+{
+    return QString::fromLatin1(cloudAccountBrand::name);
+}
+
+QUrl CloudAccount::websiteUrl() const
+{
+    return QUrl(QString::fromLatin1(cloudAccountBrand::website));
 }
 
 void CloudAccount::setState(State state, const QString &message)
@@ -55,6 +72,7 @@ void CloudAccount::resetPull()
     m_pulling = false;
     m_hasSyncedServers = false;
     m_pullMessage.clear();
+    m_serverDetails = m_locations;
     m_serversNeedingSetup.clear();
     m_pendingSetup.clear();
 }
@@ -74,6 +92,7 @@ void CloudAccount::resetFlow()
 
 void CloudAccount::forget(const QString &message)
 {
+    saveLocations();
     resetFlow();
     m_session.clear();
     m_save({});
@@ -94,11 +113,9 @@ void CloudAccount::failed(const QString &message)
     setState(hasSession() ? Retry : SignedOut, message);
 }
 
-void CloudAccount::createFlow(const QString &service)
+void CloudAccount::createFlow()
 {
     resetFlow();
-    m_service = service;
-    m_origin = serviceUrl(service);
     auto *flow = new QOAuth2AuthorizationCodeFlow(m_network, this);
     m_flow = flow;
     flow->setAuthorizationUrl(m_origin.resolved(QUrl("/oauth/authorize")));
@@ -141,7 +158,7 @@ void CloudAccount::createFlow(const QString &service)
         }
         const auto intent = m_session.value("launchIntent").toMap();
         m_session = { { "scope", QString::fromLatin1(m_scope) },
-                      { "service", m_service },
+                      { "service", QString::fromLatin1(cloudAccountBrand::id) },
                       { "clientId", flow->clientIdentifier() },
                       { "refresh", flow->refreshToken() } };
         if (!intent.isEmpty() && m_scope == createScope)
@@ -160,11 +177,11 @@ void CloudAccount::createFlow(const QString &service)
     });
 }
 
-void CloudAccount::signIn(const QString &service)
+void CloudAccount::signIn()
 {
-    if (busy() || hasSession() || serviceUrl(service).isEmpty())
+    if (busy() || hasSession())
         return;
-    createFlow(service);
+    createFlow();
     const QPointer<QOAuth2AuthorizationCodeFlow> flow(m_flow);
     setState(SigningIn, tr("Connecting to the account service…"));
     auto *reply = m_network->get(QNetworkRequest(m_origin.resolved(QUrl("/vpn-desktop/auth/config"))));
@@ -264,12 +281,50 @@ void CloudAccount::refreshServers()
 
     ++m_pullRun;
     m_pulling = true;
+    m_serverDetails = m_locations;
     m_hasSyncedServers = false;
     m_added = m_existing = 0;
     m_pendingSetup.clear();
     m_pullMessage = tr("Checking cloud servers…");
     emit changed();
     requestServers(0);
+}
+
+cloudServerImport::Result CloudAccount::importServer(const QJsonObject &server)
+{
+    QString localId;
+    const auto result = m_importer(m_origin, server.value("id").toString(), server.value("name").toString(),
+                                   server.value("profile").toObject(), localId);
+    if (!localId.isEmpty()
+        && (result == cloudServerImport::Result::Added || result == cloudServerImport::Result::Existing)) {
+        auto details = locationDetails(server);
+        if (!details.isEmpty() && m_locations.value(localId).toMap() != details) {
+            m_locations.insert(localId, details);
+            m_locationsDirty = true;
+        }
+        details = m_locations.value(localId).toMap();
+        const auto vendor = server.value("vendor").toString();
+        if (!vendor.isEmpty())
+            details.insert("vendor", vendor);
+        m_serverDetails.insert(localId, details);
+    }
+    return result;
+}
+
+void CloudAccount::restoreLocations(const QVariantMap &locations)
+{
+    for (auto it = locations.begin(); it != locations.end(); ++it)
+        m_locations.insert(it.key(), locationDetails(QJsonObject::fromVariantMap(it.value().toMap())));
+    m_serverDetails = m_locations;
+    emit changed();
+}
+
+void CloudAccount::saveLocations()
+{
+    if (m_locationsDirty) {
+        m_locationsDirty = false;
+        emit locationsChanged(m_locations);
+    }
 }
 
 void CloudAccount::requestServers(quint64 after)
@@ -319,15 +374,18 @@ void CloudAccount::requestServers(quint64 after)
                 return;
             }
             lastId = number;
-            switch (m_importer(m_origin, id, name, profile.toObject())) {
+            switch (importServer(row)) {
             case cloudServerImport::Result::Added: ++m_added; break;
             case cloudServerImport::Result::Existing: ++m_existing; break;
             case cloudServerImport::Result::NoKey:
             case cloudServerImport::Result::Invalid:
-                m_pendingSetup.append(QVariantMap {
-                    { "name", name },
-                    { "setupUrl", m_origin.resolved(QUrl(QStringLiteral("/vps/%1?section=application#application").arg(id))) }
-                });
+                auto details = locationDetails(row);
+                if (row.value("vendor").isString())
+                    details.insert("vendor", row.value("vendor").toString());
+                details.insert("name", name);
+                details.insert("setupUrl",
+                               m_origin.resolved(QUrl(QStringLiteral("/vps/%1?section=application#application").arg(id))));
+                m_pendingSetup.append(details);
                 break;
             }
         }
@@ -347,6 +405,7 @@ void CloudAccount::requestServers(quint64 after)
 
 void CloudAccount::finishPull(const QString &error)
 {
+    saveLocations();
     m_pulling = false;
     QStringList lines;
     if (!error.isEmpty()) {
@@ -369,8 +428,8 @@ void CloudAccount::restore(const QVariantMap &session)
 {
     if (m_state != SignedOut || session.isEmpty())
         return;
-    if (serviceUrl(session.value("service").toString()).isEmpty() || session.value("clientId").toString().isEmpty()
-        || session.value("refresh").toString().isEmpty()) {
+    if (session.value("service").toString() != QLatin1String(cloudAccountBrand::id)
+        || session.value("clientId").toString().isEmpty() || session.value("refresh").toString().isEmpty()) {
         forget();
         return;
     }
@@ -382,7 +441,7 @@ void CloudAccount::retry()
 {
     if (busy() || !hasSession())
         return;
-    createFlow(m_session.value("service").toString());
+    createFlow();
     m_flow->setClientIdentifier(m_session.value("clientId").toString());
     m_flow->setRefreshToken(m_session.value("refresh").toString());
     setState(Loading, tr("Loading your account…"));
@@ -400,7 +459,7 @@ void CloudAccount::signOut()
     if (!hasSession() || m_state == SigningOut)
         return;
     if (!m_flow) {
-        createFlow(m_session.value("service").toString());
+        createFlow();
         m_flow->setClientIdentifier(m_session.value("clientId").toString());
         m_flow->setRefreshToken(m_session.value("refresh").toString());
     }

@@ -17,11 +17,12 @@ import (
 )
 
 const (
-	working     = "working"
-	noHandshake = "no_handshake"
-	dnsFailed   = "dns_failed"
-	httpsFailed = "https_failed"
-	unavailable = "unavailable"
+	working         = "working"
+	noHandshake     = "no_handshake"
+	localSendFailed = "local_send_failed"
+	dnsFailed       = "dns_failed"
+	httpsFailed     = "https_failed"
+	unavailable     = "unavailable"
 )
 
 type target struct{ host, path, body string }
@@ -102,6 +103,9 @@ func probe(ctx context.Context, p profile, bind conn.Bind, checks checks) string
 		if s, found := strings.CutPrefix(line, "last_handshake_time_sec="); found && s != "0" {
 			return dnsFailed
 		}
+	}
+	if physical, ok := bind.(*physicalBind); ok && !physical.sent.Load() {
+		return localSendFailed
 	}
 	return noHandshake
 }

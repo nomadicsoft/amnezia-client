@@ -5879,8 +5879,8 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
-        <source>AtmosCompute website</source>
-        <translation>เว็บไซต์ AtmosCompute</translation>
+        <source>%1 website</source>
+        <translation>เว็บไซต์ %1</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
@@ -8055,6 +8055,10 @@ Remove the server from the app to continue.</source>
 <context>
     <name>PageCloudServerLaunch</name>
     <message>
+        <source>%1 vCPU · %2 GiB RAM · %3 GB disk</source>
+        <translation>%1 vCPU · RAM %2 GiB · ดิสก์ %3 GB</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
         <source>%1 per hour</source>
         <translation>%1 ต่อชั่วโมง</translation>
@@ -8146,6 +8150,33 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
         <source>Automatic checks are off.</source>
         <translation>ปิดการตรวจสอบอัตโนมัติอยู่</translation>
+    </message>
+</context>
+<context>
+    <name>ServerScan</name>
+    <message>
+        <source>VPN connected · internet check could not use the tunnel route</source>
+        <translation>เชื่อมต่อ VPN แล้ว · ตรวจสอบอินเทอร์เน็ตผ่านอุโมงค์ไม่ได้</translation>
+    </message>
+    <message>
+        <source>VPN connected · the tunnel adapter or its DNS is unavailable</source>
+        <translation>เชื่อมต่อ VPN แล้ว · อะแดปเตอร์อุโมงค์หรือ DNS ไม่พร้อมใช้งาน</translation>
+    </message>
+    <message>
+        <source>VPN connected · app split tunneling limits this check</source>
+        <translation>เชื่อมต่อ VPN แล้ว · การแยกเส้นทางตามแอปจำกัดการตรวจสอบนี้</translation>
+    </message>
+    <message>
+        <source>Windows could not send the VPN test on this network</source>
+        <translation>Windows ส่งคำขอทดสอบ VPN ผ่านเครือข่ายนี้ไม่ได้</translation>
+    </message>
+    <message>
+        <source>No VPN reply during the background check · kill switch is on</source>
+        <translation>VPN ไม่ตอบกลับระหว่างการตรวจสอบเบื้องหลัง · เปิดสวิตช์ตัดการเชื่อมต่ออยู่</translation>
+    </message>
+    <message>
+        <source>No VPN reply from this network during the check</source>
+        <translation>VPN ไม่ตอบกลับคำขอจากเครือข่ายนี้ระหว่างการตรวจสอบ</translation>
     </message>
 </context>
 </TS>

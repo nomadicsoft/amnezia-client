@@ -5879,8 +5879,8 @@ Hanya satu yang dapat aktif dalam satu waktu: VPN atau proxy lokal</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
-        <source>AtmosCompute website</source>
-        <translation>Situs web AtmosCompute</translation>
+        <source>%1 website</source>
+        <translation>Situs web %1</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
@@ -8055,6 +8055,10 @@ Hapus server dari aplikasi untuk melanjutkan.</translation>
 <context>
     <name>PageCloudServerLaunch</name>
     <message>
+        <source>%1 vCPU · %2 GiB RAM · %3 GB disk</source>
+        <translation>%1 vCPU · RAM %2 GiB · disk %3 GB</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
         <source>%1 per hour</source>
         <translation>%1 per jam</translation>
@@ -8146,6 +8150,33 @@ Hapus server dari aplikasi untuk melanjutkan.</translation>
         <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
         <source>Automatic checks are off.</source>
         <translation>Pemeriksaan otomatis dinonaktifkan.</translation>
+    </message>
+</context>
+<context>
+    <name>ServerScan</name>
+    <message>
+        <source>VPN connected · internet check could not use the tunnel route</source>
+        <translation>VPN terhubung · internet tidak dapat diperiksa melalui terowongan</translation>
+    </message>
+    <message>
+        <source>VPN connected · the tunnel adapter or its DNS is unavailable</source>
+        <translation>VPN terhubung · adaptor terowongan atau DNS-nya tidak tersedia</translation>
+    </message>
+    <message>
+        <source>VPN connected · app split tunneling limits this check</source>
+        <translation>VPN terhubung · perutean terpisah per aplikasi membatasi pemeriksaan ini</translation>
+    </message>
+    <message>
+        <source>Windows could not send the VPN test on this network</source>
+        <translation>Windows tidak dapat mengirim permintaan uji VPN melalui jaringan ini</translation>
+    </message>
+    <message>
+        <source>No VPN reply during the background check · kill switch is on</source>
+        <translation>VPN tidak merespons pemeriksaan latar belakang · pemutus koneksi aktif</translation>
+    </message>
+    <message>
+        <source>No VPN reply from this network during the check</source>
+        <translation>VPN tidak merespons pemeriksaan dari jaringan ini</translation>
     </message>
 </context>
 </TS>

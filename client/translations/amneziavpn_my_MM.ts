@@ -5879,8 +5879,8 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
-        <source>AtmosCompute website</source>
-        <translation>AtmosCompute ဝဘ်ဆိုက်</translation>
+        <source>%1 website</source>
+        <translation>%1 ဝဘ်ဆိုက်</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
@@ -8055,6 +8055,10 @@ Remove the server from the app to continue.</source>
 <context>
     <name>PageCloudServerLaunch</name>
     <message>
+        <source>%1 vCPU · %2 GiB RAM · %3 GB disk</source>
+        <translation>%1 vCPU · RAM %2 GiB · ဒစ်စ် %3 GB</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
         <source>%1 per hour</source>
         <translation>တစ်နာရီလျှင် %1</translation>
@@ -8146,6 +8150,33 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
         <source>Automatic checks are off.</source>
         <translation>အလိုအလျောက် စစ်ဆေးမှုများကို ပိတ်ထားသည်။</translation>
+    </message>
+</context>
+<context>
+    <name>ServerScan</name>
+    <message>
+        <source>VPN connected · internet check could not use the tunnel route</source>
+        <translation>VPN ချိတ်ဆက်ထားသည် · tunnel မှတစ်ဆင့် အင်တာနက်ကို မစစ်ဆေးနိုင်ပါ</translation>
+    </message>
+    <message>
+        <source>VPN connected · the tunnel adapter or its DNS is unavailable</source>
+        <translation>VPN ချိတ်ဆက်ထားသည် · tunnel adapter သို့မဟုတ် ၎င်း၏ DNS ကို အသုံးမပြုနိုင်ပါ</translation>
+    </message>
+    <message>
+        <source>VPN connected · app split tunneling limits this check</source>
+        <translation>VPN ချိတ်ဆက်ထားသည် · အက်ပ်အလိုက် လမ်းကြောင်းခွဲထားသဖြင့် စစ်ဆေးမှု အကန့်အသတ်ရှိသည်</translation>
+    </message>
+    <message>
+        <source>Windows could not send the VPN test on this network</source>
+        <translation>Windows သည် ဤကွန်ရက်မှ VPN စမ်းသပ်ချက်ကို မပို့နိုင်ပါ</translation>
+    </message>
+    <message>
+        <source>No VPN reply during the background check · kill switch is on</source>
+        <translation>နောက်ကွယ်မှ စစ်ဆေးစဉ် VPN က အကြောင်းမပြန်ပါ · kill switch ဖွင့်ထားသည်</translation>
+    </message>
+    <message>
+        <source>No VPN reply from this network during the check</source>
+        <translation>စစ်ဆေးစဉ် ဤကွန်ရက်မှ ပေးပို့သော စမ်းသပ်ချက်ကို VPN က အကြောင်းမပြန်ပါ</translation>
     </message>
 </context>
 </TS>

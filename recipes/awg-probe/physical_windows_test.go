@@ -22,10 +22,10 @@ func TestWindowsPinnedTransport(t *testing.T) {
 		f := newPeer(t)
 		ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 		defer cancel()
-		if got := probe(ctx, f.profile, &physicalBind{conn.NewStdNetBind(), uint32(iface.Index)}, f.checks); got != working {
+		if got := probe(ctx, f.profile, &physicalBind{Bind: conn.NewStdNetBind(), index: uint32(iface.Index)}, f.checks); got != working {
 			t.Fatalf("pinned loopback probe: got %s", got)
 		}
-		if got := probe(ctx, f.profile, &physicalBind{conn.NewStdNetBind(), 0}, f.checks); got != unavailable {
+		if got := probe(ctx, f.profile, &physicalBind{Bind: conn.NewStdNetBind()}, f.checks); got != unavailable {
 			t.Fatalf("missing interface: got %s", got)
 		}
 		return

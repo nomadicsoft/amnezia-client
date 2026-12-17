@@ -38,6 +38,7 @@ private slots:
         auto manual = profile("203.0.113.7", "manual-peer");
         manual.insert("description", "My manual name");
         const auto fresh = profile("203.0.113.8", "another-peer");
+        QString localId;
         QString manualId;
         QString addedId;
         QJsonObject saved;
@@ -52,14 +53,16 @@ private slots:
             QSignalSpy removed(&servers, &SecureServersRepository::serverRemoved);
             QSignalSpy switched(&servers, &SecureServersRepository::defaultServerChanged);
             QSignalSpy selected(&importer, &ImportController::importFinished);
-            QCOMPARE(cloudServerImport::append(origin, "10", "Cloud name", manual, importer, servers, settings),
+            QCOMPARE(cloudServerImport::append(origin, "10", "Cloud name", manual, importer, servers, settings, localId),
                      Result::Existing);
-            QCOMPARE(cloudServerImport::append(origin, "11", "New server", fresh, importer, servers, settings),
+            QCOMPARE(localId, manualId);
+            QCOMPARE(cloudServerImport::append(origin, "11", "New server", fresh, importer, servers, settings, localId),
                      Result::Added);
-            QCOMPARE(cloudServerImport::append(origin, "12", "Pending", { }, importer, servers, settings), Result::NoKey);
+            QCOMPARE(cloudServerImport::append(origin, "12", "Pending", { }, importer, servers, settings, localId),
+                     Result::NoKey);
             auto invalid = fresh;
             invalid.insert("password", "fixture");
-            QCOMPARE(cloudServerImport::append(origin, "13", "Admin", invalid, importer, servers, settings),
+            QCOMPARE(cloudServerImport::append(origin, "13", "Admin", invalid, importer, servers, settings, localId),
                      Result::Invalid);
             QCOMPARE(added.count(), 1);
             QCOMPARE(edited.count(), 0);
@@ -85,16 +88,16 @@ private slots:
         SecureQSettings settings(org, "client", nullptr, false);
         SecureServersRepository reopened(&settings);
         ImportController importer(&reopened, nullptr);
-        QCOMPARE(cloudServerImport::append(origin, "10", "Renamed", fresh, importer, reopened, settings),
+        QCOMPARE(cloudServerImport::append(origin, "10", "Renamed", fresh, importer, reopened, settings, localId),
                  Result::Existing);
-        QCOMPARE(cloudServerImport::append(origin, "11", "Changed", manual, importer, reopened, settings),
+        QCOMPARE(cloudServerImport::append(origin, "11", "Changed", manual, importer, reopened, settings, localId),
                  Result::Existing);
         QCOMPARE(reopened.serverJsonById(addedId).value(), saved);
         QCOMPARE(reopened.serversCount(), 2);
         QCOMPARE(reopened.defaultServerId(), manualId);
         const QUrl other("https://app.cloudcompute.ru");
         QCOMPARE(cloudServerImport::append(other, "11", "Other service", profile("203.0.113.9", "third-peer"), importer,
-                                           reopened, settings),
+                                           reopened, settings, localId),
                  Result::Added);
         settings.clearSettings();
     }

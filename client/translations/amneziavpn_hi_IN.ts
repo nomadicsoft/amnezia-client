@@ -5882,8 +5882,8 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
-        <source>AtmosCompute website</source>
-        <translation>AtmosCompute की वेबसाइट</translation>
+        <source>%1 website</source>
+        <translation>%1 की वेबसाइट</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
@@ -8058,6 +8058,10 @@ Remove the server from the app to continue.</source>
 <context>
     <name>PageCloudServerLaunch</name>
     <message>
+        <source>%1 vCPU · %2 GiB RAM · %3 GB disk</source>
+        <translation>%1 vCPU · %2 GiB RAM · %3 GB डिस्क</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
         <source>%1 per hour</source>
         <translation>%1 प्रति घंटा</translation>
@@ -8149,6 +8153,33 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
         <source>Automatic checks are off.</source>
         <translation>अपने आप जाँच करना बंद है।</translation>
+    </message>
+</context>
+<context>
+    <name>ServerScan</name>
+    <message>
+        <source>VPN connected · internet check could not use the tunnel route</source>
+        <translation>VPN कनेक्ट है · टनल के ज़रिए इंटरनेट की जाँच नहीं हो सकी</translation>
+    </message>
+    <message>
+        <source>VPN connected · the tunnel adapter or its DNS is unavailable</source>
+        <translation>VPN कनेक्ट है · टनल का अडैप्टर या उसका DNS उपलब्ध नहीं है</translation>
+    </message>
+    <message>
+        <source>VPN connected · app split tunneling limits this check</source>
+        <translation>VPN कनेक्ट है · ऐप के लिए स्प्लिट टनलिंग इस जाँच को सीमित करती है</translation>
+    </message>
+    <message>
+        <source>Windows could not send the VPN test on this network</source>
+        <translation>Windows इस नेटवर्क से VPN जाँच का अनुरोध नहीं भेज सका</translation>
+    </message>
+    <message>
+        <source>No VPN reply during the background check · kill switch is on</source>
+        <translation>बैकग्राउंड जाँच के दौरान VPN से जवाब नहीं मिला · किल स्विच चालू है</translation>
+    </message>
+    <message>
+        <source>No VPN reply from this network during the check</source>
+        <translation>जाँच के दौरान इस नेटवर्क से भेजे गए अनुरोध का VPN ने जवाब नहीं दिया</translation>
     </message>
 </context>
 </TS>
