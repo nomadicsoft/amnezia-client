@@ -8,6 +8,7 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -230,6 +231,36 @@ func TestIsolatedProbeWhileConnected(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// The fixture sends real UDP on loopback when the simulated OS accepts a write.
+type testInterfaceBind struct {
+	conn.Bind
+	reject bool
+}
+
+func (b testInterfaceBind) BindSocketToInterface4(uint32, bool) error { return nil }
+func (b testInterfaceBind) BindSocketToInterface6(uint32, bool) error { return nil }
+func (b testInterfaceBind) Send(bufs [][]byte, endpoint conn.Endpoint) error {
+	if b.reject {
+		return errors.New("test socket denied")
+	}
+	return b.Bind.Send(bufs, endpoint)
+}
+
+func TestSilentPeerAndLocalSendFailure(t *testing.T) {
+	f := newPeer(t)
+	f.profile.PublicKey = base64.StdEncoding.EncodeToString(newKey(t).PublicKey().Bytes())
+	f.checks.perTarget = 600 * time.Millisecond
+	for _, row := range []struct {
+		reject bool
+		want   string
+	}{{true, localSendFailed}, {false, noHandshake}} {
+		bind := &physicalBind{Bind: testInterfaceBind{conn.NewStdNetBind(), row.reject}, index: 1}
+		if got := probe(context.Background(), f.profile, bind, f.checks); got != row.want {
+			t.Fatalf("local send rejected=%t: got %s, want %s", row.reject, got, row.want)
+		}
 	}
 }
 

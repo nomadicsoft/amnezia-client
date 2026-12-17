@@ -5879,8 +5879,8 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
-        <source>AtmosCompute website</source>
-        <translation>AtmosCompute 网站</translation>
+        <source>%1 website</source>
+        <translation>%1 网站</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
@@ -8055,6 +8055,10 @@ Remove the server from the app to continue.</source>
 <context>
     <name>PageCloudServerLaunch</name>
     <message>
+        <source>%1 vCPU · %2 GiB RAM · %3 GB disk</source>
+        <translation>%1 个虚拟 CPU · %2 GiB 内存 · %3 GB 磁盘</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
         <source>%1 per hour</source>
         <translation>每小时 %1</translation>
@@ -8146,6 +8150,33 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
         <source>Automatic checks are off.</source>
         <translation>自动检测已关闭。</translation>
+    </message>
+</context>
+<context>
+    <name>ServerScan</name>
+    <message>
+        <source>VPN connected · internet check could not use the tunnel route</source>
+        <translation>VPN 已连接 · 无法通过隧道验证互联网连接</translation>
+    </message>
+    <message>
+        <source>VPN connected · the tunnel adapter or its DNS is unavailable</source>
+        <translation>VPN 已连接 · 隧道适配器或其 DNS 不可用</translation>
+    </message>
+    <message>
+        <source>VPN connected · app split tunneling limits this check</source>
+        <translation>VPN 已连接 · 按应用分流限制了此次检测</translation>
+    </message>
+    <message>
+        <source>Windows could not send the VPN test on this network</source>
+        <translation>Windows 无法通过此网络发送 VPN 检测请求</translation>
+    </message>
+    <message>
+        <source>No VPN reply during the background check · kill switch is on</source>
+        <translation>后台检测未收到 VPN 响应 · 断网保护已开启</translation>
+    </message>
+    <message>
+        <source>No VPN reply from this network during the check</source>
+        <translation>检测期间 VPN 未响应来自此网络的请求</translation>
     </message>
 </context>
 </TS>

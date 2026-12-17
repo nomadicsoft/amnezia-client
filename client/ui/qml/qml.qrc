@@ -3,6 +3,8 @@
         <file>Components/ServerCheckControls.qml</file>
         <file>Components/ServerHealthBadge.qml</file>
         <file>Components/ServerPickerActions.qml</file>
+        <file>Components/OperationProgress.qml</file>
+        <file>Components/CloudLocation.js</file>
         <file>Components/CopyableValueRow.qml</file>
         <file>Components/CascadeSettings.qml</file>
         <file>Components/CloudAccountSettings.qml</file>

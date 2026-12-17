@@ -95,7 +95,7 @@ void ServerScan::refreshHealth()
     }
 }
 
-void ServerScan::recordHealth(const QString &id, std::optional<bool> online)
+void ServerScan::recordHealth(const QString &id, std::optional<bool> online, bool attempted)
 {
     if (m_networkId.isEmpty())
         return;
@@ -105,9 +105,11 @@ void ServerScan::recordHealth(const QString &id, std::optional<bool> online)
     if (online.has_value()) {
         entry = { { "online", *online }, { "checkedAt", QDateTime::currentMSecsSinceEpoch() } };
     } else {
-        if (entry.value("unavailable").toBool())
+        if (!attempted && entry.value("unavailable").toBool())
             return;
         entry.remove("online");
+        if (attempted)
+            entry.insert("checkedAt", QDateTime::currentMSecsSinceEpoch());
         entry.insert("unavailable", true);
     }
     servers.insert(id, entry);
@@ -240,13 +242,13 @@ void ServerScan::nextBackground()
         emit checkBackgroundProfile(m_profiles.at(m_index), token);
 }
 
-void ServerScan::backgroundResult(quint64 token, const QString &result, std::optional<bool> online)
+void ServerScan::backgroundResult(quint64 token, const QString &result, std::optional<bool> online, bool attempted)
 {
     if (m_phase != Phase::Background || token != m_token)
         return;
     m_deadline.stop();
     const auto id = m_profiles.at(m_index);
-    recordHealth(id, online);
+    recordHealth(id, online, attempted);
     m_results[id] = result;
     if (!m_networkKey.isEmpty()) {
         if (!m_networkResults.contains(m_networkKey))
@@ -361,15 +363,19 @@ void ServerScan::checked(quint64 token, Outcome outcome)
     case Outcome::Working: result = tr("Working · internet verified"); break;
     case Outcome::DnsFailed: result = tr("Connected · DNS failed"); break;
     case Outcome::HttpsFailed: result = tr("Connected · HTTPS failed or stalled"); break;
-    case Outcome::Inconclusive: result = tr("Inconclusive · could not verify the tunnel route"); break;
+    case Outcome::Inconclusive: result = tr("VPN connected · internet check could not use the tunnel route"); break;
+    case Outcome::AdapterUnavailable:
+        result = tr("VPN connected · the tunnel adapter or its DNS is unavailable");
+        break;
+    case Outcome::AppSplit: result = tr("VPN connected · app split tunneling limits this check"); break;
     }
     std::optional<bool> online;
-    if (outcome != Outcome::Inconclusive)
+    if (outcome == Outcome::Working || outcome == Outcome::DnsFailed || outcome == Outcome::HttpsFailed)
         online = outcome == Outcome::Working;
     if (background()) {
-        backgroundResult(token, result, online);
+        backgroundResult(token, result, online, outcome != Outcome::AppSplit);
     } else {
-        recordHealth(m_profiles.at(m_index), online);
+        recordHealth(m_profiles.at(m_index), online, outcome != Outcome::AppSplit);
         record(result);
     }
 }
@@ -392,7 +398,7 @@ void ServerScan::connectionFailed(quint64 token, const QString &reason)
 void ServerScan::timedOut()
 {
     if (m_phase == Phase::Background)
-        backgroundResult(m_token, tr("Background check timed out"));
+        backgroundResult(m_token, tr("Background check timed out"), std::nullopt, true);
     else if (m_phase == Phase::Connecting)
         record(tr("Tunnel connection timed out"));
     else if (m_phase == Phase::Restoring)

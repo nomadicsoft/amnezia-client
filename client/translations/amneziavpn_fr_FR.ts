@@ -5882,8 +5882,8 @@ Un seul peut être actif à la fois : le VPN ou le proxy local</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
-        <source>AtmosCompute website</source>
-        <translation>Site web d’AtmosCompute</translation>
+        <source>%1 website</source>
+        <translation>Site web de %1</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
@@ -8058,6 +8058,10 @@ Supprimez le serveur de l&apos;application pour continuer.</translation>
 <context>
     <name>PageCloudServerLaunch</name>
     <message>
+        <source>%1 vCPU · %2 GiB RAM · %3 GB disk</source>
+        <translation>%1 vCPU · %2 Gio de RAM · disque de %3 Go</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
         <source>%1 per hour</source>
         <translation>%1 par heure</translation>
@@ -8149,6 +8153,33 @@ Supprimez le serveur de l&apos;application pour continuer.</translation>
         <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
         <source>Automatic checks are off.</source>
         <translation>Les vérifications automatiques sont désactivées.</translation>
+    </message>
+</context>
+<context>
+    <name>ServerScan</name>
+    <message>
+        <source>VPN connected · internet check could not use the tunnel route</source>
+        <translation>VPN connecté · la vérification Internet n’a pas pu emprunter le tunnel</translation>
+    </message>
+    <message>
+        <source>VPN connected · the tunnel adapter or its DNS is unavailable</source>
+        <translation>VPN connecté · l’interface du tunnel ou son DNS est indisponible</translation>
+    </message>
+    <message>
+        <source>VPN connected · app split tunneling limits this check</source>
+        <translation>VPN connecté · le routage sélectif par application limite cette vérification</translation>
+    </message>
+    <message>
+        <source>Windows could not send the VPN test on this network</source>
+        <translation>Windows n’a pas pu envoyer la requête de test VPN sur ce réseau</translation>
+    </message>
+    <message>
+        <source>No VPN reply during the background check · kill switch is on</source>
+        <translation>Aucune réponse du VPN lors du test en arrière-plan · le coupe-circuit est activé</translation>
+    </message>
+    <message>
+        <source>No VPN reply from this network during the check</source>
+        <translation>Le VPN n’a pas répondu au test depuis ce réseau</translation>
     </message>
 </context>
 </TS>

@@ -19,7 +19,7 @@ DotBadgeType {
         if (online === true)
             return qsTr("Internet verified")
         if (online === false)
-            return qsTr("Check failed")
+            return checkResult || qsTr("Check failed")
         if (observation && observation.stale)
             return qsTr("Result expired")
         if (blocked)

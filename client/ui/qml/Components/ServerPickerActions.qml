@@ -29,9 +29,13 @@ ColumnLayout {
         }
     }
 
-    BodyTextType {
+    OperationProgress {
         objectName: "serverCheckProgress"
         Layout.fillWidth: true
+        Layout.topMargin: 6
+        Layout.bottomMargin: 8
+        running: !!root.scan && root.scan.running
+        progress: root.scan ? root.scan.backgroundProgress : -1
         visible: text.length > 0
         text: {
             if (!root.scan)
@@ -40,7 +44,5 @@ ColumnLayout {
                 return qsTr("Automatic checks are off.")
             return root.scan.status
         }
-        textFormat: Text.PlainText
-        wrapMode: Text.Wrap
     }
 }

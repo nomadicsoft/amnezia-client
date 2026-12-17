@@ -5879,8 +5879,8 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
-        <source>AtmosCompute website</source>
-        <translation>وب‌سایت AtmosCompute</translation>
+        <source>%1 website</source>
+        <translation>وب‌سایت %1</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
@@ -8055,6 +8055,10 @@ Remove the server from the app to continue.</source>
 <context>
     <name>PageCloudServerLaunch</name>
     <message>
+        <source>%1 vCPU · %2 GiB RAM · %3 GB disk</source>
+        <translation>%1 پردازندهٔ مجازی · %2 GiB رم · %3 GB دیسک</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
         <source>%1 per hour</source>
         <translation>%1 در ساعت</translation>
@@ -8146,6 +8150,33 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
         <source>Automatic checks are off.</source>
         <translation>بررسی‌های خودکار غیرفعال‌اند.</translation>
+    </message>
+</context>
+<context>
+    <name>ServerScan</name>
+    <message>
+        <source>VPN connected · internet check could not use the tunnel route</source>
+        <translation>VPN متصل است · بررسی اینترنت از مسیر تونل ممکن نبود</translation>
+    </message>
+    <message>
+        <source>VPN connected · the tunnel adapter or its DNS is unavailable</source>
+        <translation>VPN متصل است · رابط تونل یا DNS آن در دسترس نیست</translation>
+    </message>
+    <message>
+        <source>VPN connected · app split tunneling limits this check</source>
+        <translation>VPN متصل است · تونل‌سازی تفکیکی برنامه‌ها این بررسی را محدود می‌کند</translation>
+    </message>
+    <message>
+        <source>Windows could not send the VPN test on this network</source>
+        <translation>ویندوز نتوانست درخواست آزمایش VPN را از این شبکه بفرستد</translation>
+    </message>
+    <message>
+        <source>No VPN reply during the background check · kill switch is on</source>
+        <translation>VPN به بررسی پس‌زمینه پاسخ نداد · کلید قطع اتصال روشن است</translation>
+    </message>
+    <message>
+        <source>No VPN reply from this network during the check</source>
+        <translation>VPN در طول بررسی از این شبکه پاسخی نداد</translation>
     </message>
 </context>
 </TS>

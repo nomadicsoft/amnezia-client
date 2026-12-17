@@ -56,7 +56,7 @@ void TunnelProbe::awaitInterface(int retries)
                 awaitInterface(retries - 1);
         });
     } else {
-        finish(ServerScan::Outcome::Inconclusive);
+        finish(ServerScan::Outcome::AdapterUnavailable);
     }
 }
 

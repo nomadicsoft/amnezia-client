@@ -10,8 +10,10 @@
 class ServerScan : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QString connectedServerId READ connectedServerId NOTIFY changed)
     Q_PROPERTY(bool running READ running NOTIFY changed)
     Q_PROPERTY(bool blocked READ blocked NOTIFY changed)
+    Q_PROPERTY(qreal backgroundProgress READ backgroundProgress NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
     Q_PROPERTY(QVariantMap results READ results NOTIFY changed)
     Q_PROPERTY(QVariantMap health READ health NOTIFY healthChanged)
@@ -23,9 +25,15 @@ public:
         Working,
         DnsFailed,
         HttpsFailed,
-        Inconclusive
+        Inconclusive,
+        AdapterUnavailable,
+        AppSplit
     };
     Q_ENUM(Outcome)
+    QString connectedServerId() const
+    {
+        return m_connectedId;
+    }
     bool running() const
     {
         return m_phase != Phase::Idle;
@@ -33,6 +41,12 @@ public:
     bool blocked() const
     {
         return m_blocked;
+    }
+    qreal backgroundProgress() const
+    {
+        if (!background() || m_profiles.isEmpty())
+            return -1;
+        return qreal(m_index + (m_phase == Phase::BackgroundNext ? 1 : 0)) / m_profiles.size();
     }
     QString status() const
     {
@@ -62,7 +76,8 @@ public:
         emit viewingResults(visible);
     }
     void beginBackground(const QStringList &profiles);
-    void backgroundResult(quint64 token, const QString &result, std::optional<bool> online = std::nullopt);
+    void backgroundResult(quint64 token, const QString &result, std::optional<bool> online = std::nullopt,
+                          bool attempted = false);
     void observeNetwork(const QByteArray &network);
     Q_INVOKABLE void cancel();
     void begin(const QStringList &profiles, const QString &previousConnection);
@@ -91,6 +106,13 @@ signals:
     void ended();
 
 protected:
+    void setConnectedServerId(const QString &id)
+    {
+        if (m_connectedId != id) {
+            m_connectedId = id;
+            emit changed();
+        }
+    }
     bool isCurrent(quint64 token) const
     {
         return running() && m_token == token;
@@ -101,6 +123,7 @@ private slots:
     void runAutomaticCheck();
 
 private:
+    QString m_connectedId;
     enum class Phase {
         Idle,
         Background,
@@ -117,7 +140,7 @@ private:
     void interrupt(const QString &reason);
     void record(const QString &result);
     void open(const QString &profile, Phase phase);
-    void recordHealth(const QString &id, std::optional<bool> online);
+    void recordHealth(const QString &id, std::optional<bool> online, bool attempted = false);
     void refreshHealth();
     int historyIndex() const;
 

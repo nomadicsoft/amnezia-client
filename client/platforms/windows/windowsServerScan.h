@@ -20,7 +20,6 @@ private:
     void updateTimer();
     void cancelBackground();
     bool appSplitActive() const;
-    bool splitActive() const;
     ConnectionController *m_controller;
     SecureServersRepository *m_servers;
     SecureAppSettingsRepository *m_settings;
@@ -34,7 +33,6 @@ private:
     QByteArray m_network;
     QByteArray m_activePeer;
     QString m_openingServer;
-    QString m_activeServer;
     QString m_activeAddress;
     QString m_adapter;
     QStringList m_dns;

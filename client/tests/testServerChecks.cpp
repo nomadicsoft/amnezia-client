@@ -279,7 +279,7 @@ private slots:
         const auto checkedAt = wifi["verified"].toMap().value("checkedAt").toLongLong();
         QVERIFY(checkedAt > 0 && checkedAt <= QDateTime::currentMSecsSinceEpoch());
         QCOMPARE(wifi["unreachable"].toMap()["online"], QVariant(false));
-        QVERIFY(!wifi["skipped"].toMap().contains("checkedAt"));
+        QVERIFY(wifi["skipped"].toMap()["checkedAt"].toLongLong() >= checkedAt);
         QVERIFY(!wifi["skipped"].toMap().contains("online"));
         const auto saved = run.scan.healthHistory();
         QVERIFY(!saved.first().toMap()["network"].toString().contains("wifi"));
@@ -307,7 +307,7 @@ private slots:
         QSignalSpy attempts(&restored, &ServerScan::checkBackgroundProfile);
         restored.beginBackground({ "verified" });
         restored.checked(attempts.last()[1].toULongLong(), ServerScan::Outcome::Inconclusive);
-        QCOMPARE(restored.health()["verified"].toMap()["checkedAt"].toLongLong(), checkedAt);
+        QVERIFY(restored.health()["verified"].toMap()["checkedAt"].toLongLong() >= checkedAt);
         QVERIFY(!restored.health()["verified"].toMap().contains("online"));
 
         auto network = saved.first().toMap();

@@ -13,6 +13,7 @@ import "../Controls2"
 import "../Controls2/TextTypes"
 import "../Config"
 import "../Components"
+import "../Components/CloudLocation.js" as CloudLocation
 
 PageType {
     id: root
@@ -62,7 +63,11 @@ PageType {
                 anchors.leftMargin: 16
                 anchors.rightMargin: 16
 
-                text: name
+                readonly property var cloud: typeof CloudAccountController !== "undefined" ? CloudAccountController.serverDetails[serverId] : null
+                flagCode: CloudLocation.flag(cloud)
+                overline: CloudLocation.description(cloud)
+                text: root.scan && root.scan.connectedServerId === serverId
+                      ? name + " · " + qsTranslate("ConnectionUiController", "Connected") : name
 
                 icon.source: ServersUiController.serverHasOutdatedAwgContainer(serverId) ? "qrc:/images/controls/alert-circle.svg" : ""
                 icon.color: AmneziaStyle.color.statusWarning

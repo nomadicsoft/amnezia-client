@@ -211,11 +211,15 @@ void CoreController::initControllers()
                 else
                     m_settings->setValue("CloudAccount/session", session);
             },
-            [this](const QUrl &origin, const QString &id, const QString &name, const QJsonObject &profile) {
+            [this](const QUrl &origin, const QString &id, const QString &name, const QJsonObject &profile,
+                   QString &localId) {
                 return cloudServerImport::append(origin, id, name, profile, *m_importCoreController,
-                                                 *m_serversRepository, *m_settings);
+                                                 *m_serversRepository, *m_settings, localId);
             },
             this);
+    cloudAccount->restoreLocations(m_settings->value("CloudAccount/locations").toMap());
+    connect(cloudAccount, &CloudAccount::locationsChanged, this,
+            [this](const QVariantMap &locations) { m_settings->setValue("CloudAccount/locations", locations); });
     setQmlContextProperty("CloudAccountController", cloudAccount);
     cloudAccount->restore(m_settings->value("CloudAccount/session").toMap());
 #endif

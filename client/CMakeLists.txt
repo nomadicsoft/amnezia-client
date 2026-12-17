@@ -23,6 +23,11 @@ execute_process(
   OUTPUT_STRIP_TRAILING_WHITESPACE
 )
 
+option(ATMOSVPN_CLOUDCOMPUTE_ACCOUNT "Build with the CloudCompute account service" OFF)
+if(ATMOSVPN_CLOUDCOMPUTE_ACCOUNT)
+    add_compile_definitions(ATMOSVPN_CLOUDCOMPUTE_ACCOUNT)
+endif()
+
 add_definitions(-DGIT_COMMIT_HASH="${GIT_COMMIT_HASH}")
 
 add_definitions(-DPROD_AGW_PUBLIC_KEY_B64="$ENV{PROD_AGW_PUBLIC_KEY_B64}")

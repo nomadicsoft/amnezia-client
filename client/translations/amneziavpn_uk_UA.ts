@@ -5885,8 +5885,8 @@ Only one can be active at a time: VPN or local proxy</source>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="334"/>
-        <source>AtmosCompute website</source>
-        <translation>Сайт AtmosCompute</translation>
+        <source>%1 website</source>
+        <translation>Сайт %1</translation>
     </message>
     <message>
         <location filename="../ui/qml/Pages2/PageSetupWizardConfigSource.qml" line="57"/>
@@ -8061,6 +8061,10 @@ Remove the server from the app to continue.</source>
 <context>
     <name>PageCloudServerLaunch</name>
     <message>
+        <source>%1 vCPU · %2 GiB RAM · %3 GB disk</source>
+        <translation>%1 vCPU · %2 ГіБ пам’яті · диск %3 ГБ</translation>
+    </message>
+    <message>
         <location filename="../ui/qml/Pages2/PageCloudServerLaunch.qml" line="27"/>
         <source>%1 per hour</source>
         <translation>%1 за годину</translation>
@@ -8152,6 +8156,33 @@ Remove the server from the app to continue.</source>
         <location filename="../ui/qml/Components/ServerPickerActions.qml" line="50"/>
         <source>Automatic checks are off.</source>
         <translation>Автоматичну перевірку вимкнено.</translation>
+    </message>
+</context>
+<context>
+    <name>ServerScan</name>
+    <message>
+        <source>VPN connected · internet check could not use the tunnel route</source>
+        <translation>VPN підключено · не вдалося перевірити інтернет через тунель</translation>
+    </message>
+    <message>
+        <source>VPN connected · the tunnel adapter or its DNS is unavailable</source>
+        <translation>VPN підключено · адаптер тунелю або його DNS недоступний</translation>
+    </message>
+    <message>
+        <source>VPN connected · app split tunneling limits this check</source>
+        <translation>VPN підключено · роздільне тунелювання для програм обмежує перевірку</translation>
+    </message>
+    <message>
+        <source>Windows could not send the VPN test on this network</source>
+        <translation>Windows не вдалося надіслати перевірочні пакети VPN через цю мережу</translation>
+    </message>
+    <message>
+        <source>No VPN reply during the background check · kill switch is on</source>
+        <translation>Під час фонової перевірки VPN не відповів · увімкнено Kill Switch</translation>
+    </message>
+    <message>
+        <source>No VPN reply from this network during the check</source>
+        <translation>Під час перевірки VPN не відповів на запит із цієї мережі</translation>
     </message>
 </context>
 </TS>

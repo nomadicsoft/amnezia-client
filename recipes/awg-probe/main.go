@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"sync/atomic"
 	"time"
 
 	"github.com/amnezia-vpn/amneziawg-go/v3/conn"
@@ -17,6 +18,7 @@ import (
 type physicalBind struct {
 	conn.Bind
 	index uint32
+	sent  atomic.Bool
 }
 
 // Pin the socket before the engine can send even its first handshake.
@@ -40,7 +42,11 @@ func (b *physicalBind) Send(bufs [][]byte, endpoint conn.Endpoint) error {
 	if !endpoint.DstIP().Is4() {
 		return errors.New("only IPv4 transport is supported")
 	}
-	return b.Bind.Send(bufs, endpoint)
+	err := b.Bind.Send(bufs, endpoint)
+	if err == nil {
+		b.sent.Store(true)
+	}
+	return err
 }
 
 func main() {
@@ -54,5 +60,6 @@ func main() {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 16*time.Second)
 	defer cancel()
-	fmt.Println(probe(ctx, p, &physicalBind{conn.NewStdNetBind(), p.Interface}, internetChecks))
+	bind := &physicalBind{Bind: conn.NewStdNetBind(), index: p.Interface}
+	fmt.Println(probe(ctx, p, bind, internetChecks))
 }

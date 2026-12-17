@@ -1,4 +1,6 @@
 #include "core/controllers/cloudAccount.h"
+#include "core/controllers/cloudAccountBrand.h"
+#include <QSignalSpy>
 
 #include <QDesktopServices>
 #include <QJsonArray>
@@ -14,7 +16,8 @@
 #include <algorithm>
 #include <cstring>
 
-static cloudServerImport::Result unusedImporter(const QUrl &, const QString &, const QString &, const QJsonObject &)
+static cloudServerImport::Result unusedImporter(const QUrl &, const QString &, const QString &, const QJsonObject &,
+                                                QString &)
 {
     QTest::qFail("Unexpected server import", __FILE__, __LINE__);
     return cloudServerImport::Result::Invalid;
@@ -110,13 +113,14 @@ private slots:
                               { { "signed_out", true } } };
         QVariantMap saved;
         CloudAccount account(&network, [&](const QVariantMap &session) { saved = session; }, unusedImporter);
-        account.restore({ { "service", "atmoscompute" }, { "clientId", "client" }, { "refresh", "original" } });
+        account.restore({ { "service", cloudAccountBrand::id }, { "clientId", "client" }, { "refresh", "original" } });
         QTRY_VERIFY(account.signedIn());
         QCOMPARE(account.userName(), "Test User");
         QCOMPARE(account.teamName(), "Test Team");
         QCOMPARE(saved.value("refresh").toString(), "rotated");
         QCOMPARE(network.requests.size(), 2);
-        QCOMPARE(network.requests[0].url(), QUrl("https://app.atmoscompute.com/vpn-desktop/oauth/token"));
+        QCOMPARE(network.requests[0].url(),
+                 QUrl((QString::fromLatin1(cloudAccountBrand::origin) + "/vpn-desktop/oauth/token")));
         QCOMPARE(QUrlQuery(QString::fromUtf8(network.bodies[0])).queryItemValue("refresh_token"), "original");
         QCOMPARE(network.requests[1].rawHeader("Authorization"), "Bearer access");
         QCOMPARE(network.requests[1].url().path(), "/vpn-desktop/api/session");
@@ -138,8 +142,8 @@ private slots:
               { "scope", "vpn:profile" },
               { "connections_scope", "vpn:connections:read" },
               { "redirect_uri", "http://127.0.0.1:43828/vpn/callback" },
-              { "authorization_endpoint", "https://app.atmoscompute.com/oauth/authorize" },
-              { "token_endpoint", "https://app.atmoscompute.com/vpn-desktop/oauth/token" } },
+              { "authorization_endpoint", (QString::fromLatin1(cloudAccountBrand::origin) + "/oauth/authorize") },
+              { "token_endpoint", (QString::fromLatin1(cloudAccountBrand::origin) + "/vpn-desktop/oauth/token") } },
             { { "access_token", "authorized" }, { "refresh_token", "new-refresh" }, { "token_type", "Bearer" } },
             { { "user", QJsonObject { { "name", "User" } } }, { "team", QJsonObject { { "name", "Team" } } } },
             { { "servers", QJsonArray() }, { "next_after", QJsonValue::Null } }
@@ -149,7 +153,7 @@ private slots:
         const auto cleanup = qScopeGuard([] { QDesktopServices::unsetUrlHandler("https"); });
         QVariantMap saved;
         CloudAccount account(&network, [&](const QVariantMap &s) { saved = s; }, unusedImporter);
-        account.signIn("atmoscompute");
+        account.signIn();
         QTRY_VERIFY(!browser.url.isEmpty());
         const QUrlQuery query(browser.url);
         QCOMPARE(browser.url.path(), "/oauth/authorize");
@@ -171,18 +175,9 @@ private slots:
         QCOMPARE(network.requests[3].rawHeader("Authorization"), "Bearer authorized");
     }
 
-    void firstSignInAuthorizesImportAndCreation_data()
-    {
-        QTest::addColumn<QString>("service");
-        QTest::addColumn<QString>("origin");
-        QTest::newRow("AtmosCompute") << "atmoscompute" << "https://app.atmoscompute.com";
-        QTest::newRow("CloudCompute") << "cloudcompute" << "https://app.cloudcompute.ru";
-    }
-
     void firstSignInAuthorizesImportAndCreation()
     {
-        QFETCH(QString, service);
-        QFETCH(QString, origin);
+        const QString origin = QString::fromLatin1(cloudAccountBrand::origin);
         AccountNetwork network;
         network.responses = { { { "client_id", "client" },
                                 { "scope", "vpn:profile" },
@@ -202,7 +197,7 @@ private slots:
         const auto cleanup = qScopeGuard([] { QDesktopServices::unsetUrlHandler("https"); });
         QVariantMap saved;
         CloudAccount account(&network, [&](const QVariantMap &s) { saved = s; }, unusedImporter);
-        account.signIn(service);
+        account.signIn();
         QTRY_COMPARE(browser.opens, 1);
         const QUrlQuery query(browser.url);
         QCOMPARE(browser.url.host(), QUrl(origin).host());
@@ -240,16 +235,21 @@ private slots:
         auto row = [](const char *id, const char *name, const QJsonValue &profile) {
             return QJsonObject { { "id", id }, { "name", name }, { "profile", profile } };
         };
-        const QJsonObject first { { "servers", QJsonArray { row("7", "First", QJsonObject { { "key", "a" } }) } },
-                                  { "next_after", "9" } };
+        auto firstServer = row("7", "First", QJsonObject { { "key", "a" } });
+        firstServer.insert("country", "ES");
+        firstServer.insert("location", "Madrid1");
+        firstServer.insert("vendor", "vultr");
+        const QJsonObject first { { "servers", QJsonArray { firstServer } }, { "next_after", "9" } };
         const QJsonObject last { { "servers", QJsonArray { row("11", "Desktop setup", QJsonValue::Null) } },
                                  { "next_after", QJsonValue::Null } };
         network.responses = { session, identity, first, last };
         QMap<QString, QString> local;
         CloudAccount account(
                 &network, [](const QVariantMap &) { },
-                [&](const QUrl &origin, const QString &id, const QString &name, const QJsonObject &profile) {
-                    if (origin != QUrl("https://app.atmoscompute.com"))
+                [&](const QUrl &origin, const QString &id, const QString &name, const QJsonObject &profile,
+                    QString &localId) {
+                    localId = "local-" + id;
+                    if (origin != QUrl(QString::fromLatin1(cloudAccountBrand::origin)))
                         return cloudServerImport::Result::Invalid;
                     if (local.contains(id))
                         return cloudServerImport::Result::Existing;
@@ -260,27 +260,35 @@ private slots:
                     local.insert(id, name);
                     return cloudServerImport::Result::Added;
                 });
-        account.restore({ { "service", "atmoscompute" },
+        QSignalSpy locations(&account, &CloudAccount::locationsChanged);
+        account.restore({ { "service", cloudAccountBrand::id },
                           { "clientId", "client" },
                           { "refresh", "original" },
                           { "scope", "vpn:connections:read" } });
         QTRY_COMPARE(network.requests.size(), 4);
         QTRY_VERIFY(!account.pulling());
+        QCOMPARE(account.serverDetails()["local-7"].toMap()["vendor"].toString(), "vultr");
+        QCOMPARE(locations.count(), 1);
+        const auto persisted = locations.first().first().toMap()["local-7"].toMap();
+        QCOMPARE(persisted["country"].toString(), "ES");
+        QVERIFY(!persisted.contains("vendor"));
         QCOMPARE(local.size(), 1);
         QVERIFY(account.pullMessage().contains("Added 1"));
         QVERIFY(account.hasSyncedServers());
         const QVariantList needsSetup { QVariantMap {
-            { "name", "Desktop setup" },
-            { "setupUrl", QUrl("https://app.atmoscompute.com/vps/11?section=application#application") }
-        } };
+                { "name", "Desktop setup" },
+                { "setupUrl",
+                  QUrl(QString::fromLatin1(cloudAccountBrand::origin) + "/vps/11?section=application#application") } } };
         QCOMPARE(account.serversNeedingSetup(), needsSetup);
         QCOMPARE(network.requests[2].url().path(), "/vpn-desktop/api/servers");
         QCOMPARE(network.requests[3].url().query(), "after=9");
         QCOMPARE(network.requests[2].rawHeader("Authorization"), "Bearer access");
-        QCOMPARE(account.launchUrl(), QUrl("https://app.atmoscompute.com/applications/amnezia"));
+        QCOMPARE(account.launchUrl(), QUrl(QString::fromLatin1(cloudAccountBrand::origin) + "/applications/amnezia"));
 
         local["7"] = "My own name";
-        network.responses = { first, last };
+        auto regularRow = firstServer;
+        regularRow.remove("vendor");
+        network.responses = { { { "servers", QJsonArray { regularRow } }, { "next_after", "9" } }, last };
         account.refreshServers();
         QVERIFY(!account.hasSyncedServers());
         QCOMPARE(account.serversNeedingSetup(), needsSetup);
@@ -288,6 +296,8 @@ private slots:
         QTRY_VERIFY(!account.pulling());
         QCOMPARE(network.requests.size(), 6);
         QCOMPARE(local["7"], "My own name");
+        QVERIFY(!account.serverDetails()["local-7"].toMap().contains("vendor"));
+        QCOMPARE(account.serverDetails()["local-7"].toMap()["country"].toString(), "ES");
         QVERIFY(account.pullMessage().contains("Already saved 1"));
         QVERIFY(account.hasSyncedServers());
 
@@ -315,17 +325,21 @@ private slots:
         QVERIFY(account.hasSyncedServers());
         QCOMPARE(account.pullMessage(), "Added 1 · Already saved 1");
         QCOMPARE(local["7"], "My own name");
+        QVERIFY(!account.serverDetails()["local-7"].toMap().contains("vendor"));
+        QCOMPARE(account.serverDetails()["local-7"].toMap()["country"].toString(), "ES");
         QCOMPARE(local["11"], "Desktop setup");
         const QVariantList incomplete { QVariantMap {
-            { "name", "Incomplete profile" },
-            { "setupUrl", QUrl("https://app.atmoscompute.com/vps/12?section=application#application") }
-        } };
+                { "name", "Incomplete profile" },
+                { "setupUrl",
+                  QUrl((QString::fromLatin1(cloudAccountBrand::origin) + "/vps/12?section=application#application")) } } };
         QCOMPARE(account.serversNeedingSetup(), incomplete);
 
         network.responses = { { { "servers", QJsonArray() }, { "next_after", QJsonValue::Null } } };
         account.refreshServers();
         QTRY_VERIFY(!account.pulling());
         QCOMPARE(local["7"], "My own name");
+        QVERIFY(!account.serverDetails()["local-7"].toMap().contains("vendor"));
+        QCOMPARE(account.serverDetails()["local-7"].toMap()["country"].toString(), "ES");
         QVERIFY(account.pullMessage().contains("No Amnezia servers"));
         QVERIFY(!account.hasSyncedServers());
         QVERIFY(account.serversNeedingSetup().isEmpty());
@@ -353,7 +367,7 @@ private slots:
                                 { "team", QJsonObject { { "name", "Team" } } } } };
         QVariantMap saved;
         CloudAccount account(&network, [&](const QVariantMap &session) { saved = session; }, unusedImporter);
-        account.restore({ { "service", "cloudcompute" }, { "clientId", "client" }, { "refresh", "previous" } });
+        account.restore({ { "service", cloudAccountBrand::id }, { "clientId", "client" }, { "refresh", "previous" } });
         QTRY_VERIFY(account.signedIn());
         QCOMPARE(network.requests.size(), 2);
         account.refreshServers();
@@ -388,7 +402,7 @@ private slots:
                                     QJsonObject { { "id", "19" },
                                                   { "name", "example" },
                                                   { "profile", QJsonObject { { "defaultContainer", "amnezia-awg" } } } } } };
-        QVariantMap saved { { "service", "atmoscompute" },
+        QVariantMap saved { { "service", cloudAccountBrand::id },
                             { "clientId", "client" },
                             { "refresh", "refresh" },
                             { "scope", "vpn:servers:create" } };
@@ -434,11 +448,13 @@ private slots:
             AccountNetwork network;
             network.responses = { token, profile, ready, empty };
             QString imported;
-            CloudAccount account(&network, save,
-                                 [&](const QUrl &, const QString &id, const QString &, const QJsonObject &) {
-                                     imported = id;
-                                     return cloudServerImport::Result::Added;
-                                 });
+            CloudAccount account(
+                    &network, save,
+                    [&](const QUrl &, const QString &id, const QString &, const QJsonObject &, QString &localId) {
+                        localId = "local-" + id;
+                        imported = id;
+                        return cloudServerImport::Result::Added;
+                    });
             account.restore(saved);
             QTRY_COMPARE(account.launchPhase(), "ready");
             QCOMPARE(imported, "19");
@@ -452,7 +468,7 @@ private slots:
     void readConsentAndAnotherTeamCannotReplayAPurchase()
     {
         AccountNetwork network;
-        QVariantMap saved { { "service", "atmoscompute" },
+        QVariantMap saved { { "service", cloudAccountBrand::id },
                             { "clientId", "client" },
                             { "refresh", "refresh" },
                             { "scope", "vpn:connections:read" } };
@@ -490,10 +506,10 @@ private slots:
     {
         AccountNetwork network;
         CloudAccount account(&network, [](const QVariantMap &) { }, unusedImporter);
-        account.signIn("cloudcompute");
+        account.signIn();
         QVERIFY(account.canCancel());
         account.cancel();
-        account.signIn("atmoscompute");
+        account.signIn();
         QTRY_VERIFY(!account.busy());
         QCOMPARE(network.requests.size(), 2);
         QVERIFY(!account.signedIn());
@@ -506,8 +522,9 @@ private slots:
         AccountNetwork network;
         QVariantMap saved { { "refresh", "saved" } };
         CloudAccount account(&network, [&](const QVariantMap &session) { saved = session; }, unusedImporter);
-        account.restore({ { "service", "unknown" }, { "clientId", "client" }, { "refresh", "saved" } });
-        account.signIn("unknown");
+        const auto foreignService =
+                QString::fromLatin1(cloudAccountBrand::id) == "atmoscompute" ? "cloudcompute" : "atmoscompute";
+        account.restore({ { "service", foreignService }, { "clientId", "client" }, { "refresh", "saved" } });
         QVERIFY(network.requests.isEmpty());
         QVERIFY(saved.isEmpty());
         QVERIFY(!account.busy());

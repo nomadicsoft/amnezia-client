@@ -91,13 +91,13 @@ WindowsServerScan::WindowsServerScan(ConnectionController *controller, VpnConnec
     connect(connection, &VpnConnection::attemptStateChanged, this,
             [this](quint64 token, const QString &id, Vpn::ConnectionState state, const QString &adapter,
                    const QString &address) {
+                setConnectedServerId(state == Vpn::Connected ? id : QString());
                 if (state == Vpn::Connected) {
                     if (id != m_openingServer) {
                         m_activeUsesWg = true;
                         m_activePeer.clear();
                         m_dns.clear();
                     }
-                    m_activeServer = id;
                     m_activeAttempt = token;
                     m_activeAddress = address;
                     m_adapter = adapter;
@@ -149,7 +149,7 @@ WindowsServerScan::WindowsServerScan(ConnectionController *controller, VpnConnec
         if (!isCurrent(token))
             return;
         if (appSplitActive()) {
-            checked(token, Outcome::Inconclusive);
+            checked(token, Outcome::AppSplit);
             return;
         }
         m_probeAttempt = token;
@@ -184,7 +184,7 @@ void WindowsServerScan::startScan(Mode mode)
         unavailable(tr("Could not identify the ISP interface for this server"));
         return;
     }
-    if (m_connectionState == Vpn::Connected && m_activeServer.isEmpty()) {
+    if (m_connectionState == Vpn::Connected && connectedServerId().isEmpty()) {
         unavailable(tr("Could not identify the current connection."));
         return;
     }
@@ -213,7 +213,7 @@ void WindowsServerScan::startScan(Mode mode)
             connect(service.data(), &IpcInterfaceReplica::networkChanged, this, &ServerScan::networkChanged,
                     Qt::ConnectionType(Qt::QueuedConnection | Qt::UniqueConnection));
         });
-        begin(profiles, m_connectionState == Vpn::Connected ? m_activeServer : QString());
+        begin(profiles, m_connectionState == Vpn::Connected ? connectedServerId() : QString());
     }
 }
 
@@ -222,14 +222,6 @@ bool WindowsServerScan::appSplitActive() const
     const auto mode = m_settings->appsRouteMode();
     return m_settings->isAppsSplitTunnelingEnabled() && mode != AppsRouteMode::VpnAllApps
             && !m_settings->vpnApps(mode).isEmpty();
-}
-
-bool WindowsServerScan::splitActive() const
-{
-    const auto mode = m_settings->routeMode();
-    return appSplitActive()
-            || (m_settings->isSitesSplitTunnelingEnabled() && mode != RouteMode::VpnAllSites
-                && !m_settings->vpnSites(mode).isEmpty());
 }
 
 void WindowsServerScan::cancelBackground()
@@ -243,11 +235,8 @@ void WindowsServerScan::checkBackground(const QString &id, quint64 token)
     checkNetwork();
     if (!isCurrent(token))
         return;
-    if (m_connectionState == Vpn::Connected && id == m_activeServer) {
-        if (splitActive())
-            backgroundResult(token, tr("Background check unavailable with these split-tunneling rules"));
-        else
-            emit checkTunnel(token, m_activeAddress);
+    if (m_connectionState == Vpn::Connected && id == connectedServerId()) {
+        emit checkTunnel(token, m_activeAddress);
         return;
     }
     if (m_settings->isStrictKillSwitchEnabled()) {
@@ -337,10 +326,14 @@ void WindowsServerScan::checkBackground(const QString &id, quint64 token)
                 return checked(token, Outcome::DnsFailed);
             if (result == "https_failed")
                 return checked(token, Outcome::HttpsFailed);
+            if (result == "local_send_failed")
+                return backgroundResult(token, tr("Windows could not send the VPN test on this network"), std::nullopt,
+                                        true);
             if (result == "no_handshake") {
                 if (m_settings->isKillSwitchEnabled() && m_connectionState != Vpn::Disconnected)
-                    return backgroundResult(token, tr("No handshake · the kill switch may block background checks"));
-                return backgroundResult(token, tr("Could not establish the tunnel"), false);
+                    return backgroundResult(token, tr("No VPN reply during the background check · kill switch is on"),
+                                            std::nullopt, true);
+                return backgroundResult(token, tr("No VPN reply from this network during the check"), false);
             }
         }
         backgroundResult(token, tr("Background check unavailable for this profile"));
