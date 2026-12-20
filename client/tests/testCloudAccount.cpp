@@ -134,8 +134,16 @@ private slots:
         QCOMPARE(network.requests.last().rawHeader("Authorization"), "Bearer access");
     }
 
-    void readOnlyServiceStillImportsAfterSignIn()
+    void importOnlySignIn_data()
     {
+        QTest::addColumn<bool>("play");
+        QTest::newRow("legacy read-only service") << false;
+        QTest::newRow("Play with creation offered") << true;
+    }
+
+    void importOnlySignIn()
+    {
+        QFETCH(bool, play);
         AccountNetwork network;
         network.responses = {
             { { "client_id", "client" },
@@ -152,7 +160,12 @@ private slots:
         QDesktopServices::setUrlHandler("https", &browser, "open");
         const auto cleanup = qScopeGuard([] { QDesktopServices::unsetUrlHandler("https"); });
         QVariantMap saved;
-        CloudAccount account(&network, [&](const QVariantMap &s) { saved = s; }, unusedImporter);
+        if (play)
+            network.responses.first().insert("create_scope", "vpn:servers:create");
+        CloudAccount account(
+                &network, [&](const QVariantMap &s) { saved = s; }, unusedImporter,
+                play ? CloudAccount::Access::ImportOnly : CloudAccount::Access::CreateServers);
+        QCOMPARE(account.serverCreationEnabled(), !play);
         account.signIn();
         QTRY_VERIFY(!browser.url.isEmpty());
         const QUrlQuery query(browser.url);
@@ -173,6 +186,28 @@ private slots:
         QCOMPARE(network.operations[3], QNetworkAccessManager::GetOperation);
         QCOMPARE(network.requests[3].url().path(), "/vpn-desktop/api/servers");
         QCOMPARE(network.requests[3].rawHeader("Authorization"), "Bearer authorized");
+        QVERIFY(!account.launchAuthorized());
+        account.loadLaunchOffers("prepaid_monthly");
+        account.createServer(0);
+        account.retryLaunch();
+        QCOMPARE(network.requests.size(), 4);
+    }
+
+    void importOnlyRejectsStoredCreationSession()
+    {
+        AccountNetwork network;
+        QVariantMap saved { { "service", cloudAccountBrand::id },
+                            { "scope", "vpn:servers:create" },
+                            { "clientId", "client" },
+                            { "refresh", "previous" } };
+        CloudAccount account(
+                &network, [&](const auto &session) { saved = session; }, unusedImporter,
+                CloudAccount::Access::ImportOnly);
+        account.restore(saved);
+        QVERIFY(saved.isEmpty());
+        QVERIFY(!account.hasSession());
+        QVERIFY(!account.launchAuthorized());
+        QVERIFY(network.requests.isEmpty());
     }
 
     void firstSignInAuthorizesImportAndCreation()
@@ -277,6 +312,7 @@ private slots:
         QVERIFY(account.hasSyncedServers());
         const QVariantList needsSetup { QVariantMap {
                 { "name", "Desktop setup" },
+                { "profileMissing", true },
                 { "setupUrl",
                   QUrl(QString::fromLatin1(cloudAccountBrand::origin) + "/vps/11?section=application#application") } } };
         QCOMPARE(account.serversNeedingSetup(), needsSetup);
@@ -330,6 +366,7 @@ private slots:
         QCOMPARE(local["11"], "Desktop setup");
         const QVariantList incomplete { QVariantMap {
                 { "name", "Incomplete profile" },
+                { "profileMissing", false },
                 { "setupUrl",
                   QUrl((QString::fromLatin1(cloudAccountBrand::origin) + "/vps/12?section=application#application")) } } };
         QCOMPARE(account.serversNeedingSetup(), incomplete);

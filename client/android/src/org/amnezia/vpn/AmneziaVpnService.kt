@@ -60,8 +60,8 @@ import org.json.JSONObject
 
 private const val TAG = "AmneziaVpnService"
 
-const val ACTION_DISCONNECT = "org.amnezia.vpn.action.disconnect"
-const val ACTION_CONNECT = "org.amnezia.vpn.action.connect"
+val ACTION_DISCONNECT = BuildConfig.APPLICATION_ID + ".action.disconnect"
+val ACTION_CONNECT = BuildConfig.APPLICATION_ID + ".action.connect"
 
 const val MSG_VPN_CONFIG = "VPN_CONFIG"
 const val MSG_ERROR = "ERROR"

@@ -20,6 +20,7 @@ PageType {
     property bool isRestoringBackup: false
     property bool cloudWelcome: false
     readonly property bool atmosCloud: GC.isAtmosVpn && typeof CloudAccountController !== "undefined"
+    readonly property bool canCreateServers: atmosCloud && CloudAccountController.serverCreationEnabled
     readonly property bool acceptsSyncedServerList: cloudWelcome && !isRestoringBackup && !moreActionsDrawer.visible
                                                    && !textKey.textField.activeFocus && textKey.textField.text.length === 0
 
@@ -56,7 +57,9 @@ PageType {
 
                 title: root.cloudWelcome ? Qt.application.displayName : (root.atmosCloud ? qsTr("Add a connection") : qsTr("Connection"))
                 description: root.cloudWelcome
-                             ? (CloudAccountController.signedIn ? "" : qsTr("Sign in to import your VPN servers and create new ones."))
+                             ? (CloudAccountController.signedIn ? "" : root.canCreateServers
+                                ? qsTr("Sign in to import your VPN servers and create new ones.")
+                                : qsTr("Sign in to import your VPN servers."))
                              : (root.atmosCloud ? "" : qsTr("Insert the key, add a configuration file or scan the QR-code"))
                 backButtonVisible: !PageController.isStartPageVisible() && root.stackView !== null && root.stackView.depth > 1
 
@@ -73,7 +76,7 @@ PageType {
 
             Loader {
                 Layout.fillWidth: true
-                active: root.cloudWelcome
+                active: root.cloudWelcome || (root.atmosCloud && !root.canCreateServers)
                 visible: active
                 sourceComponent: CloudAccountSettings {
                     account: CloudAccountController
@@ -86,7 +89,7 @@ PageType {
                 Layout.topMargin: 12
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
-                visible: root.atmosCloud
+                visible: root.canCreateServers
                 enabled: !root.isRestoringBackup
                 text: qsTranslate("PageCloudServerLaunch", "Add server")
                 subtitle: qsTr("Choose a location and billing plan")
@@ -284,7 +287,7 @@ PageType {
                 Layout.rightMargin: 16
                 Layout.leftMargin: 16
 
-                visible: Qt.platform.os === "ios" || IsMacOsNeBuild || IsPlayBuild
+                visible: Qt.platform.os === "ios" || IsMacOsNeBuild || (IsPlayBuild && !root.atmosCloud)
 
                 text: qsTr("Restore purchases")
 
@@ -329,7 +332,7 @@ PageType {
 
                 size: LinkButtonType.Medium
 
-                visible: Qt.platform.os !== "ios" && !IsMacOsNeBuild
+                visible: Qt.platform.os !== "ios" && !IsMacOsNeBuild && (!root.atmosCloud || root.canCreateServers)
 
                 text: root.atmosCloud ? qsTr("%1 website").arg(CloudAccountController.serviceName) : qsTr("Site Amnezia")
 

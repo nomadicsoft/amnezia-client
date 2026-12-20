@@ -10,7 +10,7 @@ ColumnLayout {
 
     required property var account
     property bool expanded: false
-    property bool showRefresh: false
+    readonly property bool canOpenSetup: !!account && account.serverCreationEnabled
     readonly property var servers: account && account.signedIn ? account.serversNeedingSetup : []
 
     spacing: 4
@@ -25,7 +25,11 @@ ColumnLayout {
     BodyTextType {
         Layout.fillWidth: true
         visible: root.expanded
-        text: qsTr("There is no usable cloud profile for these servers. Open a server’s setup page, then refresh once its connection key is ready.")
+        text: (root.canOpenSetup
+               ? qsTr("These servers came from your %1 team. Open a server to check its setup, then refresh the list when its connection key is ready.")
+               : qsTr("These servers came from your %1 team. Refresh the list when their connection keys are ready."))
+              .arg(root.account ? root.account.serviceName : "")
+        wrapMode: Text.Wrap
     }
 
     Repeater {
@@ -34,26 +38,14 @@ ColumnLayout {
             required property var modelData
             Layout.fillWidth: true
             flagCode: CloudLocation.flag(modelData)
-            subtitle: CloudLocation.description(modelData)
+            readonly property string reason: modelData.profileMissing ? qsTr("No connection profile available")
+                                                                      : qsTr("Could not import the connection profile")
+            subtitle: [CloudLocation.description(modelData), reason].filter(Boolean).join("\n")
             text: modelData.name
-            trailingIconSource: "qrc:/images/controls/external-link.svg"
-            Accessible.description: qsTr("Open server setup in browser")
-            onClicked: Qt.openUrlExternally(modelData.setupUrl)
+            enabled: root.canOpenSetup
+            trailingIconSource: root.canOpenSetup ? "qrc:/images/controls/external-link.svg" : ""
+            Accessible.description: root.canOpenSetup ? qsTr("Open server setup in browser") : reason
+            onClicked: if (root.canOpenSetup) Qt.openUrlExternally(modelData.setupUrl)
         }
-    }
-
-    ButtonType {
-        Layout.fillWidth: true
-        visible: root.expanded && root.showRefresh
-        enabled: !!root.account && !root.account.pulling
-        variant: ButtonType.Secondary
-        text: qsTranslate("CloudAccountSettings", "Refresh")
-        onClicked: root.account.refreshServers()
-    }
-    BodyTextType {
-        Layout.fillWidth: true
-        visible: root.expanded && root.showRefresh && text.length > 0
-        textFormat: Text.PlainText
-        text: root.account ? root.account.pullMessage : ""
     }
 }

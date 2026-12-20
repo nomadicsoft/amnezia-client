@@ -4,9 +4,8 @@ if(NOT DEFINED APP_ANDROID_MIN_SDK)
     set(APP_ANDROID_MIN_SDK 28)
 endif()
 
-# Option to build Play variant (with Google Play Billing) instead of OSS
 # When ON, adds target android_play_apk: cmake --build . --target android_play_apk
-option(ANDROID_BUILD_PLAY "Add android_play_apk target for Google Play Billing build" OFF)
+option(ANDROID_BUILD_PLAY "Add Google Play APK and AAB targets" OFF)
 set(ANDROID_PLATFORM "android-${APP_ANDROID_MIN_SDK}" CACHE STRING
     "The minimum API level supported by the application or library" FORCE)
 
@@ -20,6 +19,8 @@ set_target_properties(${PROJECT} PROPERTIES
     QT_ANDROID_TARGET_SDK_VERSION 36
     QT_ANDROID_SDK_BUILD_TOOLS_REVISION 36.0.0
 )
+
+target_link_options(${PROJECT} PRIVATE "LINKER:-z,max-page-size=16384")
 
 set(QT_ANDROID_MULTI_ABI_FORWARD_VARS "QT_NO_GLOBAL_APK_TARGET_PART_OF_ALL;CMAKE_BUILD_TYPE")
 

@@ -79,7 +79,6 @@ private const val CHECK_NOTIFICATION_PERMISSION_ACTION_CODE = 4
 private const val PREFS_NOTIFICATION_PERMISSION_ASKED = "NOTIFICATION_PERMISSION_ASKED"
 private const val OPEN_FILE_AFTER_RESUME_DELAY_MS = 400L
 private const val KEY_PENDING_OPEN_FILE_URI = "pending_open_file_uri"
-private const val FILE_PROVIDER_AUTHORITY = "org.amnezia.vpn.qtprovider"
 
 class AmneziaActivity : QtActivity() {
 
@@ -584,7 +583,7 @@ class AmneziaActivity : QtActivity() {
     private fun showOnVpnPermissionRejectDialog() {
         AlertDialog.Builder(this)
             .setTitle(R.string.vpnSetupFailed)
-            .setMessage(R.string.vpnSetupFailedMessage)
+            .setMessage(getString(R.string.vpnSetupFailedMessage, getString(R.string.app_name)))
             .setNegativeButton(R.string.ok) { _, _ -> }
             .setPositiveButton(R.string.openVpnSettings) { _, _ ->
                 startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
@@ -607,7 +606,7 @@ class AmneziaActivity : QtActivity() {
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun showNotificationPermissionDialog(onChecked: () -> Unit) {
         AlertDialog.Builder(this)
-            .setTitle(R.string.notificationDialogTitle)
+            .setTitle(getString(R.string.notificationDialogTitle, getString(R.string.app_name)))
             .setMessage(R.string.notificationDialogMessage)
             .setNegativeButton(R.string.no) { _, _ ->
                 Prefs.save(PREFS_NOTIFICATION_PERMISSION_ASKED, true)
@@ -788,7 +787,7 @@ class AmneziaActivity : QtActivity() {
         Log.d(TAG, "Share file $path, $mime")
         mainScope.launch {
             val uri = try {
-                FileProvider.getUriForFile(this@AmneziaActivity, FILE_PROVIDER_AUTHORITY, File(path))
+                FileProvider.getUriForFile(this@AmneziaActivity, "$packageName.qtprovider", File(path))
             } catch (e: IllegalArgumentException) {
                 Log.e(TAG, "Failed to share file $path: $e")
                 return@launch

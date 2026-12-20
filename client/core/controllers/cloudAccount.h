@@ -31,6 +31,7 @@ class CloudAccount : public QObject
     Q_PROPERTY(QString pullMessage READ pullMessage NOTIFY changed)
     Q_PROPERTY(bool hasSyncedServers READ hasSyncedServers NOTIFY changed)
     Q_PROPERTY(QVariantList serversNeedingSetup READ serversNeedingSetup NOTIFY changed)
+    Q_PROPERTY(bool serverCreationEnabled READ serverCreationEnabled CONSTANT)
     Q_PROPERTY(bool launchAuthorized READ launchAuthorized NOTIFY changed)
     Q_PROPERTY(QString launchPhase READ launchPhase NOTIFY launchChanged)
     Q_PROPERTY(QString launchMessage READ launchMessage NOTIFY launchChanged)
@@ -41,10 +42,16 @@ class CloudAccount : public QObject
     Q_PROPERTY(QString message READ message NOTIFY changed)
 
 public:
+    enum class Access {
+        ImportOnly,
+        CreateServers
+    };
+
     using SessionWriter = std::function<void(const QVariantMap &)>;
     using ServerImporter = std::function<cloudServerImport::Result(const QUrl &, const QString &, const QString &,
                                                                    const QJsonObject &, QString &)>;
-    CloudAccount(QNetworkAccessManager *network, SessionWriter save, ServerImporter importer, QObject *parent = nullptr);
+    CloudAccount(QNetworkAccessManager *network, SessionWriter save, ServerImporter importer,
+                 Access access = Access::CreateServers, QObject *parent = nullptr);
     void restore(const QVariantMap &session);
 
     void restoreLocations(const QVariantMap &locations);
@@ -103,6 +110,11 @@ public:
     QUrl launchUrl() const
     {
         return m_origin.resolved(QUrl("/applications/amnezia"));
+    }
+
+    bool serverCreationEnabled() const
+    {
+        return m_access == Access::CreateServers;
     }
 
     bool launchAuthorized() const;
@@ -174,6 +186,7 @@ private:
     QNetworkAccessManager *m_network;
     SessionWriter m_save;
     ServerImporter m_importer;
+    const Access m_access;
     QByteArray m_scope;
     QString m_pullMessage;
     QVariantList m_serversNeedingSetup;

@@ -66,7 +66,7 @@ ColumnLayout {
         }
         ListItemType {
             Layout.fillWidth: true
-            visible: !!root.account && root.account.signedIn
+            visible: !!root.account && root.account.serverCreationEnabled && root.account.signedIn
             text: qsTr("Open in browser")
             icon.source: "qrc:/images/controls/globe-2.svg"
             onClicked: Qt.openUrlExternally(root.account.launchUrl)
@@ -100,15 +100,14 @@ ColumnLayout {
         }
         ButtonType {
             Layout.fillWidth: true
-            visible: !!root.account && root.account.signedIn
-            variant: viewServers.visible ? ButtonType.Secondary : ButtonType.Primary
+            visible: root.onboarding && !!root.account && root.account.signedIn && !viewServers.visible
             enabled: visible && !root.account.pulling
             text: qsTr("Refresh")
             onClicked: root.account.refreshServers()
         }
         BodyTextType {
             Layout.fillWidth: true
-            visible: !!root.account && root.account.signedIn && text.length > 0
+            visible: root.onboarding && !!root.account && root.account.signedIn && text.length > 0
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             text: root.account ? root.account.pullMessage : ""
@@ -116,7 +115,7 @@ ColumnLayout {
         CloudServerSetupList {
             Layout.fillWidth: true
             account: root.account
-            visible: !!root.account && root.account.signedIn && root.account.serversNeedingSetup.length > 0
+            visible: root.onboarding && !!root.account && root.account.signedIn && !viewServers.visible && root.account.serversNeedingSetup.length > 0
             expanded: true
         }
     }

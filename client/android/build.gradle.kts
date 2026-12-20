@@ -37,7 +37,7 @@ android {
     val abiList = qtTargetAbiList.split(",")
 
     defaultConfig {
-        applicationId = "org.amnezia.vpn"
+        applicationId = "com.atmoscompute.atmosvpn"
         targetSdk = qtTargetSdkVersion.toInt()
 
         // keeps language resources for only the locales specified below
@@ -64,7 +64,9 @@ android {
             packaging {
                 resources.excludes += "DebugProbesKt.bin"
             }
-            signingConfig = signingConfigs["release"]
+            if (signingConfigs["release"].storeFile != null) {
+                signingConfig = signingConfigs["release"]
+            }
         }
 
         create("fdroid") {
@@ -79,30 +81,26 @@ android {
     productFlavors {
         create("oss") {
             dimension = "billing"
-            buildConfigField("boolean", "IS_PLAY_BUILD", "false")
+            applicationIdSuffix = ".direct"
+            buildConfigField("boolean", "ALLOW_CLOUD_LAUNCH", "true")
         }
         create("play") {
             dimension = "billing"
-            buildConfigField("boolean", "IS_PLAY_BUILD", "true")
+            buildConfigField("boolean", "ALLOW_CLOUD_LAUNCH", "false")
         }
     }
 
     sourceSets {
+        getByName("play") {
+            manifest.srcFile("play/AndroidManifest.xml")
+        }
         getByName("main") {
             manifest.srcFile("AndroidManifest.xml")
-            java.setSrcDirs(listOf("src"))
+            java.setSrcDirs(listOf("src", "oss"))
             res.setSrcDirs(listOf("res"))
             // androyddeployqt creates the folders below
             assets.setSrcDirs(listOf("assets"))
             jniLibs.setSrcDirs(listOf("libs"))
-        }
-
-        getByName("oss") {
-            java.setSrcDirs(listOf("oss"))
-        }
-
-        getByName("play") {
-            java.setSrcDirs(listOf("play"))
         }
     }
 
@@ -196,9 +194,4 @@ dependencies {
     implementation(libs.google.mlkit)
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.biometric)
-
-    playImplementation(project(":billing"))
 }
-
-fun DependencyHandler.playImplementation(dependency: Any): Dependency? =
-    add("playImplementation", dependency)

@@ -77,8 +77,11 @@ endif()
 
 
 if(WIN32)
-    set(CLIENT_APPLICATION_NAME "AtmosVPN")
     set(CLIENT_WINDOWS_ICON "${CMAKE_CURRENT_SOURCE_DIR}/client/images/atmos/atmosvpn.ico")
+endif()
+
+if(WIN32 OR ANDROID)
+    set(CLIENT_APPLICATION_NAME "AtmosVPN")
     set(CLIENT_TARGET_NAME "${CLIENT_APPLICATION_NAME}")
     set(CLIENT_SERVICE_NAME "${CLIENT_APPLICATION_NAME}-service")
     set(CLIENT_ORGANIZATION_NAME "AtmosCompute")

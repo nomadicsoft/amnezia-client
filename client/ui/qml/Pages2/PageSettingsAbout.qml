@@ -111,7 +111,7 @@ PageType {
                         Layout.fillWidth: true
 
                         color: AmneziaStyle.color.textTertiary
-                        text: GC.isAtmosVpn ? qsTr("Amnezia community and support") : qsTr("Contacts")
+                        text: GC.isAtmosVpn ? qsTr("AtmosVPN support") : qsTr("Contacts")
                     }
 
                     ColumnLayout {
@@ -122,6 +122,7 @@ PageType {
                         ListItemType {
                             Layout.fillWidth: true
 
+                            visible: !GC.isAtmosVpn
                             text: qsTr("Telegram group")
                             subtitle: qsTr("To discuss features")
                             icon.source: "qrc:/images/controls/telegram.svg"
@@ -132,6 +133,7 @@ PageType {
                         ListItemType {
                             Layout.fillWidth: true
 
+                            visible: !GC.isAtmosVpn
                             text: qsTr("Amnezia Hub Telegram Bot")
                             subtitle: qsTr("Ask us anything")
                             icon.source: "qrc:/images/controls/telegram.svg"
@@ -142,11 +144,11 @@ PageType {
                         ListItemType {
                             Layout.fillWidth: true
 
-                            text: qsTr("support@amnezia.org")
+                            text: GC.isAtmosVpn ? qsTr("info@atmoscompute.com") : qsTr("support@amnezia.org")
                             subtitle: qsTr("For reviews and bug reports")
                             icon.source: "qrc:/images/controls/mail.svg"
 
-                            onClicked: Qt.openUrlExternally(qsTr("mailto:support@amnezia.org"))
+                            onClicked: Qt.openUrlExternally(GC.isAtmosVpn ? "mailto:info@atmoscompute.com" : qsTr("mailto:support@amnezia.org"))
                         }
 
                         ListItemType {
@@ -163,11 +165,12 @@ PageType {
                         ListItemType {
                             Layout.fillWidth: true
 
-                            text: qsTr("Website")
+                            visible: !GC.isAtmosVpn || !IsPlayBuild
+                            text: GC.isAtmosVpn ? qsTr("AtmosCompute") : qsTr("Website")
                             subtitle: qsTr("Visit official website")
-                            icon.source: "qrc:/images/controls/amnezia.svg"
+                            icon.source: GC.isAtmosVpn ? "qrc:/atmos/mark.svg" : "qrc:/images/controls/amnezia.svg"
 
-                            onClicked: Qt.openUrlExternally(LanguageUiController.getCurrentSiteUrl())
+                            onClicked: Qt.openUrlExternally(GC.isAtmosVpn ? "https://atmoscompute.com/" : LanguageUiController.getCurrentSiteUrl())
                         }
                     }
                 }
@@ -237,10 +240,10 @@ PageType {
 
                         variant: ButtonType.Text
                         size: ButtonType.Medium
-                        text: GC.isAtmosVpn ? qsTr("Amnezia privacy policy") : qsTr("Privacy Policy")
+                        text: GC.isAtmosVpn ? qsTr("AtmosCompute privacy policy") : qsTr("Privacy Policy")
 
                         onClicked: {
-                            Qt.openUrlExternally(LanguageUiController.getCurrentSiteUrl("policy"))
+                            Qt.openUrlExternally(GC.isAtmosVpn ? "https://atmoscompute.com/privacy-policy" : LanguageUiController.getCurrentSiteUrl("policy"))
                         }
                     }
                 }

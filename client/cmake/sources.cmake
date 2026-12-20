@@ -269,10 +269,20 @@ set(SOURCES ${SOURCES}
     ${UI_CONTROLLERS_CPP}
 )
 
-if(WIN32)
-    set(HEADERS ${HEADERS}
+if(WIN32 OR ANDROID)
+    list(APPEND HEADERS
         ${CLIENT_ROOT_DIR}/core/controllers/cloudAccount.h
         ${CLIENT_ROOT_DIR}/core/controllers/cloudServerImport.h
+    )
+    list(APPEND SOURCES
+        ${CLIENT_ROOT_DIR}/core/controllers/cloudAccount.cpp
+        ${CLIENT_ROOT_DIR}/core/controllers/cloudAccountLaunch.cpp
+        ${CLIENT_ROOT_DIR}/core/controllers/cloudServerImport.cpp
+    )
+endif()
+
+if(WIN32)
+    set(HEADERS ${HEADERS}
         ${CLIENT_ROOT_DIR}/core/controllers/serverScan.h
         ${CLIENT_ROOT_DIR}/core/network/tunnelCheckPackets.h
         ${CLIENT_ROOT_DIR}/platforms/windows/tunnelNetwork.h
@@ -282,9 +292,6 @@ if(WIN32)
     )
 
     set(SOURCES ${SOURCES}
-        ${CLIENT_ROOT_DIR}/core/controllers/cloudAccount.cpp
-        ${CLIENT_ROOT_DIR}/core/controllers/cloudAccountLaunch.cpp
-        ${CLIENT_ROOT_DIR}/core/controllers/cloudServerImport.cpp
         ${CLIENT_ROOT_DIR}/core/controllers/serverScan.cpp
         ${CLIENT_ROOT_DIR}/core/network/tunnelCheckPackets.cpp
         ${CLIENT_ROOT_DIR}/platforms/windows/tunnelNetwork.cpp

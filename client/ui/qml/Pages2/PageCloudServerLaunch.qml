@@ -8,10 +8,12 @@ import "../Controls2/TextTypes"
 
 PageType {
     id: root
-    readonly property var account: typeof CloudAccountController !== "undefined" ? CloudAccountController : null
+    readonly property var account: typeof CloudAccountController !== "undefined" && CloudAccountController.serverCreationEnabled
+                                   ? CloudAccountController : null
     readonly property bool authorized: !!account && account.launchAuthorized
     readonly property string phase: account ? account.launchPhase : ""
     readonly property bool hourly: !!account && account.billingMode === "pay_as_you_go"
+    readonly property int hoursPerMonth: 730
     readonly property bool waiting: authorized && ["loading", "submitting", "tracking"].includes(phase)
     property int selection: -1
     readonly property var offer: phase === "choose" && selection >= 0 && selection < account.launchOffers.length
@@ -27,8 +29,13 @@ PageType {
     }
 
     function rate(option) {
-        return hourly ? qsTr("%1 per hour").arg(money(Number(option.ongoing.hourly_rate_minor) / 100, option.currency, 6))
-                      : qsTr("%1 per month").arg(money(Number(option.amount_required_minor) / 100, option.currency, 2))
+        if (!hourly)
+            return qsTr("%1 per month").arg(money(Number(option.amount_required_minor) / 100, option.currency, 2))
+        const hourlyRate = Number(option.ongoing.hourly_rate_minor) / 100
+        const decimalPlaces = (hourlyRate.toFixed(12).split(".")[1] || "").replace(/0+$/, "").length
+        return qsTr("%1 per hour (≈%2 per month)")
+            .arg(money(hourlyRate, option.currency, Math.max(2, decimalPlaces)))
+            .arg(money(hourlyRate * hoursPerMonth, option.currency, 2))
     }
 
     function terms(option) {
@@ -42,6 +49,7 @@ PageType {
         if (option.vendor)
             lines.push([option.vendor, option.vendor_plan].filter(Boolean).join(" · "))
         if (hourly) {
+            lines.push(qsTr("Monthly estimate assumes %1 hours of use and excludes extra traffic charges.").arg(hoursPerMonth))
             lines.push(qsTr("Balance hold: %1").arg(money(Number(option.amount_required_minor) / 100, option.currency, 2)))
             lines.push(qsTr("Minimum charge: %1. Minimum duration: %2 seconds. Billing unit: %3 seconds.")
                        .arg(money(Number(ongoing.minimum_charge_minor) / 100, option.currency, 6))

@@ -365,6 +365,7 @@ PageType {
                     Layout.leftMargin: 16
                     Layout.rightMargin: 16
                     scan: serversMenuContent.scan
+                    account: root.cloudAccount
                 }
             }
 
@@ -378,7 +379,6 @@ PageType {
                     onHeightChanged: Qt.callLater(serversMenuContent.positionViewAtBeginning)
                     sourceComponent: CloudServerSetupList {
                         account: root.cloudAccount
-                        showRefresh: true
                     }
                 }
 
