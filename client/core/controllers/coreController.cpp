@@ -1,9 +1,11 @@
 #include "coreController.h"
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_ANDROID)
     #include "core/controllers/cloudAccount.h"
     #include "core/controllers/cloudServerImport.h"
-    #include "core/controllers/serverScan.h"
     #include <QNetworkAccessManager>
+#endif
+#ifdef Q_OS_WIN
+    #include "core/controllers/serverScan.h"
 #endif
 
 #include <QCoreApplication>
@@ -22,6 +24,7 @@
 #if defined(Q_OS_ANDROID)
     #include "core/utils/installedAppsImageProvider.h"
     #include "platforms/android/android_controller.h"
+    #include <QJniObject>
 #endif
 
 #if defined(Q_OS_IOS)
@@ -203,6 +206,17 @@ void CoreController::initControllers()
     connect(scan, &ServerScan::healthHistoryChanged, this, [this, scan] {
         m_settings->setValue("ServerChecks/history", scan->healthHistory());
     });
+#endif
+
+#if defined(Q_OS_WIN) || defined(Q_OS_ANDROID)
+    using Access = CloudAccount::Access;
+    #ifdef Q_OS_ANDROID
+    const auto access = QJniObject::getStaticField<jboolean>("org/amnezia/vpn/BuildConfig", "ALLOW_CLOUD_LAUNCH")
+            ? Access::CreateServers
+            : Access::ImportOnly;
+    #else
+    constexpr auto access = Access::CreateServers;
+    #endif
     auto *cloudAccount = new CloudAccount(
             new QNetworkAccessManager(this),
             [this](const QVariantMap &session) {
@@ -216,7 +230,7 @@ void CoreController::initControllers()
                 return cloudServerImport::append(origin, id, name, profile, *m_importCoreController,
                                                  *m_serversRepository, *m_settings, localId);
             },
-            this);
+            access, this);
     cloudAccount->restoreLocations(m_settings->value("CloudAccount/locations").toMap());
     connect(cloudAccount, &CloudAccount::locationsChanged, this,
             [this](const QVariantMap &locations) { m_settings->setValue("CloudAccount/locations", locations); });

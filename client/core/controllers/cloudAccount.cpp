@@ -35,11 +35,13 @@ namespace
     }
 }
 
-CloudAccount::CloudAccount(QNetworkAccessManager *network, SessionWriter save, ServerImporter importer, QObject *parent)
+CloudAccount::CloudAccount(QNetworkAccessManager *network, SessionWriter save, ServerImporter importer, Access access,
+                           QObject *parent)
     : QObject(parent),
       m_network(network),
       m_save(std::move(save)),
       m_importer(std::move(importer)),
+      m_access(access),
       m_origin(QString::fromLatin1(cloudAccountBrand::origin))
 {
     m_network->setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);
@@ -199,7 +201,7 @@ void CloudAccount::signIn()
             failed(tr("Sign-in is unavailable for this service."));
             return;
         }
-        if (config.value("create_scope").toString().toLatin1() == createScope)
+        if (serverCreationEnabled() && config.value("create_scope").toString().toLatin1() == createScope)
             m_scope = createScope;
         else if (config.value("connections_scope").toString().toLatin1() == connectionsScope)
             m_scope = connectionsScope;
@@ -212,7 +214,7 @@ void CloudAccount::signIn()
 
 bool CloudAccount::launchAuthorized() const
 {
-    return signedIn() && m_scope == createScope && !m_launchIdentity.isEmpty();
+    return serverCreationEnabled() && signedIn() && m_scope == createScope && !m_launchIdentity.isEmpty();
 }
 
 void CloudAccount::beginBrowser(const QString &clientId)
@@ -374,7 +376,8 @@ void CloudAccount::requestServers(quint64 after)
                 return;
             }
             lastId = number;
-            switch (importServer(row)) {
+            const auto imported = importServer(row);
+            switch (imported) {
             case cloudServerImport::Result::Added: ++m_added; break;
             case cloudServerImport::Result::Existing: ++m_existing; break;
             case cloudServerImport::Result::NoKey:
@@ -383,6 +386,7 @@ void CloudAccount::requestServers(quint64 after)
                 if (row.value("vendor").isString())
                     details.insert("vendor", row.value("vendor").toString());
                 details.insert("name", name);
+                details.insert("profileMissing", imported == cloudServerImport::Result::NoKey);
                 details.insert("setupUrl",
                                m_origin.resolved(QUrl(QStringLiteral("/vps/%1?section=application#application").arg(id))));
                 m_pendingSetup.append(details);
@@ -428,7 +432,8 @@ void CloudAccount::restore(const QVariantMap &session)
 {
     if (m_state != SignedOut || session.isEmpty())
         return;
-    if (session.value("service").toString() != QLatin1String(cloudAccountBrand::id)
+    if ((!serverCreationEnabled() && session.value("scope").toByteArray() == createScope)
+        || session.value("service").toString() != QLatin1String(cloudAccountBrand::id)
         || session.value("clientId").toString().isEmpty() || session.value("refresh").toString().isEmpty()) {
         forget();
         return;

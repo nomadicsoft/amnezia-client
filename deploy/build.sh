@@ -49,7 +49,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --sign                    - whether to sign the resulting files. only appicable to Android"
             echo "  --aab                     - whether to build AAB. only applicable to Android"
             echo "  --apk                     - whether to build APK. use with --play. only applicable to Android"
-            echo "  --play                    - build Play flavor (Google Play Billing). use with --aab or --apk. only applicable to Android"
+            echo "  --play                    - build Play flavor. use with --aab or --apk. only applicable to Android"
             echo "  --configure-only          - run CMake configure and skip the build"
             exit 0
             ;;

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <group android:translateY="30">
+        <path
+            android:pathData="M30 140 C10 140 10 110 30 105 C20 70 65 60 80 85 C80 30 165 30 175 80 C200 65 225 85 215 110 C235 115 235 140 215 140 Z M55 110 L120 110 L145 85 L185 85 M170 73 L185 85 L170 97 M195 125 L65 125 M80 113 L65 125 L80 137"
+            android:strokeColor="#B3AEFF"
+            android:strokeWidth="14"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

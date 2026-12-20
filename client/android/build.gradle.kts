@@ -15,6 +15,14 @@ kotlin {
 val qtTargetSdkVersion: String by gradleProperties
 val qtTargetAbiList: String by gradleProperties
 val outputBaseName: String by gradleProperties
+val playOnly = providers.environmentVariable("ATMOSVPN_PLAY_ONLY").orNull == "1"
+val qtDeployFlavor = if (playOnly) "play" else "oss"
+
+androidComponents {
+    if (playOnly) {
+        beforeVariants(selector().withFlavor("billing" to "oss")) { it.enable = false }
+    }
+}
 
 android {
     namespace = "org.amnezia.vpn"
@@ -37,7 +45,7 @@ android {
     val abiList = qtTargetAbiList.split(",")
 
     defaultConfig {
-        applicationId = "org.amnezia.vpn"
+        applicationId = "com.atmoscompute.atmosvpn"
         targetSdk = qtTargetSdkVersion.toInt()
 
         // keeps language resources for only the locales specified below
@@ -64,7 +72,9 @@ android {
             packaging {
                 resources.excludes += "DebugProbesKt.bin"
             }
-            signingConfig = signingConfigs["release"]
+            if (signingConfigs["release"].storeFile != null) {
+                signingConfig = signingConfigs["release"]
+            }
         }
 
         create("fdroid") {
@@ -79,30 +89,26 @@ android {
     productFlavors {
         create("oss") {
             dimension = "billing"
-            buildConfigField("boolean", "IS_PLAY_BUILD", "false")
+            applicationIdSuffix = ".direct"
+            buildConfigField("boolean", "ALLOW_CLOUD_LAUNCH", "true")
         }
         create("play") {
             dimension = "billing"
-            buildConfigField("boolean", "IS_PLAY_BUILD", "true")
+            buildConfigField("boolean", "ALLOW_CLOUD_LAUNCH", "false")
         }
     }
 
     sourceSets {
+        getByName("play") {
+            manifest.srcFile("play/AndroidManifest.xml")
+        }
         getByName("main") {
             manifest.srcFile("AndroidManifest.xml")
-            java.setSrcDirs(listOf("src"))
+            java.setSrcDirs(listOf("src", "oss"))
             res.setSrcDirs(listOf("res"))
             // androyddeployqt creates the folders below
             assets.setSrcDirs(listOf("assets"))
             jniLibs.setSrcDirs(listOf("libs"))
-        }
-
-        getByName("oss") {
-            java.setSrcDirs(listOf("oss"))
-        }
-
-        getByName("play") {
-            java.setSrcDirs(listOf("play"))
         }
     }
 
@@ -136,13 +142,10 @@ android {
     //   AAB: build/outputs/bundle/{buildType}/{base}-{buildType}.aab (no flavor subdir)
     // where {base} = outputBaseName (set by Qt Creator) or "android-build" (CI fallback).
     // Release APK gets -unsigned suffix (Qt cmake signs it); debug does not.
-    // Copy only oss flavor to the flat output dir that androiddeployqt/Qt Creator expect.
-    // Play flavor is built via android_play_apk/android_play_aab cmake targets and uses
-    // its native Gradle output paths directly.
     applicationVariants.all {
         val flavorName = productFlavors.firstOrNull()?.name ?: ""
         val buildTypeName = buildType.name
-        if (flavorName == "oss") {
+        if (flavorName == qtDeployFlavor) {
             val base = outputBaseName.ifEmpty { "android-build" }
             val unsignedSuffix = if (buildTypeName == "release") "-unsigned" else ""
 
@@ -150,7 +153,7 @@ android {
 
             packageApplicationProvider.configure {
                 doLast {
-                    val srcDir = layout.buildDirectory.dir("outputs/apk/oss/$buildTypeName").get().asFile
+                    val srcDir = layout.buildDirectory.dir("outputs/apk/$flavorName/$buildTypeName").get().asFile
                     val dstDir = layout.buildDirectory.dir("outputs/apk").get().asFile
                     dstDir.mkdirs()
                     val apk = File(srcDir, universalOutput.outputFileName)
@@ -196,9 +199,4 @@ dependencies {
     implementation(libs.google.mlkit)
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.biometric)
-
-    playImplementation(project(":billing"))
 }
-
-fun DependencyHandler.playImplementation(dependency: Any): Dependency? =
-    add("playImplementation", dependency)

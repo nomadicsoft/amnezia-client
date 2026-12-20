@@ -65,8 +65,8 @@ class ServiceNotification(private val context: Context) {
         Log.v(TAG, "Build notification: $serverName, $state")
 
         return notificationBuilder
-            .setSmallIcon(R.drawable.ic_amnezia_round)
-            .setContentTitle((serverName ?: "AmneziaVPN") + (protocol?.let { " $it" } ?: ""))
+            .setSmallIcon(R.drawable.atmos_mark)
+            .setContentTitle((serverName ?: context.getString(R.string.app_name)) + (protocol?.let { " $it" } ?: ""))
             .setContentText(context.getString(state))
             .setSubText(speedString)
             .setWhen(System.currentTimeMillis())
@@ -158,8 +158,8 @@ class ServiceNotification(private val context: Context) {
                         .setSound(null, null)
                         .setVibrationEnabled(false)
                         .setLightsEnabled(false)
-                        .setName("AmneziaVPN")
-                        .setDescription(context.resources.getString(R.string.notificationChannelDescription))
+                        .setName(context.getString(R.string.app_name))
+                        .setDescription(context.getString(R.string.notificationChannelDescription, context.getString(R.string.app_name)))
                         .build()
                 )
             }

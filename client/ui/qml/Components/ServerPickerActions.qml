@@ -8,6 +8,10 @@ import "../Controls2/TextTypes"
 ColumnLayout {
     id: root
     required property var scan
+    required property var account
+    readonly property bool signedIn: !!account && account.signedIn
+    property bool refreshRequested: false
+    onSignedInChanged: refreshRequested = false
     spacing: 4
 
     RowLayout {
@@ -19,14 +23,40 @@ ColumnLayout {
             color: AmneziaStyle.color.textTertiary
         }
         ButtonType {
+            objectName: "refreshCloudServers"
+            visible: root.signedIn
+            enabled: root.signedIn && !root.account.pulling
+            loading: root.signedIn && root.account.pulling
+            size: ButtonType.Small
+            variant: ButtonType.Secondary
+            text: qsTranslate("CloudAccountSettings", "Refresh")
+            Accessible.description: qsTr("Import new servers from your cloud account")
+            onClicked: {
+                root.refreshRequested = true
+                root.account.refreshServers()
+            }
+        }
+        ButtonType {
             objectName: "checkServersNow"
             visible: !!root.scan
             enabled: visible && !root.scan.running
             size: ButtonType.Small
             variant: ButtonType.Secondary
             text: qsTr("Check now")
-            onClicked: root.scan.startBackground()
+            onClicked: {
+                root.refreshRequested = false
+                root.scan.startBackground()
+            }
         }
+    }
+
+    BodyTextType {
+        Layout.fillWidth: true
+        visible: text.length > 0
+        textFormat: Text.PlainText
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        text: root.signedIn && (root.refreshRequested || root.account.pulling) ? root.account.pullMessage : ""
     }
 
     OperationProgress {

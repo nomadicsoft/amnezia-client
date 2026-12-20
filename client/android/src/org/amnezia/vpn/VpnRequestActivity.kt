@@ -93,7 +93,7 @@ class VpnRequestActivity : ComponentActivity() {
     private fun showOnVpnPermissionRejectDialog() {
         AlertDialog.Builder(this, getDialogTheme())
             .setTitle(R.string.vpnSetupFailed)
-            .setMessage(R.string.vpnSetupFailedMessage)
+            .setMessage(getString(R.string.vpnSetupFailedMessage, getString(R.string.app_name)))
             .setNegativeButton(R.string.ok) { _, _ -> }
             .setPositiveButton(R.string.openVpnSettings) { _, _ ->
                 startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
