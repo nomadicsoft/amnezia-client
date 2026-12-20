@@ -15,6 +15,14 @@ kotlin {
 val qtTargetSdkVersion: String by gradleProperties
 val qtTargetAbiList: String by gradleProperties
 val outputBaseName: String by gradleProperties
+val playOnly = providers.environmentVariable("ATMOSVPN_PLAY_ONLY").orNull == "1"
+val qtDeployFlavor = if (playOnly) "play" else "oss"
+
+androidComponents {
+    if (playOnly) {
+        beforeVariants(selector().withFlavor("billing" to "oss")) { it.enable = false }
+    }
+}
 
 android {
     namespace = "org.amnezia.vpn"
@@ -134,13 +142,10 @@ android {
     //   AAB: build/outputs/bundle/{buildType}/{base}-{buildType}.aab (no flavor subdir)
     // where {base} = outputBaseName (set by Qt Creator) or "android-build" (CI fallback).
     // Release APK gets -unsigned suffix (Qt cmake signs it); debug does not.
-    // Copy only oss flavor to the flat output dir that androiddeployqt/Qt Creator expect.
-    // Play flavor is built via android_play_apk/android_play_aab cmake targets and uses
-    // its native Gradle output paths directly.
     applicationVariants.all {
         val flavorName = productFlavors.firstOrNull()?.name ?: ""
         val buildTypeName = buildType.name
-        if (flavorName == "oss") {
+        if (flavorName == qtDeployFlavor) {
             val base = outputBaseName.ifEmpty { "android-build" }
             val unsignedSuffix = if (buildTypeName == "release") "-unsigned" else ""
 
@@ -148,7 +153,7 @@ android {
 
             packageApplicationProvider.configure {
                 doLast {
-                    val srcDir = layout.buildDirectory.dir("outputs/apk/oss/$buildTypeName").get().asFile
+                    val srcDir = layout.buildDirectory.dir("outputs/apk/$flavorName/$buildTypeName").get().asFile
                     val dstDir = layout.buildDirectory.dir("outputs/apk").get().asFile
                     dstDir.mkdirs()
                     val apk = File(srcDir, universalOutput.outputFileName)
