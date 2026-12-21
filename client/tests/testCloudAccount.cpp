@@ -166,6 +166,7 @@ private slots:
                 &network, [&](const QVariantMap &s) { saved = s; }, unusedImporter,
                 play ? CloudAccount::Access::ImportOnly : CloudAccount::Access::CreateServers);
         QCOMPARE(account.serverCreationEnabled(), !play);
+        QCOMPARE(account.profileUrl(), QUrl(QString::fromLatin1(cloudAccountBrand::origin) + "/settings/profile"));
         account.signIn();
         QTRY_VERIFY(!browser.url.isEmpty());
         const QUrlQuery query(browser.url);
