@@ -20,6 +20,7 @@ class CloudAccount : public QObject
     Q_OBJECT
     Q_PROPERTY(QString serviceName READ serviceName CONSTANT)
     Q_PROPERTY(QUrl websiteUrl READ websiteUrl CONSTANT)
+    Q_PROPERTY(QUrl profileUrl READ profileUrl CONSTANT)
     Q_PROPERTY(QVariantMap serverDetails READ serverDetails NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(bool canCancel READ canCancel NOTIFY changed)
@@ -57,6 +58,10 @@ public:
     void restoreLocations(const QVariantMap &locations);
     QString serviceName() const;
     QUrl websiteUrl() const;
+    QUrl profileUrl() const
+    {
+        return m_origin.resolved(QUrl("/settings/profile"));
+    }
     QVariantMap serverDetails() const
     {
         return m_serverDetails;

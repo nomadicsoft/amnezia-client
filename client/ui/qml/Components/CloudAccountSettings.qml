@@ -118,5 +118,19 @@ ColumnLayout {
             visible: root.onboarding && !!root.account && root.account.signedIn && !viewServers.visible && root.account.serversNeedingSetup.length > 0
             expanded: true
         }
+        ListItemType {
+            Layout.fillWidth: true
+            visible: !!root.account && root.account.signedIn && !viewServers.visible
+            destructive: true
+            text: qsTr("Delete account")
+            subtitle: qsTr("Opens your %1 profile. If you confirm deletion, you’ll lose your servers and remaining balance.")
+                      .arg(root.account ? root.account.serviceName : "")
+            trailingIconSource: "qrc:/images/controls/external-link.svg"
+            onClicked: {
+                if (!Qt.openUrlExternally(root.account.profileUrl)) {
+                    PageController.showNotificationMessage(qsTr("Open %1 in your browser and choose Delete account.").arg(root.account.profileUrl))
+                }
+            }
+        }
     }
 }
