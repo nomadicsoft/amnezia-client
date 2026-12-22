@@ -14,15 +14,33 @@ For example, version `5.1.1.12` uses `releases/5.1.1.12/AtmosVPN_5.1.1.12_window
 
 The app's URL is set in the root `CMakeLists.txt`; the release script uses the same URL. Changes to the host, path, schema or filename must update both and their tests together. Windows x64 is the supported release platform. Android remains on its separate store workflow.
 
-## One-time Windows setup
+## One-command setup over existing SSH
 
-1. Use the existing Windows toolchain: Visual Studio 2022 C++ tools, Qt 6.10 or later with the application's modules, Qt Installer Framework, CMake, Conan, Git and the Windows SDK `signtool`. `deploy/build.bat` discovers the toolchain as before. Set `QT_ROOT_PATH`, `QIF_ROOT_PATH` or `VCVARS_PATH` when discovery is insufficient.
-2. Make a trusted code-signing certificate available to `signtool` under the account running the release. A hardware key may need interactive approval. Unattended publishing requires a certificate provider that works without a prompt. The release script refuses unsigned installers or a signer different from the configured thumbprint.
-3. Install rclone and configure an S3-compatible remote named `atmosvpn` with access only to the release bucket/prefix. Keep storage credentials in the Windows account's rclone configuration or credential environment, not this repository. Do not use the upstream `deploy/deploy_s3.sh`: it targets a different product and synchronizes/deletes files.
-4. Configure HTTPS hosting so `/vpn/windows/` on **atmoscompute.com** serves the bucket's `vpn/windows/` prefix. This is a hosting prerequisite; adding the files in this repository does not create a bucket, credentials or a domain mapping. Serve objects directly at these URLs, without a login, HTML challenge or redirect to another origin. Respect `Cache-Control: no-store` for `stable.json`; versioned objects may be cached permanently. Keep this EN-only and do not mirror the downloads or promotion onto the Russian fork.
-5. Copy `deploy/windows-release.example.json` to `deploy/windows-release.local.json` and fill in the real bucket, certificate subject and thumbprint. The local file is ignored by Git. Run `Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert` to list certificates available to the interactive signing account. Set `certificateRequiresUi` to `true` for a provider that needs a signing prompt.
+From the existing Windows build checkout, run:
 
-The script uses `%LOCALAPPDATA%\AtmosVPN\releases` by default. Keep enough space for a full build and the installers you retain. There must be one publishing machine/account for the stable channel; a local file lock prevents overlapping scheduled and manual runs on that machine.
+```powershell
+.\deploy\setup-windows-release.ps1
+```
+
+The script asks for the existing SSH alias or `user@hostname` for the **atmoscompute.com web server** when no configuration exists. It reuses Windows OpenSSH authentication, including the SSH agent, private-key files and verified host keys. The public repository contains no SSH credentials or production server addresses. Optional arguments are `-SshTarget`, `-SshPort`, `-NginxSite`, `-CertificateThumbprint` and `-CertificateRequiresUi`. An omitted port preserves the SSH alias's configured port.
+
+The setup command:
+
+1. Checks the local SSH client and existing build tools. Use the same developer terminal as the working Windows build; the existing Visual Studio/Qt/Conan toolchain remains in use.
+2. Copies the two setup/helper scripts to a unique temporary directory on the existing web server. The first server setup needs root or passwordless sudo and Python 3.8+.
+3. Finds the unique HTTPS nginx site for `atmoscompute.com`, creates `/srv/atmosvpn-releases`, and adds one include for `/vpn/windows/`. If automatic selection is ambiguous, supply `-NginxSite` with the actual configuration path. Conflicting download routes are rejected. The marketing `/vpn` route and the Russian site remain unchanged.
+4. Backs up the original site configuration under `/var/backups/atmosvpn`, runs `nginx -t`, and reloads nginx gracefully. A validation or reload failure restores the original configuration. Repeated setup reuses the same directories and include.
+5. Creates a unique test file through SSH, reads it through the public HTTPS path, and removes it. No fake installer or manifest is published.
+6. Detects valid-date code-signing certificates with private keys, selecting automatically when only one exists. If several exist, it offers a numbered choice. The actual release must still pass Authenticode validation.
+7. Saves machine-specific settings to `%LOCALAPPDATA%\AtmosVPN\windows-release.json`, outside the public checkout. No credentials are copied into this file. Existing ignored `deploy/windows-release.local.json` configurations remain supported by the release script.
+
+The remaining local prerequisites are an SSH login usable without unattended password prompts and a trusted code-signing certificate available to the Windows account. If the SSH host has not been verified yet, log in with `ssh` normally first; setup and publication never disable host-key checking. A certificate provider requiring a PIN/UI needs `-CertificateRequiresUi` and manual publishing. Certificate issuance, hardware-key approval and Windows login cannot be completed by the repository script.
+
+No object-storage account, rclone installation, additional hosting service or GitHub Actions runner is required for SSH publishing. Older S3/rclone release configurations still work through their existing path.
+
+The release script reads the profile configuration first, then the legacy ignored file. Use `-Config` to select another private configuration explicitly. The build directory defaults to `%LOCALAPPDATA%\AtmosVPN\releases`; keep enough disk space for a full build and the installers you retain.
+
+The build still uses Visual Studio 2022 C++ tools, Qt 6.10 or later, Qt Installer Framework, CMake, Conan, Git and the Windows SDK `signtool`. `deploy/build.bat` discovers the installed toolchain. Set `QT_ROOT_PATH`, `QIF_ROOT_PATH` or `VCVARS_PATH` in the Windows account's environment when discovery needs an explicit path, so scheduled runs see the same settings.
 
 ## Build and publish
 
@@ -40,8 +58,8 @@ The release command:
 2. Sets the four-part version for CMake, enables tests, and builds the app and service together. The version must be greater than the published version; each component must be between 0 and 65535.
 3. Runs CTest before packaging. A failed build, test, signing operation or signature check stops the release. Signing the application binaries and IFW installer uses the existing CPack signing hooks.
 4. Keeps the signed installer and generated candidate `stable.json` in the printed release directory. The manifest includes the full commit, release date, platform, version, byte count and SHA-256 of the **signed** installer.
-5. Uploads the immutable installer, downloads it through the public HTTPS URL, and checks its size and SHA-256. It then archives the manifest.
-6. Publishes `stable.json` **last**, with `Cache-Control: no-store`, and verifies the public manifest. S3-compatible object replacement makes this final small-object write atomic. Old versioned installers remain available.
+5. Uploads the immutable installer and archives its manifest, then downloads the installer through the public HTTPS URL and checks its size and SHA-256.
+6. Publishes `stable.json` **last**, with `Cache-Control: no-store`, and verifies the public manifest. SSH uploads go into a private incoming directory; the server verifies and stages the immutable release before it becomes downloadable. After public installer verification, the server holds a publication lock and atomically replaces `stable.json` on the same filesystem. Old versioned installers remain available.
 
 Never manually change a checksum to make a failed verification pass. An installer upload or public verification failure must leave the stable manifest unchanged. A failure verifying the manifest after its upload means the upload may already be live; check hosting/caching before retrying.
 
@@ -80,11 +98,19 @@ This verifies the local file and signing certificate again, then follows the sam
 
 ## Optional scheduling without GitHub Actions
 
-Create and push a tag such as `windows/v5.1.1.12` on the intended commit. A Windows Task Scheduler task can run every 15 minutes under the configured build/signing account:
+After the first successful manual release, rerun setup with:
+
+```powershell
+.\deploy\setup-windows-release.ps1 -EnableSchedule
+```
+
+This registers an interactive-user Windows Task Scheduler task every 15 minutes. It requires the machine to be awake, the same Windows account to be logged on, SSH authentication to be usable, and signing to work without UI. The task ignores overlapping starts. Setup refuses scheduled publishing for a certificate configured as interactive.
+
+Create and push a tag such as `windows/v5.1.1.12` on the intended commit. The registered task uses the configured build/signing account and this command:
 
 ```text
 Program: powershell.exe
-Arguments: -NoProfile -File C:\path\to\repo\deploy\release-windows.ps1 -Ref latest-windows-tag -Publish
+Arguments: -NoProfile -File "C:\path\to\repo\deploy\release-windows.ps1" -Ref latest-windows-tag -Publish
 ```
 
 Replace the example local path. Keep the checkout containing the release script up to date. The script fetches tags, chooses the highest numeric Windows release tag, derives the version from it and skips a version/commit already published. Use Task Scheduler's “Do not start a new instance” setting; the script also holds its release lock. The machine must be awake and the signing provider must be usable by that account. A hardware certificate requiring UI should stay on manual releases.
@@ -101,7 +127,8 @@ Verification commands:
 
 ```powershell
 powershell -NoProfile -File .\deploy\tests\windows-release.tests.ps1
+powershell -NoProfile -File .\deploy\tests\windows-setup.tests.ps1
 ctest --test-dir .\deploy\build\client\tests -C Release --output-on-failure --no-tests=error
 ```
 
-Before the first public release, run a native Windows upgrade from the previous installer, check that the GUI and service versions agree, confirm that saved profiles/login survive, and reconnect the VPN. The release tests exercise publishing order and failure cases with mocked storage; they do not prove that the configured production hosting or certificate is ready.
+Before the first public release, run a native Windows upgrade from the previous installer, check that the GUI and service versions agree, confirm that saved profiles/login survive, and reconnect the VPN. The PowerShell release tests exercise SSH/S3 publishing order and failure cases with mocked transport. Run `python3 -m unittest discover -s deploy/tests -p test_release_host.py` on Linux to test server-side staging, atomic publication and nginx setup. These checks do not replace the first native Windows upgrade or the setup command’s real SSH/HTTPS probe.

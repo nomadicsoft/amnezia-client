@@ -1,6 +1,8 @@
 {
   "workDirectory": "%LOCALAPPDATA%\\AtmosVPN\\releases",
-  "remote": "atmosvpn:RELEASE_BUCKET/vpn/windows",
+  "transport": "ssh",
+  "sshTarget": "YOUR_EXISTING_SSH_ALIAS",
+  "sshPort": 0,
   "certificateSubject": "YOUR_CODE_SIGNING_CERTIFICATE_SUBJECT",
   "certificateThumbprint": "YOUR_CODE_SIGNING_CERTIFICATE_THUMBPRINT",
   "certificateRequiresUi": false

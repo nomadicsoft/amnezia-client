@@ -63,6 +63,8 @@ it over Qt Remote Objects. Android, iOS and the macOS App Store build
 
 Read [docs/windows-releases.md](docs/windows-releases.md) and [deploy/AGENTS.md](deploy/AGENTS.md) for Windows release or updater work. Public releases use `deploy/release-windows.ps1` on the local Windows signing machine, without GitHub Actions. Build/test/sign the GUI and service together, upload the immutable versioned installer, verify its public bytes, and publish `https://atmoscompute.com/vpn/windows/stable.json` last. Keep this contract in sync with the app. Retry failed uploads with the prepared artifact; never overwrite a released version or commit credentials.
 
+Windows release setup uses `deploy/setup-windows-release.ps1` and the existing web server over SSH. Keep hostnames and machine settings in the Windows profile, and reuse local OpenSSH credentials; never commit them. The server helper stages immutable releases and replaces the stable manifest atomically only after public installer verification. Do not introduce another hosting service for this workflow.
+
 ### Development builds
 
 Run from the repository root.

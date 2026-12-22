@@ -8,3 +8,5 @@ Follow the repository's `AGENTS.md`. For Windows builds, releases or updater cha
 Public releases use `deploy/release-windows.ps1` on the Windows signing machine, without GitHub Actions. Build the GUI and service together, run tests, sign and verify the versioned installer, upload it, verify the public HTTPS bytes, and publish `https://atmoscompute.com/vpn/windows/stable.json` last. Do not invent a different download host, publish upstream Amnezia installers, overwrite a released version, or store credentials in Git.
 
 Keep app parsing, filenames, release scripts and manifest schema consistent. Distinguish code/test validation from a native Windows upgrade and actual publication. Use the existing prepared artifact when retrying a failed upload.
+
+Windows release setup uses `deploy/setup-windows-release.ps1` and the existing web server over SSH. Keep hostnames and machine settings in the Windows profile, and reuse local OpenSSH credentials; never commit them. The server helper stages immutable releases and replaces the stable manifest atomically only after public installer verification. Do not introduce another hosting service for this workflow.
