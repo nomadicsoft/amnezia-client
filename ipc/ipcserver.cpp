@@ -20,6 +20,7 @@
 #include "xray.h"
 
 #ifdef Q_OS_WIN
+    #include "platforms/windows/daemon/windowsfirewall.h"
     #include "tapcontroller_win.h"
 #endif
 
@@ -27,6 +28,30 @@
 IpcServer::IpcServer(QObject *parent) : IpcInterfaceSource(parent)
 {
     connect(&m_pingHelper, &PingHelper::connectionLose, this, &IpcServer::connectionLose);
+}
+
+quint64 IpcServer::beginVpnProbe(const QString &endpoint, quint16 port, quint32 interfaceIndex)
+{
+#ifdef Q_OS_WIN
+    const auto firewall = WindowsFirewall::create(this);
+    return firewall ? firewall->beginVpnProbe(QHostAddress(endpoint), port, interfaceIndex) : 0;
+#else
+    Q_UNUSED(endpoint)
+    Q_UNUSED(port)
+    Q_UNUSED(interfaceIndex)
+    return 0;
+#endif
+}
+
+bool IpcServer::endVpnProbe(quint64 token)
+{
+#ifdef Q_OS_WIN
+    const auto firewall = WindowsFirewall::create(this);
+    return firewall && firewall->endVpnProbe(token);
+#else
+    Q_UNUSED(token)
+    return false;
+#endif
 }
 
 int IpcServer::createPrivilegedProcess()

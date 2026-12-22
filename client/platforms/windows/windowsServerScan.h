@@ -6,6 +6,8 @@
 #include "core/controllers/connectionController.h"
 #include "tunnelProbe.h"
 
+class IpcInterfaceReplica;
+
 class WindowsServerScan : public ServerScan
 {
 public:
@@ -16,6 +18,8 @@ private:
     enum class Mode { Foreground, Background, Automatic };
     void startScan(Mode mode);
     void checkBackground(const QString &id, quint64 token);
+    void runBackgroundProbe(const QJsonObject &request, const QHostAddress &endpoint, quint32 index, quint64 token,
+                            const QSharedPointer<IpcInterfaceReplica> &service, quint64 lease);
     void checkNetwork();
     void updateTimer();
     void cancelBackground();

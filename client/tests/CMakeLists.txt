@@ -461,6 +461,11 @@ print('SONAME patch done.')
 endif()
 
 if(WIN32)
+    add_executable(test_vpn_probe_firewall testVpnProbeFirewall.cpp ../platforms/windows/daemon/vpnProbeFirewall.cpp)
+    target_include_directories(test_vpn_probe_firewall PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
+    target_link_libraries(test_vpn_probe_firewall PRIVATE Qt6::Core Qt6::Network Qt6::Test fwpuclnt iphlpapi ws2_32)
+    add_test(NAME VpnProbeFirewallTest COMMAND test_vpn_probe_firewall)
+
     add_executable(test_tunnel_network testTunnelNetwork.cpp ../platforms/windows/tunnelNetwork.cpp)
     target_include_directories(test_tunnel_network PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
     target_link_libraries(test_tunnel_network PRIVATE Qt6::Core Qt6::Network Qt6::Test iphlpapi ws2_32)
