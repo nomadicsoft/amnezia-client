@@ -179,7 +179,7 @@ bool TunnelNetwork::Interface::isBound(const QAbstractSocket &socket) const
             && getsockopt(static_cast<SOCKET>(socket.socketDescriptor()), IPPROTO_IP, IP_UNICAST_IF,
                           reinterpret_cast<char *>(&selected), &length)
             == 0
-            && ntohl(selected) == index;
+            && selected == index;
 }
 
 quint32 TunnelNetwork::physicalInterface(const QHostAddress &endpoint)

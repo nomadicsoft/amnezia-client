@@ -461,6 +461,11 @@ print('SONAME patch done.')
 endif()
 
 if(WIN32)
+    add_executable(test_tunnel_network testTunnelNetwork.cpp ../platforms/windows/tunnelNetwork.cpp)
+    target_include_directories(test_tunnel_network PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
+    target_link_libraries(test_tunnel_network PRIVATE Qt6::Core Qt6::Network Qt6::Test iphlpapi ws2_32)
+    add_test(NAME TunnelNetworkTest COMMAND test_tunnel_network)
+
     add_executable(test_cloud_account testCloudAccount.cpp ../core/controllers/cloudAccount.cpp ../core/controllers/cloudAccountLaunch.cpp)
     target_include_directories(test_cloud_account PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
     target_link_libraries(test_cloud_account PRIVATE Qt6::Gui Qt6::Network Qt6::NetworkAuth Qt6::Test)
