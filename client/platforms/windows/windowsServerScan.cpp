@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QRemoteObjectPendingCallWatcher>
 
 #include "core/utils/constants/configKeys.h"
 #include "core/utils/constants/protocolConstants.h"
@@ -157,8 +158,12 @@ WindowsServerScan::WindowsServerScan(ConnectionController *controller, VpnConnec
     });
     connect(this, &ServerScan::cancelCheck, this, [this] {
         m_probe.cancel();
-        if (m_helper)
-            m_helper->kill();
+        if (m_helper) {
+            if (m_helper->state() == QProcess::NotRunning)
+                m_helper->deleteLater();
+            else
+                m_helper->kill();
+        }
     });
     connect(&m_probe, &TunnelProbe::finished, this, [this](Outcome outcome) {
         checkNetwork();
@@ -291,6 +296,12 @@ void WindowsServerScan::checkBackground(const QString &id, quint64 token)
         backgroundResult(token, tr("Background check requires an IPv4 full-tunnel profile"));
         return;
     }
+    bool validPort = false;
+    const auto port = data.value(configKey::port).toVariant().toUInt(&validPort);
+    if (!validPort || !port || port > 65535) {
+        backgroundResult(token, tr("Background check unavailable for this profile"));
+        return;
+    }
     const QJsonObject request {
         { "interface", qint64(index) },
         { "endpoint", endpoint.toString() + ":" + data.value(configKey::port).toVariant().toString() },
@@ -303,40 +314,85 @@ void WindowsServerScan::checkBackground(const QString &id, quint64 token)
         { "allowedIPs", ips },
         { "options", options },
     };
+    IpcClient::withInterface(
+            [this, request, endpoint, port, index, token](const auto &service) {
+                auto *watcher = new QRemoteObjectPendingCallWatcher(
+                        service->beginVpnProbe(endpoint.toString(), port, index), this);
+                const auto ready = [this, request, endpoint, index, token,
+                                    service](QRemoteObjectPendingCallWatcher *call) {
+                    call->disconnect(this);
+                    const auto lease =
+                            call->error() == QRemoteObjectPendingCall::NoError ? call->returnValue().toULongLong() : 0;
+                    call->deleteLater();
+                    checkNetwork();
+                    if (!isCurrent(token)) {
+                        if (lease)
+                            service->endVpnProbe(lease);
+                        return;
+                    }
+                    if (!lease) {
+                        backgroundResult(token, tr("Background check unavailable · firewall permission was not granted"));
+                        return;
+                    }
+                    runBackgroundProbe(request, endpoint, index, token, service, lease);
+                };
+                connect(watcher, &QRemoteObjectPendingCallWatcher::finished, this, ready);
+                if (watcher->isFinished())
+                    ready(watcher);
+            },
+            [this, token] {
+                if (isCurrent(token))
+                    backgroundResult(token, tr("Background check could not reach the Windows service"));
+            });
+}
+
+void WindowsServerScan::runBackgroundProbe(const QJsonObject &request, const QHostAddress &endpoint, quint32 index,
+                                           quint64 token, const QSharedPointer<IpcInterfaceReplica> &service,
+                                           quint64 lease)
+{
     auto *process = new QProcess(this);
     m_helper = process;
-    auto complete = [this, token, process, endpoint, index] {
+    connect(process, &QObject::destroyed, service.data(), [service, lease] { service->endVpnProbe(lease); });
+    auto complete = [this, token, process, endpoint, index, service, lease] {
+        process->disconnect(this);
         const QByteArray result = process->readAllStandardOutput().trimmed();
+        const bool succeeded = process->exitStatus() == QProcess::NormalExit && process->exitCode() == 0;
         process->deleteLater();
-        checkNetwork();
-        if (!isCurrent(token))
-            return;
-        if (TunnelNetwork::physicalInterface(endpoint) != index) {
-            networkChanged();
-            return;
-        }
-        if (m_settings->isStrictKillSwitchEnabled()) {
-            backgroundResult(token, tr("Background check interrupted by a connection settings change"));
-            return;
-        }
-        if (process->exitStatus() == QProcess::NormalExit && process->exitCode() == 0) {
-            if (result == "working")
-                return checked(token, Outcome::Working);
-            if (result == "dns_failed")
-                return checked(token, Outcome::DnsFailed);
-            if (result == "https_failed")
-                return checked(token, Outcome::HttpsFailed);
-            if (result == "local_send_failed")
-                return backgroundResult(token, tr("Windows could not send the VPN test on this network"), std::nullopt,
-                                        true);
-            if (result == "no_handshake") {
-                if (m_settings->isKillSwitchEnabled() && m_connectionState != Vpn::Disconnected)
-                    return backgroundResult(token, tr("No VPN reply during the background check · kill switch is on"),
-                                            std::nullopt, true);
-                return backgroundResult(token, tr("No VPN reply from this network during the check"), false);
+        auto *watcher = new QRemoteObjectPendingCallWatcher(service->endVpnProbe(lease), this);
+        const auto released = [this, token, endpoint, index, result, succeeded](QRemoteObjectPendingCallWatcher *call) {
+            call->disconnect(this);
+            const bool accessWasValid =
+                    call->error() == QRemoteObjectPendingCall::NoError && call->returnValue().toBool();
+            call->deleteLater();
+            checkNetwork();
+            if (!isCurrent(token))
+                return;
+            if (TunnelNetwork::physicalInterface(endpoint) != index) {
+                networkChanged();
+                return;
             }
-        }
-        backgroundResult(token, tr("Background check unavailable for this profile"));
+            if (!accessWasValid || m_settings->isStrictKillSwitchEnabled()) {
+                backgroundResult(token, tr("Background check interrupted by a connection settings change"));
+                return;
+            }
+            if (succeeded) {
+                if (result == "working")
+                    return checked(token, Outcome::Working);
+                if (result == "dns_failed")
+                    return checked(token, Outcome::DnsFailed);
+                if (result == "https_failed")
+                    return checked(token, Outcome::HttpsFailed);
+                if (result == "local_send_failed")
+                    return backgroundResult(token, tr("Windows could not send the VPN test on this network"),
+                                            std::nullopt, true);
+                if (result == "no_handshake")
+                    return backgroundResult(token, tr("No VPN reply from this network during the check"), false);
+            }
+            backgroundResult(token, tr("Background check unavailable for this profile"));
+        };
+        connect(watcher, &QRemoteObjectPendingCallWatcher::finished, this, released);
+        if (watcher->isFinished())
+            released(watcher);
     };
     connect(process, &QProcess::finished, this, complete);
     connect(process, &QProcess::errorOccurred, this, [complete](QProcess::ProcessError error) {

@@ -132,9 +132,12 @@ WindowsFirewall* WindowsFirewall::create(QObject* parent) {
   return s_instance;
 }
 
-WindowsFirewall::WindowsFirewall(HANDLE session, QObject* parent)
-    : QObject(parent), m_sessionHandle(session) {
-  MZ_COUNT_CTOR(WindowsFirewall);
+WindowsFirewall::WindowsFirewall(HANDLE session, QObject *parent)
+    : QObject(parent),
+      m_sessionHandle(session),
+      m_probeFirewall(QCoreApplication::applicationDirPath() + "/amneziawg-probe.exe", this)
+{
+    MZ_COUNT_CTOR(WindowsFirewall);
 }
 
 WindowsFirewall::~WindowsFirewall() {
@@ -174,6 +177,8 @@ bool WindowsFirewall::initSublayer() {
 }
 
 bool WindowsFirewall::enableInterface(int vpnAdapterIndex) {
+    if (!m_probeFirewall.clear())
+        return false;
 // Checks if the FW_Rule was enabled succesfully,
 // disables the whole killswitch and returns false if not.
 #define FW_OK(rule)                                                       \
@@ -402,6 +407,8 @@ bool WindowsFirewall::disableKillSwitch() {
 }
 
 bool WindowsFirewall::allowAllTraffic() {
+    if (!m_probeFirewall.clear())
+        return false;
     auto result = FwpmTransactionBegin(m_sessionHandle, NULL);
     auto cleanup = qScopeGuard([&] {
         if (result != ERROR_SUCCESS) {
@@ -433,6 +440,17 @@ bool WindowsFirewall::allowAllTraffic() {
     m_activeRules.clear();
     logger.debug() << "Firewall Disabled!";
     return true;
+}
+
+quint64 WindowsFirewall::beginVpnProbe(const QHostAddress &endpoint, quint16 port, quint32 interfaceIndex)
+{
+    return m_probeFirewall.open(endpoint, port, interfaceIndex, ST_FW_WINFW_BASELINE_SUBLAYER_KEY,
+                                KillSwitch::instance()->isStrictKillSwitchEnabled());
+}
+
+bool WindowsFirewall::endVpnProbe(quint64 token)
+{
+    return m_probeFirewall.close(token);
 }
 
 bool WindowsFirewall::allowTrafficForAppOnAll(const QString& exePath,

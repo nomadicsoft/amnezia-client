@@ -48,6 +48,9 @@ class IpcInterface
     SLOT( bool startNetworkCheck(const QString& serverIpv4Gateway, const QString& deviceIpv4Address) );
     SLOT( bool stopNetworkCheck() );
 
+    SLOT(quint64 beginVpnProbe(const QString &endpoint, quint16 port, quint32 interfaceIndex));
+    SLOT(bool endVpnProbe(quint64 token));
+
     SIGNAL( connectionLose() );
     SIGNAL( wakeup() );
     SIGNAL( networkChanged() );
