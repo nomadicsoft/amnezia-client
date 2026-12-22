@@ -16,6 +16,8 @@ winbuild*.bat
 .cursor/*
 !.cursor/rules/
 deploy/windows-release.local.json
+*.pfx
+*.p12
 AtmosVPN_*.exe
 
 

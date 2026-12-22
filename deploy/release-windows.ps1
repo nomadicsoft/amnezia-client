@@ -6,22 +6,27 @@ param(
     [Parameter(ParameterSetName = 'Build')][string]$Notes,
     [Parameter(ParameterSetName = 'Build')][switch]$Publish,
     [Parameter(Mandatory, ParameterSetName = 'Prepared')][string]$PreparedRelease,
-    [string]$Config = (Join-Path $PSScriptRoot 'windows-release.local.json')
+    [string]$Config
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'windows-release-functions.ps1')
+. (Join-Path $PSScriptRoot 'windows-release-settings.ps1')
 
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
     throw 'Build and publish releases from the Windows signing machine.'
 }
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$Config = Get-ReleaseConfigPath $repo $Config
+if (-not (Test-Path -LiteralPath $Config)) {
+    throw 'Run deploy/setup-windows-release.ps1 once on this Windows account before publishing releases.'
+}
 $settings = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
 $publicBaseUrl = 'https://atmoscompute.com/vpn/windows'
 if ($settings.certificateThumbprint -notmatch '^[a-fA-F0-9]{40}$' -or
-    [string]::IsNullOrWhiteSpace($settings.certificateSubject) -or
-    $settings.remote -notmatch '^[a-zA-Z0-9_-]+:[^\s]+$') {
-    throw 'Configure the signing certificate and S3-compatible rclone destination in the local release config.'
+    [string]::IsNullOrWhiteSpace($settings.certificateSubject)) {
+    throw 'Run setup-windows-release.ps1 to configure the signing certificate and upload destination.'
 }
 $work = [Environment]::ExpandEnvironmentVariables($settings.workDirectory)
 if (-not [IO.Path]::IsPathRooted($work)) { throw 'workDirectory must be an absolute path.' }
@@ -29,11 +34,10 @@ $null = New-Item -ItemType Directory -Force -Path $work
 $lock = [IO.File]::Open((Join-Path $work 'release.lock'), [IO.FileMode]::OpenOrCreate,
                        [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
 $checkout = $null
-$repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $previousEnvironment = @{}
 try {
     if ($PSCmdlet.ParameterSetName -eq 'Prepared') {
-        Publish-WindowsRelease (Resolve-Path $PreparedRelease).Path $settings.remote $publicBaseUrl $settings.certificateThumbprint
+        Publish-ConfiguredRelease $settings (Resolve-Path $PreparedRelease).Path $publicBaseUrl
         return
     }
     Invoke-ReleaseCommand 'git' @('-C', $repo, 'fetch', '--prune', '--tags', 'origin')
@@ -84,6 +88,7 @@ try {
     Push-Location $checkout
     try {
         & (Join-Path $checkout 'deploy/tests/windows-release.tests.ps1')
+        & (Join-Path $PSScriptRoot 'tests/windows-setup.tests.ps1')
         & (Join-Path $checkout 'deploy/build.bat') -arch x64 -i ifw
         if ($LASTEXITCODE -ne 0) { throw "Windows build, tests or packaging failed (exit $LASTEXITCODE)." }
     } finally {
@@ -120,7 +125,7 @@ try {
     [IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 6), [Text.UTF8Encoding]::new($false))
     Write-Host "Prepared release: $artifactDirectory"
     if ($Publish) {
-        Publish-WindowsRelease $artifactDirectory $settings.remote $publicBaseUrl $settings.certificateThumbprint
+        Publish-ConfiguredRelease $settings $artifactDirectory $publicBaseUrl
     }
 } finally {
     foreach ($name in $previousEnvironment.Keys) {
