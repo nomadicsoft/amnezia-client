@@ -208,6 +208,7 @@ PageType {
                     id: switcherAutoUpdateCheckRow
 
                     Layout.fillWidth: true
+                    visible: UpdateController.updatesEnabled
 
                     text: qsTr("Check for updates automatically")
                     subtitle: qsTr("Check for a new app version at startup")

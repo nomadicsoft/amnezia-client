@@ -198,6 +198,7 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 endif()
 
 if(WIN32)
+    target_sources(${PROJECT} PRIVATE platforms/windows/updateInstaller.cpp platforms/windows/updateInstaller.h)
     configure_file(
         ${CMAKE_CURRENT_LIST_DIR}/platforms/windows/amneziavpn.rc.in
         ${CMAKE_CURRENT_BINARY_DIR}/amneziavpn.rc
@@ -210,6 +211,9 @@ if(WIN32)
         iphlpapi
         ws2_32
         gdi32
+        wintrust
+        crypt32
+        shell32
     )
 
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup")

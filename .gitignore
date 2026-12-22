@@ -12,6 +12,11 @@ winbuild*.bat
 .vscode/
 .venv/
 .cursor*
+!.cursor/
+.cursor/*
+!.cursor/rules/
+deploy/windows-release.local.json
+AtmosVPN_*.exe
 
 
 # Qt-es

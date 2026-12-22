@@ -5,17 +5,24 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkReply>
+#include <QSysInfo>
 #include <QTimer>
 #include <QUrl>
 
 #include "amneziaApplication.h"
-#include "logger.h"
 #include "core/controllers/gatewayController.h"
+#include "core/network/appUpdateClient.h"
 #include "core/utils/api/gatewayPayloadBuilder.h"
 #include "core/utils/appUiConfig.h"
 #include "core/utils/constants/apiConstants.h"
 #include "core/utils/constants/apiKeys.h"
 #include "core/utils/selfhosted/scriptsRegistry.h"
+#include "logger.h"
+#include "version.h"
+
+#ifdef Q_OS_WIN
+    #include "platforms/windows/updateInstaller.h"
+#endif
 
 #if defined(Q_OS_ANDROID)
     #include "platforms/android/android_controller.h"
@@ -52,6 +59,40 @@ namespace
 UpdateController::UpdateController(SecureAppSettingsRepository* appSettingsRepository, QObject *parent)
     : QObject(parent), m_appSettingsRepository(appSettingsRepository)
 {
+#ifdef Q_OS_WIN
+    if (!updatesEnabled())
+        return;
+    m_manifestUpdate = new AppUpdateClient(amnApp->networkManager(), QUrl(QStringLiteral(CLIENT_UPDATE_MANIFEST_URL)),
+                                           QStringLiteral(APP_VERSION), this);
+    connect(m_manifestUpdate, &AppUpdateClient::checkingChanged, this, &UpdateController::updateCheckRunningChanged);
+    connect(m_manifestUpdate, &AppUpdateClient::checkFailed, this, &UpdateController::updateCheckFailed);
+    connect(m_manifestUpdate, &AppUpdateClient::current, this, &UpdateController::updateNotFound);
+    connect(m_manifestUpdate, &AppUpdateClient::available, this, [this] {
+        const auto &release = *m_manifestUpdate->release();
+        m_version = release.version;
+        m_releaseDate = release.date.toString(Qt::ISODate);
+        m_description = release.description;
+        m_improvements = release.changes;
+        setUpdateState(m_manifestUpdate->installerPath().isEmpty() ? UpdateState::State::Idle
+                                                                   : UpdateState::State::ReadyToInstall);
+        emit updateFound();
+    });
+    connect(m_manifestUpdate, &AppUpdateClient::downloading, this,
+            [this] { setUpdateState(UpdateState::State::Downloading); });
+    connect(m_manifestUpdate, &AppUpdateClient::downloaded, this,
+            [this] { setUpdateState(UpdateState::State::ReadyToInstall); });
+    connect(m_manifestUpdate, &AppUpdateClient::downloadFailed, this,
+            [this] { setUpdateState(UpdateState::State::DownloadError); });
+#endif
+}
+
+bool UpdateController::updatesEnabled() const
+{
+#ifdef Q_OS_WIN
+    return CLIENT_ENABLE_APP_UPDATES && QSysInfo::buildCpuArchitecture() == "x86_64";
+#else
+    return CLIENT_ENABLE_APP_UPDATES;
+#endif
 }
 
 QString UpdateController::getVersion() const
@@ -116,7 +157,7 @@ void UpdateController::setUpdateState(UpdateState::State state)
 
 bool UpdateController::isUpdateCheckRunning() const
 {
-    return m_updateCheckRunning;
+    return m_manifestUpdate ? m_manifestUpdate->checking() : m_updateCheckRunning;
 }
 
 void UpdateController::setUpdateCheckRunning(bool running)
@@ -131,6 +172,12 @@ void UpdateController::setUpdateCheckRunning(bool running)
 void UpdateController::checkForUpdates()
 {
 #if !CLIENT_ENABLE_APP_UPDATES
+    return;
+#endif
+
+#ifdef Q_OS_WIN
+    if (m_manifestUpdate)
+        m_manifestUpdate->check();
     return;
 #endif
 
@@ -206,6 +253,11 @@ void UpdateController::openStorePage() const
 void UpdateController::startUpdate()
 {
 #if !CLIENT_ENABLE_APP_UPDATES
+    return;
+#endif
+#ifdef Q_OS_WIN
+    if (m_manifestUpdate)
+        m_manifestUpdate->download();
     return;
 #endif
     if (isStoreUpdate()) {
@@ -306,7 +358,8 @@ void UpdateController::installUpdate()
     }
 
     #if defined(Q_OS_WINDOWS)
-    runWindowsInstaller(kInstallerLocalPath);
+    if (m_manifestUpdate && m_manifestUpdate->release())
+        runWindowsInstaller(m_manifestUpdate->installerPath());
     #elif defined(Q_OS_MACOS) && !defined(MACOS_NE)
     runMacInstaller(kInstallerLocalPath);
     #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
@@ -318,17 +371,19 @@ void UpdateController::installUpdate()
 #if defined(Q_OS_WINDOWS)
 int UpdateController::runWindowsInstaller(const QString &installerPath)
 {
-    qint64 pid;
-    bool success = QProcess::startDetached(installerPath, QStringList(), QString(), &pid);
-
-    if (success) {
-        logger.info() << "Installation process started with PID:" << pid;
-    } else {
-        logger.error() << "Failed to start installation process";
-        return -1;
+    const auto result = WindowsUpdateInstaller::launch(*m_manifestUpdate->release(), installerPath);
+    if (result == WindowsUpdateInstaller::Result::Started) {
+        m_manifestUpdate->preserveInstaller();
+        QCoreApplication::quit();
+        return 0;
     }
-
-    return 0;
+    if (result == WindowsUpdateInstaller::Result::Untrusted) {
+        setUpdateState(UpdateState::State::DownloadError);
+        emit installationFailed(tr("The installer could not be verified. Download the update again."));
+    } else if (result == WindowsUpdateInstaller::Result::Failed) {
+        emit installationFailed(tr("Could not start the installer. Please try again."));
+    }
+    return -1;
 }
 #endif
 

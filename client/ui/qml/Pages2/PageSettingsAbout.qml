@@ -222,7 +222,7 @@ PageType {
 
                         variant: ButtonType.Text
                         size: ButtonType.Medium
-                        visible: !GC.isAtmosVpn
+                        visible: UpdateController.updatesEnabled
                         loading: UpdateController.isCheckRunning
                         enabled: !UpdateController.isCheckRunning
 

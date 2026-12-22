@@ -24,11 +24,17 @@ PageType {
     Connections {
         target: UpdateController
 
+        function onInstallationFailed(message) {
+            PageController.showNotificationMessage(message)
+        }
+
         function onUpdateStateChanged() {
             if (UpdateController.updateState === UpdateState.ReadyToInstall) {
                 PageController.showNotificationMessage(qsTr("Done. Install the update"))
             } else if (UpdateController.updateState === UpdateState.DownloadError) {
-                PageController.showNotificationMessage(qsTr("Download failed. Download manually from amnezia.org"))
+                PageController.showNotificationMessage(GC.isAtmosVpn
+                                                       ? qsTr("Download failed. Please try again.")
+                                                       : qsTr("Download failed. Download manually from amnezia.org"))
             }
         }
     }
@@ -242,7 +248,14 @@ PageType {
 
                 switch (UpdateController.updateState) {
                 case UpdateState.ReadyToInstall:
-                    UpdateController.install()
+                    if (GC.isAtmosVpn && Qt.platform.os === "windows") {
+                        Dialogs.askQuestion(qsTr("Install update?"),
+                                            qsTr("AtmosVPN will close and your VPN connection will disconnect during installation."),
+                                            qsTr("Install"), qsTr("Cancel"),
+                                            function() { UpdateController.install() }, function() {})
+                    } else {
+                        UpdateController.install()
+                    }
                     break
                 case UpdateState.DownloadError:
                     UpdateController.retry()

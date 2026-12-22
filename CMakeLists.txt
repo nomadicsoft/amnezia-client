@@ -90,6 +90,11 @@ if(WIN32 OR ANDROID)
     set(CLIENT_ENABLE_APP_UPDATES 0)
 endif()
 
+if(WIN32)
+    set(CLIENT_ENABLE_APP_UPDATES 1)
+    set(CLIENT_UPDATE_MANIFEST_URL "https://atmoscompute.com/vpn/windows/stable.json")
+endif()
+
 add_subdirectory(client)
 
 if(NOT IOS AND NOT ANDROID AND NOT MACOS_NE)

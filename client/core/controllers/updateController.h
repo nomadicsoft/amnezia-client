@@ -7,6 +7,8 @@
 
 #include "core/repositories/secureAppSettingsRepository.h"
 
+class AppUpdateClient;
+
 namespace UpdateState
 {
     Q_NAMESPACE
@@ -41,6 +43,7 @@ public:
     UpdateState::State getUpdateState() const;
     bool isStoreUpdate() const;
     bool isUpdateCheckRunning() const;
+    bool updatesEnabled() const;
 
 public slots:
     void checkForUpdates();
@@ -53,6 +56,7 @@ signals:
     void updateCheckFailed();
     void updateStateChanged();
     void updateCheckRunningChanged();
+    void installationFailed(const QString &message);
 
 private:
     void setUpdateState(UpdateState::State state);
@@ -62,6 +66,7 @@ private:
     void openStorePage() const;
 
     SecureAppSettingsRepository* m_appSettingsRepository;
+    AppUpdateClient *m_manifestUpdate = nullptr;
 
     QString m_version;
     QString m_releaseDate;
