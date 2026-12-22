@@ -42,6 +42,7 @@ SheetType {
                 Layout.rightMargin: 16
 
                 text: qsTr("Telegram")
+                visible: !GC.isAtmosVpn
                 subtitle: qsTr("We'll reply in chat")
                 icon.source: "qrc:/images/controls/telegram.svg"
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"
@@ -56,13 +57,13 @@ SheetType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
-                text: qsTr("support@amnezia.org")
+                text: GC.isAtmosVpn ? "info@atmoscompute.com" : qsTr("support@amnezia.org")
                 subtitle: qsTr("Support email")
                 icon.source: "qrc:/images/controls/mail.svg"
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"
 
                 onClicked: {
-                    Qt.openUrlExternally(qsTr("mailto:support@amnezia.org"))
+                    Qt.openUrlExternally(GC.isAtmosVpn ? "mailto:info@atmoscompute.com" : qsTr("mailto:support@amnezia.org"))
                 }
             }
 
@@ -72,13 +73,13 @@ SheetType {
                 Layout.rightMargin: 16
 
                 showSeparator: false
-                text: qsTr("amnezia.org")
+                text: GC.isAtmosVpn ? "atmoscompute.com" : qsTr("amnezia.org")
                 subtitle: qsTr("Download the update manually")
                 icon.source: "qrc:/images/controls/amnezia.svg"
                 trailingIconSource: "qrc:/images/controls/chevron-right.svg"
 
                 onClicked: {
-                    Qt.openUrlExternally(LanguageUiController.getCurrentSiteUrl(""))
+                    Qt.openUrlExternally(GC.isAtmosVpn ? "https://atmoscompute.com/vpn" : LanguageUiController.getCurrentSiteUrl(""))
                 }
             }
         }

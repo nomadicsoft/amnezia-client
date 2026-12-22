@@ -59,6 +59,12 @@ it over Qt Remote Objects. Android, iOS and the macOS App Store build
 
 ## Essential Commands
 
+### AtmosVPN Windows releases
+
+Read [docs/windows-releases.md](docs/windows-releases.md) and [deploy/AGENTS.md](deploy/AGENTS.md) for Windows release or updater work. Public releases use `deploy/release-windows.ps1` on the local Windows signing machine, without GitHub Actions. Build/test/sign the GUI and service together, upload the immutable versioned installer, verify its public bytes, and publish `https://atmoscompute.com/vpn/windows/stable.json` last. Keep this contract in sync with the app. Retry failed uploads with the prepared artifact; never overwrite a released version or commit credentials.
+
+### Development builds
+
 Run from the repository root.
 
 ```bash

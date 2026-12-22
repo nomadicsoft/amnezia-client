@@ -6,12 +6,39 @@ set "BUILD_DIR=%PROJECT_DIR%\deploy\build"
 
 :parse_args
 if "%~1"=="" goto :done_args
-if /i "%~1" == "-i"             set "ARG_BUILD_INSTALLERS=!ARG_BUILD_INSTALLERS! %~2" & shift
-if /i "%~1" == "--installer"    set "ARG_BUILD_INSTALLERS=!ARG_BUILD_INSTALLERS! %~2" & shift
-if /i "%~1" == "-arch"          set "ARCH=%~2" & shift
-if /i "%~1" == "--architecture" set "ARCH=%~2" & shift
-if /i "%~1" == "--sign-cloud"   set "SIGNTOOL_SUBJECT_NAME=%~2" & shift
-if /i "%~1" == "--sign-phys"    set "SIGNTOOL_SUBJECT_NAME=%~2" & set "SIGNTOOL_CERT_HAS_UI=true" & shift
+if "%~2"=="" (
+    echo ERROR: Missing value for "%~1"
+    goto :fail
+)
+if /i "%~1" == "-i" (
+    set "ARG_BUILD_INSTALLERS=!ARG_BUILD_INSTALLERS! %~2"
+    goto :next_arg
+)
+if /i "%~1" == "--installer" (
+    set "ARG_BUILD_INSTALLERS=!ARG_BUILD_INSTALLERS! %~2"
+    goto :next_arg
+)
+if /i "%~1" == "-arch" (
+    set "ARCH=%~2"
+    goto :next_arg
+)
+if /i "%~1" == "--architecture" (
+    set "ARCH=%~2"
+    goto :next_arg
+)
+if /i "%~1" == "--sign-cloud" (
+    set "SIGNTOOL_SUBJECT_NAME=%~2"
+    goto :next_arg
+)
+if /i "%~1" == "--sign-phys" (
+    set "SIGNTOOL_SUBJECT_NAME=%~2"
+    set "SIGNTOOL_CERT_HAS_UI=true"
+    goto :next_arg
+)
+echo ERROR: Unknown option "%~1"
+goto :fail
+:next_arg
+shift
 shift
 goto :parse_args
 :done_args
@@ -73,14 +100,14 @@ if not defined QIF_ROOT_PATH set "QIF_ROOT_PATH=%_qif_root_path%"
 :: use vswhere to find path to vcvarsall.bat
 if not defined VCINSTALLDIR (
     if not defined VS_INSTALLER_PATH set "VS_INSTALLER_PATH=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
-    if exist "%VS_INSTALLER_PATH%" (
-        if defined "%VS_INSTALLATION_VERSION%" (
+    if exist "!VS_INSTALLER_PATH!" (
+        if defined VS_INSTALLATION_VERSION (
             set "_version=-version [%VS_INSTALLATION_VERSION%]"
         ) else (
             set "_version=-latest"
         )
         for /f "usebackq tokens=*" %%I in (
-            `"%VS_INSTALLER_PATH%" -products * %_version% -property resolvedInstallationPath`
+            `"!VS_INSTALLER_PATH!" -products * !_version! -property resolvedInstallationPath`
         ) do (
             if not defined VCVARS_PATH set "VCVARS_PATH=%%I\VC\Auxiliary\Build\vcvarsall.bat"
         )
@@ -98,16 +125,24 @@ if exist "%VCVARS_PATH%" (
 :: build project and installers
 set "_tests_arg="
 if defined AMNEZIA_BUILD_TESTS set "_tests_arg=-DAMNEZIA_BUILD_TESTS=%AMNEZIA_BUILD_TESTS%"
+set "_version_arg="
+if defined AMNEZIAVPN_VERSION set "_version_arg=-DAMNEZIAVPN_VERSION:STRING=%AMNEZIAVPN_VERSION%"
+set "PATH=%QT_ROOT_PATH%\msvc2022_%_qt_postfix_arg%\bin;%PATH%"
 @echo on
-cmake -S "%PROJECT_DIR%" -B "%BUILD_DIR%" -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=%QT_ROOT_PATH%\msvc2022_%_qt_postfix_arg%" "-DCMAKE_VS_GLOBALS=UseMultiToolTask=true;EnforceProcessCountAcrossBuilds=true" %_tests_arg% || goto :fail
+cmake -S "%PROJECT_DIR%" -B "%BUILD_DIR%" -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=%QT_ROOT_PATH%\msvc2022_%_qt_postfix_arg%" "-DCMAKE_VS_GLOBALS=UseMultiToolTask=true;EnforceProcessCountAcrossBuilds=true" %_tests_arg% %_version_arg% || goto :fail
 cmake --build "%BUILD_DIR%" --config Release -- /m  || goto :fail
 @echo off
+if /i "%AMNEZIA_RUN_TESTS%" == "ON" (
+    set "QT_QPA_PLATFORM=offscreen"
+    ctest --test-dir "%BUILD_DIR%\client\tests" -C Release --output-on-failure --no-tests=error
+    if errorlevel 1 goto :fail
+)
 for %%I in (%ARG_BUILD_INSTALLERS%) do (
     if /i "%%I" == "ifw" call :do_ifw
     if /i "%%I" == "wix" call :do_wix
     if errorlevel 1 goto :fail
 )
-goto :eof
+exit /b 0
 
 :: bakes IFW installer
 :do_ifw

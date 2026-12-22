@@ -1,0 +1,10 @@
+---
+description: AtmosVPN Windows build, update and publishing contract
+alwaysApply: true
+---
+
+Follow the repository's `AGENTS.md`. For Windows builds, releases or updater changes, read `docs/windows-releases.md` and `deploy/AGENTS.md`.
+
+Public releases use `deploy/release-windows.ps1` on the Windows signing machine, without GitHub Actions. Build the GUI and service together, run tests, sign and verify the versioned installer, upload it, verify the public HTTPS bytes, and publish `https://atmoscompute.com/vpn/windows/stable.json` last. Do not invent a different download host, publish upstream Amnezia installers, overwrite a released version, or store credentials in Git.
+
+Keep app parsing, filenames, release scripts and manifest schema consistent. Distinguish code/test validation from a native Windows upgrade and actual publication. Use the existing prepared artifact when retrying a failed upload.
