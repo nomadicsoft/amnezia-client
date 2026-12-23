@@ -1,6 +1,6 @@
 # AtmosVPN Windows releases
 
-Windows releases are built and signed on our Windows machine. GitHub stores source and release tags; GitHub Actions is not part of this workflow. Use `deploy/release-windows.ps1` for releases so the app, Windows service, probe helper, installer and manifest come from one commit and one version.
+Builds are started manually on the Windows machine. No release watcher or scheduled task is configured. Download hosting can be set up now; code signing and public updater releases are deferred until a signing certificate is available. The signed release workflow remains `deploy/release-windows.ps1`, keeping the app, Windows service, probe helper, installer and manifest on one commit and version.
 
 ## Public contract
 
@@ -22,29 +22,51 @@ From the existing Windows build checkout, run:
 .\deploy\setup-windows-release.ps1
 ```
 
-The script asks for the existing SSH alias or `user@hostname` for the **atmoscompute.com web server** when no configuration exists. It reuses Windows OpenSSH authentication, including the SSH agent, private-key files and verified host keys. The public repository contains no SSH credentials or production server addresses. Optional arguments are `-SshTarget`, `-SshPort`, `-NginxSite`, `-CertificateThumbprint` and `-CertificateRequiresUi`. An omitted port preserves the SSH alias's configured port.
+The script asks for the existing SSH alias or `user@hostname` for the **atmoscompute.com web server** when no configuration exists. It reuses Windows OpenSSH authentication, including the SSH agent, private-key files and verified host keys. The public repository contains no SSH credentials or production server addresses. Optional hosting arguments are `-SshTarget`, `-SshPort` and `-NginxSite`. Signing is an explicit later step using `-ConfigureSigning`; certificate arguments also opt into that step. An omitted port preserves the SSH alias's configured port.
 
 The setup command:
 
-1. Checks the local SSH client and existing build tools. Use the same developer terminal as the working Windows build; the existing Visual Studio/Qt/Conan toolchain remains in use.
+1. Checks the local SSH client and reuses the existing SSH login. Hosting setup does not require the build toolchain or a signing certificate.
 2. Copies the two setup/helper scripts to a unique temporary directory on the existing web server. The first server setup needs root or passwordless sudo and Python 3.8+.
-3. Finds the unique HTTPS nginx site for `atmoscompute.com`, creates `/srv/atmosvpn-releases`, and adds one include for `/vpn/windows/`. If automatic selection is ambiguous, supply `-NginxSite` with the actual configuration path. Conflicting download routes are rejected. The marketing `/vpn` route and the Russian site remain unchanged.
-4. Backs up the original site configuration under `/var/backups/atmosvpn`, runs `nginx -t`, and reloads nginx gracefully. A validation or reload failure restores the original configuration. Repeated setup reuses the same directories and include.
-5. Creates a unique test file through SSH, reads it through the public HTTPS path, and removes it. No fake installer or manifest is published.
-6. Detects valid-date code-signing certificates with private keys, selecting automatically when only one exists. If several exist, it offers a numbered choice. The actual release must still pass Authenticode validation.
-7. Saves machine-specific settings to `%LOCALAPPDATA%\AtmosVPN\windows-release.json`, outside the public checkout. No credentials are copied into this file. Existing ignored `deploy/windows-release.local.json` configurations remain supported by the release script.
+3. Detects standard nginx or RunCloud. For RunCloud it uses `/usr/local/sbin/nginx-rc` (or its installed alternative) with `/etc/nginx-rc/nginx.conf`, follows the active configuration includes, and finds the HTTPS server for `atmoscompute.com`.
+4. Creates `/srv/atmosvpn-releases` and configures `/vpn/windows/`. On RunCloud it writes an application-specific `*.location.main-before.atmosvpn-windows-downloads.conf` or `*.location.main.atmosvpn-windows-downloads.conf` file through an existing custom include under `/etc/nginx-rc/extra.d/`. It does not edit RunCloud's generated site files. Missing custom includes or conflicting routes stop setup with an explanation. On standard nginx it adds the existing download snippet to the selected site.
+5. Backs up changed configuration files under `/var/backups/atmosvpn`, validates configuration with the detected binary, and reloads gracefully. A validation or reload failure restores the previous configuration. The marketing `/vpn` route and the Russian site remain unchanged.
+6. Creates a unique test file through SSH, reads it through the public HTTPS path, and removes it. No installer or update manifest is published.
+7. Saves machine-specific settings to `%LOCALAPPDATA%\AtmosVPN\windows-release.json`, outside the public checkout. No credentials are copied into this file. Existing ignored `deploy/windows-release.local.json` configurations remain supported by the release script. Rerunning hosting setup preserves existing signing/build settings and does not access the certificate store unless signing was explicitly requested.
 
-The remaining local prerequisites are an SSH login usable without unattended password prompts and a trusted code-signing certificate available to the Windows account. If the SSH host has not been verified yet, log in with `ssh` normally first; setup and publication never disable host-key checking. A certificate provider requiring a PIN/UI needs `-CertificateRequiresUi` and manual publishing. Certificate issuance, hardware-key approval and Windows login cannot be completed by the repository script.
+If automatic site selection is ambiguous, supply `-NginxSite` with the actual nginx site configuration path. RunCloud setup reads the managed files to find the correct custom include; it never replaces or patches those managed files. See [RunCloud's nginx layout](https://runcloud.io/docs/cheat-sheet-nginx) and [custom configuration types](https://runcloud.io/blog/nginx-config).
+
+The local prerequisite for hosting is an SSH login usable without unattended password prompts. If the SSH host has not been verified yet, log in with `ssh` normally first; setup and publication never disable host-key checking. The setup command never registers a scheduled task.
 
 No object-storage account, rclone installation, additional hosting service or GitHub Actions runner is required for SSH publishing. Older S3/rclone release configurations still work through their existing path.
 
 The release script reads the profile configuration first, then the legacy ignored file. Use `-Config` to select another private configuration explicitly. The build directory defaults to `%LOCALAPPDATA%\AtmosVPN\releases`; keep enough disk space for a full build and the installers you retain.
 
-The build still uses Visual Studio 2022 C++ tools, Qt 6.10 or later, Qt Installer Framework, CMake, Conan, Git and the Windows SDK `signtool`. `deploy/build.bat` discovers the installed toolchain. Set `QT_ROOT_PATH`, `QIF_ROOT_PATH` or `VCVARS_PATH` in the Windows account's environment when discovery needs an explicit path, so scheduled runs see the same settings.
+The build still uses Visual Studio 2022 C++ tools, Qt 6.10 or later, Qt Installer Framework, CMake, Conan, Git and the Windows SDK `signtool`. `deploy/build.bat` discovers the installed toolchain. Set `QT_ROOT_PATH`, `QIF_ROOT_PATH` or `VCVARS_PATH` in the Windows account's environment when discovery needs an explicit path.
 
-## Build and publish
+## Manual builds while signing is deferred
 
-From a checkout containing this workflow, in PowerShell:
+Use the existing Windows toolchain and build command:
+
+```powershell
+.\deploy\build.bat -arch x64 -i ifw
+```
+
+This builds locally without publishing an update manifest. Download hosting remains ready for later releases. The app updater and `release-windows.ps1` continue to require a valid signed installer.
+
+## Configure signing later
+
+Once a trusted code-signing certificate is available to the Windows account, run:
+
+```powershell
+.\deploy\setup-windows-release.ps1 -ConfigureSigning
+```
+
+This verifies hosting again and lets you select the certificate. `-CertificateThumbprint` selects one explicitly; `-CertificateRequiresUi` marks a provider needing a signing prompt. If no matching certificate exists, hosting settings are retained and only the requested signing step fails. No subscription or certificate is purchased by the script.
+
+## Manually build and publish a signed release
+
+After signing has been configured, run in PowerShell:
 
 ```powershell
 .\deploy\release-windows.ps1 -Ref origin/dev -Version 5.1.1.12 -Notes .\release-notes.txt -Publish
@@ -95,25 +117,6 @@ Keep the release directory printed by the build. Publishing that exact artifact 
 ```
 
 This verifies the local file and signing certificate again, then follows the same publication sequence. An already-published identical release is a no-op. A version already published with different contents, or an attempted downgrade, is rejected. To withdraw a bad release, publish a corrected build with a higher version; the client never automatically downgrades.
-
-## Optional scheduling without GitHub Actions
-
-After the first successful manual release, rerun setup with:
-
-```powershell
-.\deploy\setup-windows-release.ps1 -EnableSchedule
-```
-
-This registers an interactive-user Windows Task Scheduler task every 15 minutes. It requires the machine to be awake, the same Windows account to be logged on, SSH authentication to be usable, and signing to work without UI. The task ignores overlapping starts. Setup refuses scheduled publishing for a certificate configured as interactive.
-
-Create and push a tag such as `windows/v5.1.1.12` on the intended commit. The registered task uses the configured build/signing account and this command:
-
-```text
-Program: powershell.exe
-Arguments: -NoProfile -File "C:\path\to\repo\deploy\release-windows.ps1" -Ref latest-windows-tag -Publish
-```
-
-Replace the example local path. Keep the checkout containing the release script up to date. The script fetches tags, chooses the highest numeric Windows release tag, derives the version from it and skips a version/commit already published. Use Task Scheduler's “Do not start a new instance” setting; the script also holds its release lock. The machine must be awake and the signing provider must be usable by that account. A hardware certificate requiring UI should stay on manual releases.
 
 ## Application behavior and verification
 
