@@ -26,7 +26,7 @@ $settings = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-J
 $publicBaseUrl = 'https://atmoscompute.com/vpn/windows'
 if ($settings.certificateThumbprint -notmatch '^[a-fA-F0-9]{40}$' -or
     [string]::IsNullOrWhiteSpace($settings.certificateSubject)) {
-    throw 'Run setup-windows-release.ps1 to configure the signing certificate and upload destination.'
+    throw 'Run setup-windows-release.ps1 -ConfigureSigning before building or publishing a signed release.'
 }
 $work = [Environment]::ExpandEnvironmentVariables($settings.workDirectory)
 if (-not [IO.Path]::IsPathRooted($work)) { throw 'workDirectory must be an absolute path.' }

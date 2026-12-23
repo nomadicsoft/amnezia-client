@@ -154,6 +154,7 @@ server { listen 443 ssl; server_name cloudcompute.ru; location / { return 200; }
             patcher.start()
             self.addCleanup(patcher.stop)
         for patcher in (
+            patch.object(setup_module, 'detect_nginx', return_value=(['nginx'], None)),
             patch.object(setup_module, 'INCLUDE', f'include {setup_module.SNIPPET};'),
             patch.object(setup_module.os, 'geteuid', return_value=0),
             patch.object(setup_module.os, 'chown'),
@@ -237,6 +238,104 @@ server { listen 443 ssl; server_name cloudcompute.ru; location / { return 200; }
                 setup_module.install(self.helper_source, self.site_path)
         self.assertEqual(self.site_path.read_text(), self.site)
         self.assertFalse(setup_module.SNIPPET.exists())
+
+    def runcloud_fixture(self):
+        directory = Path(self.temporary.name) / 'nginx-rc'
+        (directory / 'conf.d/site.d').mkdir(parents=True)
+        (directory / 'extra.d').mkdir()
+        config = directory / 'nginx.conf'
+        config.write_text('events {}\nhttp { include conf.d/*.conf; }\n')
+        main = directory / 'conf.d/site.d/main.conf'
+        main.write_text('server_name atmoscompute.com www.atmoscompute.com;\nlocation / { return 200 "marketing"; }\n')
+        site = directory / 'conf.d/site.conf'
+        site.write_text('server { listen 80; server_name atmoscompute.com; return 301 https://$host$request_uri; }\n'
+                        'server { listen 443 ssl; include conf.d/site.d/main.conf;\n'
+                        'include extra.d/site.location.main-before.*.conf;\n'
+                        'include extra.d/site.location.main.*.conf; }\n')
+        other = directory / 'conf.d/other.conf'
+        other.write_text('server { listen 443 ssl; server_name cloudcompute.ru;\n'
+                         'include extra.d/other.location.main.*.conf; }\n')
+        snippet = directory / 'extra.d/site.location.main-before.atmosvpn-windows-downloads.conf'
+        return config, site, main, other, snippet
+
+    def test_runcloud_setup_uses_custom_include_and_preserves_managed_files(self):
+        config, site, main, other, snippet = self.runcloud_fixture()
+        original = {path: path.read_bytes() for path in (config, site, main, other)}
+        command = ['/usr/local/sbin/nginx-rc', '-c', str(config)]
+        with patch.object(setup_module, 'detect_nginx', return_value=(command, config)):
+            with patch.object(setup_module.subprocess, 'run') as run:
+                for _ in range(2):
+                    self.assertTrue(setup_module.install(self.helper_source)['configured'])
+        self.assertEqual(snippet.read_text(), setup_module.nginx_snippet())
+        self.assertFalse(setup_module.SNIPPET.exists())
+        for path, content in original.items():
+            self.assertEqual(path.read_bytes(), content)
+        self.assertEqual([call.args[0] for call in run.call_args_list],
+                         [command + ['-t'], command + ['-t'], command + ['-s', 'reload']] * 2)
+
+    def test_runcloud_missing_custom_include_does_not_edit_managed_config(self):
+        config, site, main, _, _ = self.runcloud_fixture()
+        site.write_text('server { listen 443 ssl; include conf.d/site.d/main.conf; }')
+        original = site.read_bytes()
+        with patch.object(setup_module, 'detect_nginx', return_value=(['nginx-rc'], config)):
+            with patch.object(setup_module.subprocess, 'run'):
+                with self.assertRaisesRegex(ValueError, 'custom include'):
+                    setup_module.install(self.helper_source)
+        self.assertEqual(site.read_bytes(), original)
+        self.assertFalse(setup_module.ROOT.exists())
+
+    def test_runcloud_existing_route_and_shared_include_are_rejected(self):
+        config, site, main, other, snippet = self.runcloud_fixture()
+        conflict = config.parent / 'extra.d/site.location.main.existing.conf'
+        conflict.write_text('location /vpn/windows/ { return 200; }')
+        with self.assertRaisesRegex(ValueError, 'already has a download route'):
+            setup_module.runcloud_snippet(None, config)
+        conflict.unlink()
+        other.write_text('server { listen 443 ssl; server_name cloudcompute.ru;\n'
+                         'include extra.d/site.location.main-before.*.conf; }')
+        with self.assertRaisesRegex(ValueError, 'shared with another domain'):
+            setup_module.runcloud_snippet(None, config)
+        self.assertFalse(snippet.exists())
+
+    def test_runcloud_nested_location_include_is_not_used(self):
+        config, site, _, _, snippet = self.runcloud_fixture()
+        site.write_text('server { listen 443 ssl; include conf.d/site.d/main.conf;\n'
+                        'location /nested { include extra.d/site.location.main.*.conf; }}')
+        with self.assertRaisesRegex(ValueError, 'custom include'):
+            setup_module.runcloud_snippet(site, config)
+        self.assertFalse(snippet.exists())
+
+    def test_runcloud_failed_validation_removes_new_snippet(self):
+        config, site, main, other, snippet = self.runcloud_fixture()
+        original = {path: path.read_bytes() for path in (config, site, main, other)}
+        command = ['nginx-rc', '-c', str(config)]
+        with patch.object(setup_module, 'detect_nginx', return_value=(command, config)):
+            with patch.object(setup_module.subprocess, 'run',
+                              side_effect=[None, subprocess.CalledProcessError(1, command), None, None]) as run:
+                with self.assertRaises(subprocess.CalledProcessError):
+                    setup_module.install(self.helper_source)
+        self.assertFalse(snippet.exists())
+        for path, content in original.items():
+            self.assertEqual(path.read_bytes(), content)
+        self.assertEqual(run.call_args_list[-1].args[0], command + ['-s', 'reload'])
+
+
+class NginxDetectionTest(unittest.TestCase):
+    def test_runcloud_binary_is_found_without_path_entry(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            config, binary = Path(temporary) / 'nginx.conf', Path(temporary) / 'nginx-rc'
+            config.touch()
+            binary.write_text('test fixture')
+            binary.chmod(0o755)
+            with patch.object(setup_module, 'RUNCLOUD_CONFIG', config), \
+                    patch.object(setup_module, 'RUNCLOUD_BINARY', binary), \
+                    patch.object(setup_module.shutil, 'which', return_value=None):
+                self.assertEqual(setup_module.detect_nginx(), ([str(binary), '-c', str(config)], config))
+
+    def test_standard_nginx_remains_supported(self):
+        with patch.object(setup_module, 'RUNCLOUD_CONFIG', Path('/nonexistent/atmosvpn-test.conf')), \
+                patch.object(setup_module.shutil, 'which', return_value='/usr/sbin/nginx'):
+            self.assertEqual(setup_module.detect_nginx(), (['/usr/sbin/nginx'], None))
 
 
 if __name__ == '__main__':

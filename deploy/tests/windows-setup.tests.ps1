@@ -121,7 +121,67 @@ try {
         $null=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $path), [ref]$tokens, [ref]$errors)
         Assert-True ($errors.Count -eq 0) "Syntax errors in $path"
     }
-    Write-Host 'PASS: SSH publication order and failures, setup probe cleanup, private configuration, SSH arguments and script syntax.'
+    $fixture = Join-Path $directory 'setup-fixture/deploy'
+    $null = New-Item -ItemType Directory -Force $fixture
+    foreach ($name in @('windows-release-functions.ps1', 'windows-release-settings.ps1')) {
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot "../$name") -Destination $fixture
+    }
+    $setupSource = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../setup-windows-release.ps1') -Raw
+    if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
+        $setupSource = $setupSource.Replace('if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {', 'if ($false) {')
+    }
+    $setupScript = Join-Path $fixture 'setup-windows-release.ps1'
+    [IO.File]::WriteAllText($setupScript, $setupSource)
+    & {
+        $global:AtmosVpnHostingSetupTest = @{ Events = [Collections.Generic.List[string]]::new(); Probe = '' }
+        function ssh {
+            $command = $args[-1]
+            $global:LASTEXITCODE = 0
+            if ($command -eq 'id -u') { return '0' }
+            if ($command -like 'mktemp *') { return '/tmp/atmosvpn-setup-abcdefghij' }
+            if ($command -like 'python3 */setup-release-server.py *') { return '{"configured":true}' }
+            if ($command -like 'rm -rf -- /tmp/atmosvpn-setup-*') { return }
+            if ($command -match 'release-host.py probe ([a-f0-9]+)$') {
+                $global:AtmosVpnHostingSetupTest.Probe = $Matches[1]
+                return '{"ok":true}'
+            }
+            if ($command -like '*release-host.py remove-probe *') { return '{"ok":true}' }
+            throw 'Unexpected setup SSH command.'
+        }
+        function scp { $global:LASTEXITCODE = 0 }
+        function Get-ChildItem {
+            param($Path, [switch]$CodeSigningCert)
+            $global:AtmosVpnHostingSetupTest.Events.Add('certificate-store')
+        }
+        function Invoke-WebRequest {
+            param([switch]$UseBasicParsing, $Uri, $MaximumRedirection, $TimeoutSec, $Headers)
+            return [pscustomobject]@{StatusCode=200; Content=$global:AtmosVpnHostingSetupTest.Probe}
+        }
+        function Register-ScheduledTask { throw 'Hosting setup must not create a release watcher.' }
+        $hostingConfig = Join-Path $directory 'private-settings/windows-release.json'
+        & $setupScript -SshTarget test-host -Config $hostingConfig
+        $saved = Get-Content -LiteralPath $hostingConfig -Raw | ConvertFrom-Json
+        Assert-True ($saved.transport -ceq 'ssh' -and $saved.certificateThumbprint -ceq '') 'Hosting must finish without a signing certificate.'
+        Assert-True ($global:AtmosVpnHostingSetupTest.Events.Count -eq 0) 'Default hosting setup must not inspect the certificate store.'
+        $saved.workDirectory = 'custom-build-directory'
+        $saved.certificateThumbprint = 'b' * 40
+        [IO.File]::WriteAllText($hostingConfig, ($saved | ConvertTo-Json))
+        & $setupScript -Config $hostingConfig
+        $savedAgain = Get-Content -LiteralPath $hostingConfig -Raw | ConvertFrom-Json
+        Assert-True ($savedAgain.workDirectory -ceq $saved.workDirectory -and
+            $savedAgain.certificateThumbprint -ceq $saved.certificateThumbprint) 'Rerunning hosting setup must preserve build and signing settings.'
+        Assert-True ($global:AtmosVpnHostingSetupTest.Events.Count -eq 0) 'Existing signing settings must not require local certificate access during hosting setup.'
+        $signingFailed = $false
+        try { & $setupScript -Config $hostingConfig -ConfigureSigning }
+        catch {
+            if ($_.Exception.Message -notlike 'Hosting settings were saved, but no matching code-signing certificate*') { throw }
+            $signingFailed = $true
+        }
+        Assert-True ($signingFailed -and $global:AtmosVpnHostingSetupTest.Events.Contains('certificate-store') -and
+            (Test-Path -LiteralPath $hostingConfig)) 'Explicit signing failure must retain the successful hosting configuration.'
+    }
+    Write-Host 'PASS: SSH publication order and failures, setup probe cleanup, private configuration, SSH arguments, script syntax and hosting without signing or scheduling.'
 } finally {
+    Remove-Variable -Name AtmosVpnHostingSetupTest -Scope Global -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $directory -Recurse -Force
 }

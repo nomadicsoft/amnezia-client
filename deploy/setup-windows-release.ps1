@@ -7,7 +7,7 @@ param(
     [string]$Config,
     [string]$CertificateThumbprint,
     [switch]$CertificateRequiresUi,
-    [switch]$EnableSchedule
+    [switch]$ConfigureSigning
 )
 
 $ErrorActionPreference = 'Stop'
@@ -50,12 +50,6 @@ foreach ($tool in @('ssh', 'scp')) {
         throw 'Enable the Windows OpenSSH Client optional feature, then rerun setup.'
     }
 }
-$issues = [Collections.Generic.List[string]]::new()
-foreach ($tool in @('git', 'cmake', 'conan')) {
-    if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
-        $issues.Add("$tool is not on PATH. Use the same developer terminal as the working AtmosVPN build.")
-    }
-}
 if ($NginxSite -and $NginxSite -cnotmatch '^/[A-Za-z0-9_./-]+$') { throw 'Invalid nginx site path.' }
 $uid = (Invoke-ReleaseSsh $settings 'id -u').Trim()
 if ($uid -notmatch '^[0-9]+$') { throw 'SSH login did not return a user ID.' }
@@ -79,51 +73,40 @@ try {
 Test-ReleaseStorage $settings 'https://atmoscompute.com/vpn/windows'
 Write-Host 'SSH access, web-server configuration and the public download path are verified.'
 
-if (-not $CertificateThumbprint) { $CertificateThumbprint = $settings.certificateThumbprint }
-$certificates = @(Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Where-Object {
-    $_.HasPrivateKey -and $_.NotBefore -le (Get-Date) -and $_.NotAfter -gt (Get-Date)
-})
-$certificate = $null
-if ($CertificateThumbprint) {
-    $certificate = $certificates | Where-Object { $_.Thumbprint -eq $CertificateThumbprint } | Select-Object -First 1
-} elseif ($certificates.Count -eq 1) {
-    $certificate = $certificates[0]
-} elseif ($certificates.Count -gt 1) {
-    for ($i = 0; $i -lt $certificates.Count; $i++) {
-        Write-Host "$($i + 1): $($certificates[$i].Subject) (expires $($certificates[$i].NotAfter.ToShortDateString()))"
+$signingIssue = $null
+if ($ConfigureSigning -or $PSBoundParameters.ContainsKey('CertificateThumbprint') -or
+    $PSBoundParameters.ContainsKey('CertificateRequiresUi')) {
+    if (-not $CertificateThumbprint) { $CertificateThumbprint = $settings.certificateThumbprint }
+    $certificates = @(Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Where-Object {
+        $_.HasPrivateKey -and $_.NotBefore -le (Get-Date) -and $_.NotAfter -gt (Get-Date)
+    })
+    $certificate = $null
+    if ($CertificateThumbprint) {
+        $certificate = $certificates | Where-Object { $_.Thumbprint -eq $CertificateThumbprint } | Select-Object -First 1
+    } elseif ($certificates.Count -eq 1) {
+        $certificate = $certificates[0]
+    } elseif ($certificates.Count -gt 1) {
+        for ($i = 0; $i -lt $certificates.Count; $i++) {
+            Write-Host "$($i + 1): $($certificates[$i].Subject) (expires $($certificates[$i].NotAfter.ToShortDateString()))"
+        }
+        $choice = Read-Host 'Select the signing certificate number, or press Enter to configure it later'
+        $index = 0
+        if ([int]::TryParse($choice, [ref]$index) -and $index -ge 1 -and $index -le $certificates.Count) {
+            $certificate = $certificates[$index - 1]
+        }
     }
-    $choice = Read-Host 'Select the signing certificate number, or press Enter to configure it later'
-    $index = 0
-    if ([int]::TryParse($choice, [ref]$index) -and $index -ge 1 -and $index -le $certificates.Count) {
-        $certificate = $certificates[$index - 1]
+    if ($certificate) {
+        $settings.certificateSubject = $certificate.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
+        $settings.certificateThumbprint = $certificate.Thumbprint
+    } else {
+        $signingIssue = 'Hosting settings were saved, but no matching code-signing certificate is available for this Windows account.'
     }
-}
-if ($certificate) {
-    $settings.certificateSubject = $certificate.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
-    $settings.certificateThumbprint = $certificate.Thumbprint
-} else {
-    $issues.Add('Install a trusted code-signing certificate with its private key for this Windows account, then rerun setup.')
-}
-if ($PSBoundParameters.ContainsKey('CertificateRequiresUi')) {
-    $settings.certificateRequiresUi = [bool]$CertificateRequiresUi
+    if ($PSBoundParameters.ContainsKey('CertificateRequiresUi')) {
+        $settings.certificateRequiresUi = [bool]$CertificateRequiresUi
+    }
 }
 $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Config)
 [IO.File]::WriteAllText($Config, ($settings | ConvertTo-Json -Depth 4), [Text.UTF8Encoding]::new($false))
 Write-Host "Saved release settings: $Config"
-if ($issues.Count) {
-    foreach ($issue in $issues) { Write-Warning $issue }
-    throw 'Available configuration was saved. Complete the listed local steps and rerun setup.'
-}
-if ($EnableSchedule) {
-    if ($settings.certificateRequiresUi) { throw 'Interactive signing cannot run unattended. Keep manual publication.' }
-    $script = Join-Path $PSScriptRoot 'release-windows.ps1'
-    $arguments = '-NoProfile -File "' + $script + '" -Ref latest-windows-tag -Publish -Config "' + $Config + '"'
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arguments -WorkingDirectory $repo
-    $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 15)
-    $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive
-    $taskSettings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 12)
-    $null = Register-ScheduledTask -TaskName 'AtmosVPN Windows releases' -Action $action -Trigger $trigger `
-        -Principal $principal -Settings $taskSettings -Force
-    Write-Host 'Scheduled release-tag checks every 15 minutes while this account is logged on.'
-}
-Write-Host 'Setup complete. Build the first release with deploy/release-windows.ps1 and an unused four-part version.'
+if ($signingIssue) { throw $signingIssue }
+Write-Host 'Download hosting setup complete. Builds are manual; signing can be configured later with -ConfigureSigning.'
