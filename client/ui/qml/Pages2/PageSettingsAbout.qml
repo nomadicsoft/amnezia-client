@@ -234,6 +234,19 @@ PageType {
                     }
 
                     ButtonType {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.maximumWidth: content.width - 32
+
+                        visible: GC.isAtmosVpn && Qt.platform.os === "windows"
+                        variant: ButtonType.Text
+                        size: ButtonType.Medium
+                        text: qsTr("Windows downloads")
+                        rightImageSource: "qrc:/images/controls/external-link.svg"
+
+                        onClicked: Qt.openUrlExternally("https://atmoscompute.com/vpn#download-windows")
+                    }
+
+                    ButtonType {
                         id: privacyPolicyButton
 
                         Layout.alignment: Qt.AlignHCenter

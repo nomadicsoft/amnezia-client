@@ -52,7 +52,11 @@ Use the existing Windows toolchain and build command:
 .\deploy\build.bat -arch x64 -i ifw
 ```
 
-This builds locally without publishing an update manifest. Download hosting remains ready for later releases. The app updater and `release-windows.ps1` continue to require a valid signed installer.
+This builds locally without publishing an update manifest. Unsigned preview installers may be published for manual download on the existing English host, with an explicit unsigned label, commit and SHA-256. Keep each installer immutable under its own commit-specific URL and verify the public bytes before linking it. Do not publish these builds in `stable.json`.
+
+The permanent user-facing link is `https://atmoscompute.com/vpn#download-windows`. The English marketing page links to the current manual download page, and Windows users can open the same section through About → Windows downloads. Update the marketing link when publishing another manual build; existing clients keep using this permanent page. The button opens a browser and does not download or install an update inside the app.
+
+Download hosting remains ready for later signed releases. The app updater and `release-windows.ps1` continue to require a valid signed installer. The existing update check uses only `stable.json`; it does not detect manual preview builds.
 
 ## Configure signing later
 
