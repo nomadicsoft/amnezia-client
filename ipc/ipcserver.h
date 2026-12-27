@@ -50,6 +50,8 @@ public:
     virtual bool isTcpPortAvailable(int port) override;
     virtual bool startNetworkCheck(const QString& serverIpv4Gateway, const QString& deviceIpv4Address) override;
     virtual bool stopNetworkCheck() override;
+    quint64 beginVpnProbe(const QString &endpoint, quint16 port, quint32 interfaceIndex) override;
+    bool endVpnProbe(quint64 token) override;
 
 private:
     int m_localpid = 0;

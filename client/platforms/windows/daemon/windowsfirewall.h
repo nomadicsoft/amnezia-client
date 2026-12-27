@@ -9,6 +9,8 @@
 
 // Note: The windows.h import needs to come before the fwpmu.h import.
 // clang-format off
+#include "vpnProbeFirewall.h"
+
 #include <windows.h>
 #include <fwpmu.h>
 // clang-format on
@@ -45,11 +47,14 @@ class WindowsFirewall final : public QObject {
   bool disableKillSwitch();
   bool allowAllTraffic();
   bool allowTrafficRange(const QStringList& ranges);
+  quint64 beginVpnProbe(const QHostAddress &endpoint, quint16 port, quint32 interfaceIndex);
+  bool endVpnProbe(quint64 token);
 
- private:
+  private:
   static bool initSublayer();
   WindowsFirewall(HANDLE session, QObject* parent);
   HANDLE m_sessionHandle;
+  VpnProbeFirewall m_probeFirewall;
   bool m_init = false;
   QList<uint64_t> m_activeRules;
   QMultiMap<QString, uint64_t> m_peerRules;
