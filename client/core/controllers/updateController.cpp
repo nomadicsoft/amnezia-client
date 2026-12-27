@@ -66,6 +66,10 @@ UpdateController::UpdateController(SecureAppSettingsRepository* appSettingsRepos
                                            QStringLiteral(APP_VERSION), this);
     connect(m_manifestUpdate, &AppUpdateClient::checkingChanged, this, &UpdateController::updateCheckRunningChanged);
     connect(m_manifestUpdate, &AppUpdateClient::checkFailed, this, &UpdateController::updateCheckFailed);
+    connect(m_manifestUpdate, &AppUpdateClient::feedUnavailable, this, [this] {
+        setUpdateState(UpdateState::State::Idle);
+        emit updateFeedUnavailable();
+    });
     connect(m_manifestUpdate, &AppUpdateClient::current, this, &UpdateController::updateNotFound);
     connect(m_manifestUpdate, &AppUpdateClient::available, this, [this] {
         const auto &release = *m_manifestUpdate->release();
@@ -133,6 +137,12 @@ QStringList UpdateController::getBugFixes() const
 UpdateState::State UpdateController::getUpdateState() const
 {
     return m_updateState;
+}
+
+bool UpdateController::isManualUpdate() const
+{
+    return m_manifestUpdate && m_manifestUpdate->release()
+            && m_manifestUpdate->release()->delivery == AppRelease::Delivery::ManualDownload;
 }
 
 bool UpdateController::isStoreUpdate() const
@@ -256,6 +266,11 @@ void UpdateController::startUpdate()
     return;
 #endif
 #ifdef Q_OS_WIN
+    if (isManualUpdate()) {
+        if (!QDesktopServices::openUrl(m_manifestUpdate->release()->downloadPage))
+            emit installationFailed(tr("Could not open the download page. Please try again."));
+        return;
+    }
     if (m_manifestUpdate)
         m_manifestUpdate->download();
     return;
@@ -352,7 +367,7 @@ void UpdateController::installUpdate()
     return;
 #endif
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS) && !defined(MACOS_NE)
-    if (m_updateState != UpdateState::State::ReadyToInstall) {
+    if (isManualUpdate() || m_updateState != UpdateState::State::ReadyToInstall) {
         logger.error() << "Installer is not downloaded yet";
         return;
     }

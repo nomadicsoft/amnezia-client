@@ -26,22 +26,25 @@ class ReleaseHostTest(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        for name in ('.incoming', 'releases', '_setup'):
+        for name in ('.incoming', 'releases', 'manual', '_setup'):
             (self.root / name).mkdir()
         self.host = host_module.ReleaseHost(self.root)
 
-    def upload(self, version='5.1.1.12', content=b'installer bytes'):
+    def upload(self, version='5.1.1.12', content=b'installer bytes', channel='stable'):
         session = self.host.prepare()
         directory = Path(session['directory'])
         name = f'AtmosVPN_{version}_windows_x64.exe'
+        folder = 'manual' if channel == 'manual' else 'releases'
         manifest = {
-            'schema': 1, 'product': 'AtmosVPN', 'platform': 'windows-x64', 'channel': 'stable',
+            'schema': 1, 'product': 'AtmosVPN', 'platform': 'windows-x64', 'channel': channel,
             'version': version, 'commit': 'a' * 40, 'releaseDate': '2026-12-22',
-            'installer': {'url': f'{host_module.PUBLIC}/releases/{version}/{name}',
+            'installer': {'url': f'{host_module.PUBLIC}/{folder}/{version}/{name}',
                           'size': len(content), 'sha256': hashlib.sha256(content).hexdigest()}
         }
+        if channel == 'manual':
+            manifest['downloadPage'] = f'{host_module.PUBLIC}/manual/{version}/index.html'
         (directory / name).write_bytes(content)
-        (directory / 'stable.json').write_text(json.dumps(manifest))
+        (directory / f'{channel}.json').write_text(json.dumps(manifest))
         return session['session'], manifest, directory
 
     def test_stage_does_not_publish_manifest(self):
@@ -52,6 +55,61 @@ class ReleaseHostTest(unittest.TestCase):
         self.host.publish(manifest['version'], manifest['installer']['sha256'])
         self.assertEqual(json.loads((self.root / 'stable.json').read_text()), manifest)
         self.host.discard(session)
+
+    def test_manual_release_stages_page_and_preserves_signed_feed(self):
+        session, stable, _ = self.upload()
+        self.host.stage(session)
+        self.host.publish(stable['version'], stable['installer']['sha256'])
+        signed = (self.root / 'stable.json').read_bytes()
+        session, manual, directory = self.upload('5.1.1.13', channel='manual')
+        manual['changes'] = ['<script>alert(1)</script>']
+        (directory / 'manual.json').write_text(json.dumps(manual))
+        self.host.stage(session, 'manual')
+        self.assertFalse((self.root / 'manual.json').exists())
+        page = (self.root / 'manual/5.1.1.13/index.html').read_text()
+        self.assertIn('href="AtmosVPN_5.1.1.13_windows_x64.exe"', page)
+        self.assertIn(manual['installer']['sha256'], page)
+        self.assertIn('&lt;script&gt;', page)
+        self.assertNotIn('<script>', page)
+        self.host.publish(manual['version'], manual['installer']['sha256'], 'manual')
+        self.assertEqual(json.loads((self.root / 'manual.json').read_text()), manual)
+        self.assertEqual((self.root / 'stable.json').read_bytes(), signed)
+        with self.assertRaises((ValueError, FileNotFoundError)):
+            self.host.publish(manual['version'], manual['installer']['sha256'])
+
+    def test_manual_retries_and_changed_installer(self):
+        for _ in range(2):
+            session, manifest, _ = self.upload(channel='manual')
+            self.host.stage(session, 'manual')
+            self.host.publish(manifest['version'], manifest['installer']['sha256'], 'manual')
+            self.host.discard(session)
+        session, _, _ = self.upload(content=b'different bytes', channel='manual')
+        with self.assertRaises(ValueError):
+            self.host.stage(session, 'manual')
+        self.assertFalse((self.root / 'stable.json').exists())
+
+    def test_invalid_manual_page_and_channel_are_rejected(self):
+        session, manifest, directory = self.upload(channel='manual')
+        for page in ('https://example.com/index.html', manifest['installer']['url'],
+                     manifest['downloadPage'] + '?redirect=other'):
+            manifest['downloadPage'] = page
+            (directory / 'manual.json').write_text(json.dumps(manifest))
+            with self.assertRaises(ValueError):
+                self.host.stage(session, 'manual')
+        with self.assertRaises(ValueError):
+            self.host.stage(session, '../other')
+
+    def test_missing_or_changed_manual_page_prevents_publication(self):
+        session, manifest, _ = self.upload(channel='manual')
+        self.host.stage(session, 'manual')
+        page = self.root / 'manual/5.1.1.12/index.html'
+        page.write_text('different page')
+        with self.assertRaises(ValueError):
+            self.host.publish(manifest['version'], manifest['installer']['sha256'], 'manual')
+        page.unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.host.publish(manifest['version'], manifest['installer']['sha256'], 'manual')
+        self.assertFalse((self.root / 'manual.json').exists())
 
     def test_repeat_upload_and_publication_are_idempotent(self):
         for _ in range(2):

@@ -6,7 +6,8 @@ param(
     [Parameter(ParameterSetName = 'Build')][string]$Notes,
     [Parameter(ParameterSetName = 'Build')][switch]$Publish,
     [Parameter(Mandatory, ParameterSetName = 'Prepared')][string]$PreparedRelease,
-    [string]$Config
+    [string]$Config,
+    [switch]$Manual
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,7 +16,7 @@ Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'windows-release-settings.ps1')
 
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
-    throw 'Build and publish releases from the Windows signing machine.'
+    throw 'Build and publish releases from the Windows build machine.'
 }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Config = Get-ReleaseConfigPath $repo $Config
@@ -24,8 +25,13 @@ if (-not (Test-Path -LiteralPath $Config)) {
 }
 $settings = Get-Content -LiteralPath $Config -Raw -Encoding UTF8 | ConvertFrom-Json
 $publicBaseUrl = 'https://atmoscompute.com/vpn/windows'
-if ($settings.certificateThumbprint -notmatch '^[a-fA-F0-9]{40}$' -or
-    [string]::IsNullOrWhiteSpace($settings.certificateSubject)) {
+$channel = if ($Manual) { 'manual' } else { 'stable' }
+$folder = if ($Manual) { 'manual' } else { 'releases' }
+if ($Manual -and (-not $settings.PSObject.Properties['transport'] -or $settings.transport -cne 'ssh')) {
+    throw 'Manual preview publishing requires the existing SSH hosting configuration.'
+}
+if (-not $Manual -and ($settings.certificateThumbprint -notmatch '^[a-fA-F0-9]{40}$' -or
+    [string]::IsNullOrWhiteSpace($settings.certificateSubject))) {
     throw 'Run setup-windows-release.ps1 -ConfigureSigning before building or publishing a signed release.'
 }
 $work = [Environment]::ExpandEnvironmentVariables($settings.workDirectory)
@@ -37,7 +43,7 @@ $checkout = $null
 $previousEnvironment = @{}
 try {
     if ($PSCmdlet.ParameterSetName -eq 'Prepared') {
-        Publish-ConfiguredRelease $settings (Resolve-Path $PreparedRelease).Path $publicBaseUrl
+        Publish-ConfiguredRelease $settings (Resolve-Path $PreparedRelease).Path $publicBaseUrl -Manual:$Manual
         return
     }
     Invoke-ReleaseCommand 'git' @('-C', $repo, 'fetch', '--prune', '--tags', 'origin')
@@ -57,7 +63,7 @@ try {
     $commit = (Invoke-ReleaseCommand 'git' @('-C', $repo, 'rev-parse', '--verify', '--end-of-options', "$Ref^{commit}")).Trim()
     if ($commit -cnotmatch '^[a-f0-9]{40}$') { throw 'Git did not resolve a full commit ID.' }
     if ($Publish) {
-        $published = Read-PublicRelease $publicBaseUrl
+        $published = Read-PublicRelease $publicBaseUrl $channel
         if ($published -and [version]$published.version -ge [version]$Version) {
             if ($published.version -ceq $Version -and $published.commit -ceq $commit) {
                 Write-Host "Version $Version from $commit is already published."
@@ -83,12 +89,13 @@ try {
     $env:AMNEZIAVPN_VERSION = $Version
     $env:AMNEZIA_BUILD_TESTS = 'ON'
     $env:AMNEZIA_RUN_TESTS = 'ON'
-    $env:SIGNTOOL_SUBJECT_NAME = $settings.certificateSubject
-    $env:SIGNTOOL_CERT_HAS_UI = if ($settings.certificateRequiresUi) { 'true' } else { '' }
+    $env:SIGNTOOL_SUBJECT_NAME = if ($Manual) { '' } else { $settings.certificateSubject }
+    $env:SIGNTOOL_CERT_HAS_UI = if (-not $Manual -and $settings.certificateRequiresUi) { 'true' } else { '' }
     Push-Location $checkout
     try {
         & (Join-Path $checkout 'deploy/tests/windows-release.tests.ps1')
         & (Join-Path $PSScriptRoot 'tests/windows-setup.tests.ps1')
+        & (Join-Path $PSScriptRoot 'tests/windows-manual-release.tests.ps1')
         & (Join-Path $checkout 'deploy/build.bat') -arch x64 -i ifw
         if ($LASTEXITCODE -ne 0) { throw "Windows build, tests or packaging failed (exit $LASTEXITCODE)." }
     } finally {
@@ -102,30 +109,31 @@ try {
     $name = "AtmosVPN_${Version}_windows_x64.exe"
     $installer = Join-Path $artifactDirectory $name
     Copy-Item -LiteralPath (Join-Path $build $name) -Destination $installer
-    Assert-ReleaseSignature $installer $settings.certificateThumbprint
+    if (-not $Manual) { Assert-ReleaseSignature $installer $settings.certificateThumbprint }
     $changes = @()
     if ($Notes) { $changes = @(Get-Content -LiteralPath $Notes -Encoding UTF8 | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }) }
     $manifest = [ordered]@{
         schema = 1
         product = 'AtmosVPN'
         platform = 'windows-x64'
-        channel = 'stable'
+        channel = $channel
         version = $Version
         commit = $commit
         releaseDate = [datetime]::UtcNow.ToString('yyyy-MM-dd')
         description = 'A new version of AtmosVPN is available.'
         changes = $changes
         installer = [ordered]@{
-            url = "$publicBaseUrl/releases/$Version/$name"
+            url = "$publicBaseUrl/$folder/$Version/$name"
             size = (Get-Item -LiteralPath $installer).Length
             sha256 = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
         }
     }
-    $manifestPath = Join-Path $artifactDirectory 'stable.json'
+    if ($Manual) { $manifest.downloadPage = "$publicBaseUrl/manual/$Version/index.html" }
+    $manifestPath = Join-Path $artifactDirectory "$channel.json"
     [IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 6), [Text.UTF8Encoding]::new($false))
     Write-Host "Prepared release: $artifactDirectory"
     if ($Publish) {
-        Publish-ConfiguredRelease $settings $artifactDirectory $publicBaseUrl
+        Publish-ConfiguredRelease $settings $artifactDirectory $publicBaseUrl -Manual:$Manual
     }
 } finally {
     foreach ($name in $previousEnvironment.Keys) {

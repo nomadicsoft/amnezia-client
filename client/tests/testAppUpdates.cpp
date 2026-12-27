@@ -41,11 +41,23 @@ namespace
         };
     }
 
+    QJsonObject manualManifest(const QString &version = "5.1.1.12")
+    {
+        auto value = manifest(version);
+        value["channel"] = "manual";
+        value["downloadPage"] = feed.resolved(QUrl(QString("manual/%1/index.html").arg(version))).toString();
+        auto artifact = value["installer"].toObject();
+        artifact["url"] = feed.resolved(QUrl(QString("manual/%1/AtmosVPN_%1_windows_x64.exe").arg(version))).toString();
+        value["installer"] = artifact;
+        return value;
+    }
+
     struct Response
     {
         QByteArray data;
         int status = 200;
         int delay = 0;
+        QNetworkReply::NetworkError error = QNetworkReply::NoError;
     };
 
     class Reply : public QNetworkReply
@@ -57,7 +69,9 @@ namespace
             setRequest(request);
             setUrl(request.url());
             setAttribute(QNetworkRequest::HttpStatusCodeAttribute, response.status);
-            if (response.status >= 400)
+            if (response.error != QNetworkReply::NoError)
+                setError(response.error, "Network error");
+            else if (response.status >= 400)
                 setError(ContentNotFoundError, "HTTP error");
             open(QIODevice::ReadOnly);
             QTimer::singleShot(response.delay, this, [this] {
@@ -212,28 +226,212 @@ private slots:
         QVERIFY(!client.release()->matchesFile(client.installerPath()));
     }
 
+    void unpublishedFeedCanBeRetried()
+    {
+        Network network;
+        for (int attempt = 0; attempt < 4; ++attempt)
+            network.responses.enqueue({ "not found", 404 });
+        network.responses.enqueue({ QJsonDocument(manifest()).toJson() });
+        AppUpdateClient client(&network, feed, "5.1.1.11");
+        QSignalSpy unavailable(&client, &AppUpdateClient::feedUnavailable);
+        QSignalSpy failed(&client, &AppUpdateClient::checkFailed);
+        QSignalSpy current(&client, &AppUpdateClient::current);
+        QSignalSpy found(&client, &AppUpdateClient::available);
+        QSignalSpy busy(&client, &AppUpdateClient::checkingChanged);
+
+        for (int attempt = 1; attempt <= 2; ++attempt) {
+            client.check();
+            QTRY_COMPARE(unavailable.size(), attempt);
+            QCOMPARE(network.requests.size(), attempt * 2);
+            QCOMPARE(busy.size(), attempt * 2);
+            QVERIFY(!client.checking());
+            QVERIFY(!client.release());
+            QVERIFY(client.installerPath().isEmpty());
+            QVERIFY(failed.isEmpty());
+            QVERIFY(current.isEmpty());
+            QVERIFY(found.isEmpty());
+        }
+
+        client.check();
+        QTRY_COMPARE(found.size(), 1);
+        QCOMPARE(network.requests.size(), 5);
+        QVERIFY(client.release());
+        QVERIFY(!client.checking());
+        QVERIFY(failed.isEmpty());
+        QVERIFY(current.isEmpty());
+    }
+
+    void unpublishedFeedClearsReadyInstaller()
+    {
+        Network network;
+        network.responses.enqueue({ QJsonDocument(manifest()).toJson() });
+        network.responses.enqueue({ installer });
+        network.responses.enqueue({ "not found", 404 });
+        AppUpdateClient client(&network, feed, "5.1.1.11");
+        QSignalSpy found(&client, &AppUpdateClient::available);
+        QSignalSpy ready(&client, &AppUpdateClient::downloaded);
+        QSignalSpy unavailable(&client, &AppUpdateClient::feedUnavailable);
+        QSignalSpy failed(&client, &AppUpdateClient::downloadFailed);
+        client.check();
+        QTRY_COMPARE(found.size(), 1);
+        client.download();
+        QTRY_COMPARE(ready.size(), 1);
+        QVERIFY(!client.installerPath().isEmpty());
+
+        client.check();
+        QTRY_COMPARE(unavailable.size(), 1);
+        QVERIFY(!client.release());
+        QVERIFY(client.installerPath().isEmpty());
+        client.download();
+        QCOMPARE(failed.size(), 1);
+        QCOMPARE(network.requests.size(), 4);
+    }
+
+    void manualUpdates_data()
+    {
+        QTest::addColumn<QString>("version");
+        QTest::addColumn<bool>("newer");
+        QTest::newRow("newer") << QString("5.1.1.12") << true;
+        QTest::newRow("current") << QString("5.1.1.11") << false;
+        QTest::newRow("older") << QString("5.1.1.9") << false;
+    }
+
+    void manualUpdates()
+    {
+        QFETCH(QString, version);
+        QFETCH(bool, newer);
+        Network network;
+        network.responses.enqueue({ "not found", 404 });
+        network.responses.enqueue({ QJsonDocument(manualManifest(version)).toJson() });
+        AppUpdateClient client(&network, feed, "5.1.1.11");
+        QSignalSpy found(&client, &AppUpdateClient::available);
+        QSignalSpy current(&client, &AppUpdateClient::current);
+        QSignalSpy failed(&client, &AppUpdateClient::checkFailed);
+        QSignalSpy busy(&client, &AppUpdateClient::checkingChanged);
+        client.check();
+        client.check();
+        QTRY_COMPARE(found.size() + current.size(), 1);
+        QCOMPARE(found.size(), newer ? 1 : 0);
+        QCOMPARE(current.size(), newer ? 0 : 1);
+        QCOMPARE(busy.size(), 2);
+        QVERIFY(!client.checking());
+        QVERIFY(failed.isEmpty());
+        QCOMPARE(network.requests.size(), 2);
+        QCOMPARE(network.requests.last().url(), feed.resolved(QUrl("manual.json")));
+        if (newer) {
+            QVERIFY(client.release());
+            QCOMPARE(client.release()->delivery, AppRelease::Delivery::ManualDownload);
+            QCOMPARE(client.release()->downloadPage, feed.resolved(QUrl(QString("manual/%1/index.html").arg(version))));
+        }
+        QSignalSpy downloadFailed(&client, &AppUpdateClient::downloadFailed);
+        client.download();
+        QCOMPARE(downloadFailed.size(), 1);
+        QCOMPARE(network.requests.size(), 2);
+        QVERIFY(client.installerPath().isEmpty());
+    }
+
+    void manualDownloadPages_data()
+    {
+        QTest::addColumn<QString>("url");
+        QTest::newRow("missing") << QString();
+        QTest::newRow("http") << QString("http://atmoscompute.com/vpn/windows/manual/5.1.1.12/index.html");
+        QTest::newRow("foreign") << QString("https://example.com/vpn/windows/manual/5.1.1.12/index.html");
+        QTest::newRow("wrong-version") << QString("https://atmoscompute.com/vpn/windows/manual/5.1.1.13/index.html");
+        QTest::newRow("query") << QString(
+                "https://atmoscompute.com/vpn/windows/manual/5.1.1.12/index.html?redirect=other");
+        QTest::newRow("fragment") << QString("https://atmoscompute.com/vpn/windows/manual/5.1.1.12/index.html#other");
+        QTest::newRow("credentials") << QString(
+                "https://user:pass@atmoscompute.com/vpn/windows/manual/5.1.1.12/index.html");
+        QTest::newRow("executable") << manualManifest()["installer"].toObject()["url"].toString();
+    }
+
+    void manualDownloadPages()
+    {
+        QFETCH(QString, url);
+        auto value = manualManifest();
+        value["downloadPage"] = url;
+        QVERIFY(!AppRelease::parse(QJsonDocument(value).toJson(), feed, AppRelease::Delivery::ManualDownload));
+    }
+
+    void releaseChannelsAreSeparate()
+    {
+        QVERIFY(!AppRelease::parse(QJsonDocument(manualManifest()).toJson(), feed));
+        QVERIFY(!AppRelease::parse(QJsonDocument(manifest()).toJson(), feed, AppRelease::Delivery::ManualDownload));
+        Network network;
+        network.responses.enqueue({ "not found", 404 });
+        network.responses.enqueue({ QJsonDocument(manualManifest()).toJson() });
+        network.responses.enqueue({ QJsonDocument(manifest()).toJson() });
+        network.responses.enqueue({ installer });
+        AppUpdateClient client(&network, feed, "5.1.1.11");
+        QSignalSpy found(&client, &AppUpdateClient::available);
+        QSignalSpy ready(&client, &AppUpdateClient::downloaded);
+        client.check();
+        QTRY_COMPARE(found.size(), 1);
+        QCOMPARE(client.release()->delivery, AppRelease::Delivery::ManualDownload);
+        client.check();
+        QTRY_COMPARE(found.size(), 2);
+        QCOMPARE(client.release()->delivery, AppRelease::Delivery::SignedInstaller);
+        QCOMPARE(network.requests.size(), 3);
+        client.download();
+        QTRY_COMPARE(ready.size(), 1);
+    }
+
+    void failedManualChecks_data()
+    {
+        failedChecks_data();
+    }
+
+    void failedManualChecks()
+    {
+        QFETCH(QByteArray, payload);
+        QFETCH(int, status);
+        QFETCH(QNetworkReply::NetworkError, error);
+        Network network;
+        network.responses.enqueue({ "not found", 404 });
+        network.responses.enqueue({ payload, status, 0, error });
+        AppUpdateClient client(&network, feed, "5.1.1.11");
+        QSignalSpy failed(&client, &AppUpdateClient::checkFailed);
+        QSignalSpy current(&client, &AppUpdateClient::current);
+        QSignalSpy found(&client, &AppUpdateClient::available);
+        client.check();
+        QTRY_COMPARE(failed.size(), 1);
+        QCOMPARE(network.requests.size(), 2);
+        QVERIFY(current.isEmpty());
+        QVERIFY(found.isEmpty());
+    }
+
     void failedChecks_data()
     {
         QTest::addColumn<QByteArray>("payload");
         QTest::addColumn<int>("status");
-        QTest::newRow("missing") << QByteArray("not found") << 404;
-        QTest::newRow("malformed") << QByteArray("oops") << 200;
-        QTest::newRow("oversized") << QByteArray(65537, 'x') << 200;
-        QTest::newRow("wrong-success-code") << QJsonDocument(manifest()).toJson() << 206;
+        QTest::addColumn<QNetworkReply::NetworkError>("error");
+        QTest::newRow("forbidden") << QByteArray("forbidden") << 403 << QNetworkReply::NoError;
+        QTest::newRow("server-error") << QByteArray("error") << 500 << QNetworkReply::NoError;
+        QTest::newRow("malformed") << QByteArray("oops") << 200 << QNetworkReply::NoError;
+        QTest::newRow("oversized") << QByteArray(65537, 'x') << 200 << QNetworkReply::NoError;
+        QTest::newRow("oversized-missing") << QByteArray(65537, 'x') << 404 << QNetworkReply::NoError;
+        QTest::newRow("wrong-success-code") << QJsonDocument(manifest()).toJson() << 206 << QNetworkReply::NoError;
+        QTest::newRow("dns-error") << QByteArray() << 0 << QNetworkReply::HostNotFoundError;
+        QTest::newRow("tls-error") << QByteArray() << 0 << QNetworkReply::SslHandshakeFailedError;
+        QTest::newRow("timeout") << QByteArray() << 0 << QNetworkReply::TimeoutError;
+        QTest::newRow("cancelled-missing") << QByteArray() << 404 << QNetworkReply::OperationCanceledError;
     }
 
     void failedChecks()
     {
         QFETCH(QByteArray, payload);
         QFETCH(int, status);
+        QFETCH(QNetworkReply::NetworkError, error);
         Network network;
-        network.responses.enqueue({ payload, status });
+        network.responses.enqueue({ payload, status, 0, error });
         AppUpdateClient client(&network, feed, "5.1.1.11");
         QSignalSpy failed(&client, &AppUpdateClient::checkFailed);
         QSignalSpy current(&client, &AppUpdateClient::current);
+        QSignalSpy unavailable(&client, &AppUpdateClient::feedUnavailable);
         client.check();
         QTRY_COMPARE(failed.size(), 1);
         QVERIFY(current.isEmpty());
+        QVERIFY(unavailable.isEmpty());
         QVERIFY(!client.release());
         QVERIFY(!client.checking());
     }

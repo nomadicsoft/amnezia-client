@@ -169,6 +169,20 @@ def nginx_snippet():
     add_header Cache-Control "no-store" always;
     add_header X-Content-Type-Options "nosniff" always;
 }}
+location = /vpn/windows/manual.json {{
+    alias {ROOT}/manual.json;
+    default_type application/json;
+    add_header Cache-Control "no-store" always;
+    add_header X-Content-Type-Options "nosniff" always;
+}}
+location ^~ /vpn/windows/manual/ {{
+    alias {ROOT}/manual/;
+    autoindex off;
+    types {{ text/html html; application/json json; application/octet-stream exe; }}
+    default_type application/octet-stream;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    add_header X-Content-Type-Options "nosniff" always;
+}}
 location ^~ /vpn/windows/releases/ {{
     alias {ROOT}/releases/;
     autoindex off;
@@ -237,7 +251,7 @@ def install(helper_source, site_path=None):
     user = pwd.getpwnam(os.environ.get('SUDO_USER') or 'root')
     if marker.exists() and json.loads(marker.read_text()).get('owner') != user.pw_name:
         raise ValueError('This download directory was configured for a different SSH account')
-    for directory in (ROOT, ROOT / 'releases', ROOT / '_setup', ROOT / '.incoming'):
+    for directory in (ROOT, ROOT / 'releases', ROOT / 'manual', ROOT / '_setup', ROOT / '.incoming'):
         directory.mkdir(parents=True, exist_ok=True)
         os.chown(directory, user.pw_uid, user.pw_gid)
         directory.chmod(0o700 if directory.name == '.incoming' else 0o755)

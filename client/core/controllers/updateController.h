@@ -42,6 +42,7 @@ public:
     QStringList getBugFixes() const;
     UpdateState::State getUpdateState() const;
     bool isStoreUpdate() const;
+    bool isManualUpdate() const;
     bool isUpdateCheckRunning() const;
     bool updatesEnabled() const;
 
@@ -53,6 +54,7 @@ public slots:
 signals:
     void updateFound();
     void updateNotFound();
+    void updateFeedUnavailable();
     void updateCheckFailed();
     void updateStateChanged();
     void updateCheckRunningChanged();

@@ -24,12 +24,15 @@ signals:
     void checkingChanged();
     void available();
     void current();
+    void feedUnavailable();
     void checkFailed();
     void downloading();
     void downloaded();
     void downloadFailed();
 
 private:
+    void checkFeed(const QUrl &feed, AppRelease::Delivery delivery);
+
     QNetworkAccessManager *m_network;
     QUrl m_feed;
     QString m_currentVersion;
