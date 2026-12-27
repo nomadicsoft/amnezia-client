@@ -5,6 +5,7 @@ param(
     [Parameter(ParameterSetName = 'Build')][string]$Version,
     [Parameter(ParameterSetName = 'Build')][string]$Notes,
     [Parameter(ParameterSetName = 'Build')][switch]$Publish,
+    [Parameter(ParameterSetName = 'Build')][switch]$SkipTests,
     [Parameter(Mandatory, ParameterSetName = 'Prepared')][string]$PreparedRelease,
     [string]$Config,
     [switch]$Manual
@@ -17,6 +18,9 @@ Set-StrictMode -Version Latest
 
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
     throw 'Build and publish releases from the Windows build machine.'
+}
+if ($SkipTests -and -not $Manual) {
+    throw '-SkipTests is only available for manual preview releases.'
 }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Config = Get-ReleaseConfigPath $repo $Config
@@ -87,8 +91,11 @@ try {
         $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
     }
     $env:AMNEZIAVPN_VERSION = $Version
-    $env:AMNEZIA_BUILD_TESTS = 'ON'
-    $env:AMNEZIA_RUN_TESTS = 'ON'
+    $env:AMNEZIA_BUILD_TESTS = if ($SkipTests) { 'OFF' } else { 'ON' }
+    $env:AMNEZIA_RUN_TESTS = $env:AMNEZIA_BUILD_TESTS
+    if ($SkipTests) {
+        Write-Host 'Manual preview: C++ tests are skipped. Release-script checks and publication verification still run.'
+    }
     $env:SIGNTOOL_SUBJECT_NAME = if ($Manual) { '' } else { $settings.certificateSubject }
     $env:SIGNTOOL_CERT_HAS_UI = if (-not $Manual -and $settings.certificateRequiresUi) { 'true' } else { '' }
     Push-Location $checkout
