@@ -292,6 +292,7 @@ if(WIN32)
         ${CLIENT_ROOT_DIR}/platforms/windows/tunnelNetwork.h
         ${CLIENT_ROOT_DIR}/platforms/windows/tunnelProbe.h
         ${CLIENT_ROOT_DIR}/platforms/windows/windowsServerScan.h
+        ${CLIENT_ROOT_DIR}/platforms/windows/updateInstaller.h
         ${CLIENT_ROOT_DIR}/core/protocols/ikev2VpnProtocolWindows.h
     )
 
@@ -301,6 +302,7 @@ if(WIN32)
         ${CLIENT_ROOT_DIR}/platforms/windows/tunnelNetwork.cpp
         ${CLIENT_ROOT_DIR}/platforms/windows/tunnelProbe.cpp
         ${CLIENT_ROOT_DIR}/platforms/windows/windowsServerScan.cpp
+        ${CLIENT_ROOT_DIR}/platforms/windows/updateInstaller.cpp
         ${CLIENT_ROOT_DIR}/core/protocols/ikev2VpnProtocolWindows.cpp
     )
 

@@ -236,6 +236,24 @@ server { listen 443 ssl; server_name cloudcompute.ru; location / { return 200; }
             with self.assertRaises(ValueError):
                 setup_module.add_include(source)
 
+    def test_existing_download_locations_are_rejected(self):
+        for location in ('/vpn/windows', '^~ /vpn/windows/', '= "/vpn/windows/manual.json"',
+                         '~ "^/vpn/windows(/|$)"', '~* "^/VPN/WINDOWS/"'):
+            with self.subTest(location=location):
+                source = self.site.replace('location / { try_files', f'location {location} {{ try_files')
+                with self.assertRaisesRegex(ValueError, 'already has a download route'):
+                    setup_module.add_include(source)
+
+    def test_unrelated_locations_and_path_references_do_not_block_setup(self):
+        additions = '''# Historical /vpn/windows/ downloads
+    include /etc/nginx/vpn/windows-manual.conf;
+    location ^~ "/vpn/windows-manual/" { alias /srv/vpn/windows/; }
+'''
+        source = self.site.replace('    location / {', additions + '    location / {', 1)
+        changed = setup_module.add_include(source)
+        self.assertIn(additions, changed)
+        self.assertEqual(changed.count(setup_module.INCLUDE), 1)
+
     def test_snippet_has_no_site_root_change_or_public_upload_path(self):
         snippet = setup_module.nginx_snippet()
         self.assertIn('Cache-Control "no-store"', snippet)
@@ -330,6 +348,21 @@ server { listen 443 ssl; server_name cloudcompute.ru; location / { return 200; }
             self.assertEqual(path.read_bytes(), content)
         self.assertEqual([call.args[0] for call in run.call_args_list],
                          [command + ['-t'], command + ['-t'], command + ['-s', 'reload']] * 2)
+
+    def test_runcloud_setup_preserves_historical_manual_downloads(self):
+        config, site, main, other, snippet = self.runcloud_fixture()
+        historical = config.parent / 'extra.d/site.location.main.windows-manual.conf'
+        historical.write_text('location = /vpn/windows-manual/503b0aa {\n'
+                              '    return 301 /vpn/windows-manual/503b0aa/;\n}\n'
+                              'location ^~ /vpn/windows-manual/ { alias /srv/old-downloads/; }\n')
+        original = {path: path.read_bytes() for path in (config, site, main, other, historical)}
+        with patch.object(setup_module, 'detect_nginx', return_value=(['nginx-rc'], config)):
+            with patch.object(setup_module.subprocess, 'run'):
+                for _ in range(2):
+                    self.assertTrue(setup_module.install(self.helper_source)['configured'])
+        self.assertEqual(snippet.read_text(), setup_module.nginx_snippet())
+        for path, content in original.items():
+            self.assertEqual(path.read_bytes(), content)
 
     def test_runcloud_missing_custom_include_does_not_edit_managed_config(self):
         config, site, main, _, _ = self.runcloud_fixture()
