@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../Config"
 import "../Controls2"
 import "../Controls2/TextTypes"
 
@@ -9,6 +10,7 @@ ColumnLayout {
     property bool expanded: false
     property bool onboarding: false
     readonly property int inset: onboarding ? 16 : 32
+    readonly property bool canOpenServerPage: !!account && account.serverCreationEnabled && account.signedIn
     spacing: 0
 
     ListItemType {
@@ -66,10 +68,24 @@ ColumnLayout {
         }
         ListItemType {
             Layout.fillWidth: true
-            visible: !!root.account && root.account.serverCreationEnabled && root.account.signedIn
+            visible: root.canOpenServerPage
             text: qsTr("Open in browser")
             icon.source: "qrc:/images/controls/globe-2.svg"
             onClicked: Qt.openUrlExternally(root.account.launchUrl)
+        }
+        ListItemType {
+            readonly property string inviteUrl: "https://app.atmoscompute.com/affiliate?vpn=1"
+            Layout.fillWidth: true
+            visible: !root.onboarding && GC.isAtmosVpn && root.canOpenServerPage && root.account.serviceName === "AtmosCompute"
+            text: qsTr("Invite a friend")
+            subtitle: qsTr("Earn credit when friends use AtmosCompute.")
+            icon.source: "qrc:/images/controls/share-2.svg"
+            trailingIconSource: "qrc:/images/controls/external-link.svg"
+            onClicked: {
+                if (!Qt.openUrlExternally(inviteUrl)) {
+                    PageController.showNotificationMessage(qsTr("Open %1 in your browser to invite a friend.").arg(inviteUrl))
+                }
+            }
         }
         ButtonType {
             Layout.fillWidth: true
