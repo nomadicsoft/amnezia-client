@@ -51,6 +51,7 @@ namespace xraytest
         srv.flow = flow;
         srv.sni = QStringLiteral("www.example.com");
         srv.site = QStringLiteral("www.example.com");
+        srv.fingerprint = QStringLiteral("chrome");
         srv.applyDefaults(false);
         srv.settingsVersion = amnezia::protocols::xray::settingsVersionCurrent;
         return srv;

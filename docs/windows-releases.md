@@ -63,6 +63,8 @@ Start a release manually from the Windows build checkout:
 
 Use a new, increasing four-part version for every release. This runs the build and tests with signing disabled, prepares the installer and `manual.json`, and publishes over the existing SSH connection. No code-signing certificate is required. Omit `-Publish` to prepare artifacts only. `-Notes .\release-notes.txt` supplies optional release notes. The older `deploy/build.bat -arch x64 -i ifw` command remains a local build only and does not announce a release.
 
+For a manual preview, explicitly add `-SkipTests` to omit building and running the C++ test suite. Tests remain enabled by default, and signed releases reject this switch. The release-script checks, app/service build, packaging, version validation, public installer hash/size checks, and manifest-last publication still run. Report C++ tests as skipped and verify installation, saved profiles, VPN connectivity, and update checks on Windows before treating the preview as validated. Skipping tests does not resolve a known test failure or crash.
+
 The publisher stages the immutable installer and an English download page under `manual/VERSION/`. The page states that the preview is unsigned and shows its version, commit and SHA-256. It verifies the public installer bytes and page before atomically updating `manual.json` last. Publication never writes `stable.json`. Retry an interrupted upload without rebuilding:
 
 ```powershell
