@@ -19,18 +19,23 @@ function Assert-ReleaseVersion {
 }
 
 function Assert-ReleaseManifest {
-    param($Manifest, [string]$PublicBaseUrl)
+    param($Manifest, [string]$PublicBaseUrl, [ValidateSet('stable', 'manual')][string]$Channel = 'stable')
     Assert-ReleaseVersion $Manifest.version
     $name = "AtmosVPN_$($Manifest.version)_windows_x64.exe"
-    $expected = "$($PublicBaseUrl.TrimEnd('/'))/releases/$($Manifest.version)/$name"
+    $folder = if ($Channel -eq 'manual') { 'manual' } else { 'releases' }
+    $expected = "$($PublicBaseUrl.TrimEnd('/'))/$folder/$($Manifest.version)/$name"
     if ($Manifest.schema -ne 1 -or $Manifest.product -cne 'AtmosVPN' -or
-        $Manifest.platform -cne 'windows-x64' -or $Manifest.channel -cne 'stable' -or
+        $Manifest.platform -cne 'windows-x64' -or $Manifest.channel -cne $Channel -or
         $Manifest.commit -cnotmatch '^[a-f0-9]{40}$' -or
         $Manifest.installer.url -cne $expected -or
         $Manifest.installer.sha256 -cnotmatch '^[a-f0-9]{64}$' -or
         $Manifest.installer.size -lt 1 -or $Manifest.installer.size -gt 2147483648 -or
         [long]$Manifest.installer.size -ne $Manifest.installer.size) {
         throw 'Invalid release manifest.'
+    }
+    if ($Channel -eq 'manual' -and
+        $Manifest.downloadPage -cne "$($PublicBaseUrl.TrimEnd('/'))/manual/$($Manifest.version)/index.html") {
+        throw 'Invalid manual download page.'
     }
     $null = [datetime]::ParseExact($Manifest.releaseDate, 'yyyy-MM-dd', [cultureinfo]::InvariantCulture)
 }
@@ -53,9 +58,9 @@ function Assert-ReleaseSignature {
 }
 
 function Read-PublicRelease {
-    param([string]$PublicBaseUrl)
+    param([string]$PublicBaseUrl, [ValidateSet('stable', 'manual')][string]$Channel = 'stable')
     try {
-        $response = Invoke-WebRequest -UseBasicParsing -Uri "$($PublicBaseUrl.TrimEnd('/'))/stable.json" `
+        $response = Invoke-WebRequest -UseBasicParsing -Uri "$($PublicBaseUrl.TrimEnd('/'))/$Channel.json" `
             -Headers @{ 'Cache-Control' = 'no-cache' } -MaximumRedirection 0 -TimeoutSec 30
     } catch {
         if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404) { return $null }
@@ -63,7 +68,7 @@ function Read-PublicRelease {
     }
     if ($response.RawContentLength -gt 65536) { throw 'The public manifest is too large.' }
     $manifest = $response.Content | ConvertFrom-Json
-    Assert-ReleaseManifest $manifest $PublicBaseUrl
+    Assert-ReleaseManifest $manifest $PublicBaseUrl $Channel
     return $manifest
 }
 

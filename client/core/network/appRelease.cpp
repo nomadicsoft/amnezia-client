@@ -22,7 +22,7 @@ namespace
     }
 }
 
-std::optional<AppRelease> AppRelease::parse(const QByteArray &json, const QUrl &feed)
+std::optional<AppRelease> AppRelease::parse(const QByteArray &json, const QUrl &feed, Delivery delivery)
 {
     if (json.size() > 65536 || feed.scheme() != "https" || feed.host().isEmpty() || !feed.userInfo().isEmpty()
         || feed.hasQuery() || feed.hasFragment())
@@ -30,12 +30,14 @@ std::optional<AppRelease> AppRelease::parse(const QByteArray &json, const QUrl &
     QJsonParseError error;
     const auto document = QJsonDocument::fromJson(json, &error);
     const auto object = document.object();
+    const bool manual = delivery == Delivery::ManualDownload;
     if (error.error != QJsonParseError::NoError || !document.isObject() || object.value("schema").toInt() != 1
         || object.value("product") != "AtmosVPN" || object.value("platform") != "windows-x64"
-        || object.value("channel") != "stable")
+        || object.value("channel") != (manual ? "manual" : "stable"))
         return std::nullopt;
 
     AppRelease release;
+    release.delivery = delivery;
     release.version = object.value("version").toString();
     release.commit = object.value("commit").toString();
     release.date = QDate::fromString(object.value("releaseDate").toString(), Qt::ISODate);
@@ -46,14 +48,20 @@ std::optional<AppRelease> AppRelease::parse(const QByteArray &json, const QUrl &
     release.size = artifact.value("size").toInteger();
     static const QRegularExpression digest(QStringLiteral("^[a-fA-F0-9]{64}$"));
     static const QRegularExpression commit(QStringLiteral("^[a-f0-9]{40}$"));
+    const auto directory = (manual ? QStringLiteral("manual/") : QStringLiteral("releases/")) + release.version + '/';
     const auto expected =
-            feed.resolved(QUrl(QStringLiteral("releases/%1/AtmosVPN_%1_windows_x64.exe").arg(release.version)));
+            feed.resolved(QUrl(directory + QStringLiteral("AtmosVPN_%1_windows_x64.exe").arg(release.version)));
     if (!validVersion(release.version) || !commit.match(release.commit).hasMatch() || !release.date.isValid()
         || !digest.match(hash).hasMatch() || artifact.value("size").toDouble(-1) != double(release.size)
         || release.size < 1 || release.size > 2LL * 1024 * 1024 * 1024 || !release.installer.isValid()
         || release.installer != expected || release.installer.hasQuery() || release.installer.hasFragment()
         || !release.installer.userInfo().isEmpty())
         return std::nullopt;
+    if (manual) {
+        release.downloadPage = QUrl(object.value("downloadPage").toString(), QUrl::StrictMode);
+        if (!release.downloadPage.isValid() || release.downloadPage != feed.resolved(QUrl(directory + "index.html")))
+            return std::nullopt;
+    }
     release.sha256 = QByteArray::fromHex(hash.toLatin1());
     for (const auto &item : object.value("changes").toArray()) {
         if (item.isString() && !item.toString().isEmpty())

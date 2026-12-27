@@ -18,6 +18,7 @@ class UpdateUiController : public QObject
     Q_PROPERTY(QStringList bugFixes READ getBugFixes NOTIFY updateFound)
     Q_PROPERTY(int updateState READ getUpdateState NOTIFY updateStateChanged)
     Q_PROPERTY(bool isStoreUpdate READ isStoreUpdate CONSTANT)
+    Q_PROPERTY(bool isManualUpdate READ isManualUpdate NOTIFY updateFound)
     Q_PROPERTY(bool isCheckRunning READ isCheckRunning NOTIFY isCheckRunningChanged)
     Q_PROPERTY(bool updatesEnabled READ updatesEnabled CONSTANT)
 
@@ -33,6 +34,7 @@ public:
     QStringList getBugFixes() const;
     int getUpdateState() const;
     bool isStoreUpdate() const;
+    bool isManualUpdate() const;
     bool isCheckRunning() const;
     bool updatesEnabled() const;
 
@@ -45,6 +47,7 @@ public slots:
 signals:
     void updateFound();
     void updateNotFound();
+    void updateFeedUnavailable();
     void updateCheckFailed();
     void updateStateChanged();
     void isCheckRunningChanged();

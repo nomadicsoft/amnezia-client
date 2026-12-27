@@ -71,9 +71,16 @@ void AppUpdateClient::check()
         emit checkFailed();
         return;
     }
-    auto *reply = m_network->get(requestFor(m_feed));
+    checkFeed(m_feed, AppRelease::Delivery::SignedInstaller);
+}
+
+void AppUpdateClient::checkFeed(const QUrl &feed, AppRelease::Delivery delivery)
+{
+    const bool wasChecking = checking();
+    auto *reply = m_network->get(requestFor(feed));
     m_check = reply;
-    emit checkingChanged();
+    if (!wasChecking)
+        emit checkingChanged();
     auto data = std::make_shared<QByteArray>();
     reply->setReadBufferSize(65537);
     connect(reply, &QNetworkReply::readyRead, this, [reply, data] {
@@ -82,12 +89,24 @@ void AppUpdateClient::check()
             reply->abort();
     });
     QTimer::singleShot(30000, reply, [reply] { reply->abort(); });
-    connect(reply, &QNetworkReply::finished, this, [this, reply, data] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, data, feed, delivery] {
         data->append(reply->readAll());
-        m_check.clear();
         reply->deleteLater();
+        const bool missing = reply->error() == QNetworkReply::ContentNotFoundError
+                && reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 404;
+        if (missing && delivery == AppRelease::Delivery::SignedInstaller) {
+            checkFeed(m_feed.resolved(QUrl("manual.json")), AppRelease::Delivery::ManualDownload);
+            return;
+        }
+        m_check.clear();
         emit checkingChanged();
-        const auto candidate = successful(reply) ? AppRelease::parse(*data, m_feed) : std::nullopt;
+        if (missing) {
+            m_release.reset();
+            m_ready = false;
+            emit feedUnavailable();
+            return;
+        }
+        const auto candidate = successful(reply) ? AppRelease::parse(*data, feed, delivery) : std::nullopt;
         if (!candidate) {
             emit checkFailed();
             return;
@@ -98,7 +117,8 @@ void AppUpdateClient::check()
             emit current();
             return;
         }
-        if (!m_release || candidate->sha256 != m_release->sha256 || candidate->version != m_release->version)
+        if (!m_release || candidate->sha256 != m_release->sha256 || candidate->version != m_release->version
+            || candidate->delivery != m_release->delivery)
             m_ready = false;
         m_release = candidate;
         emit available();
@@ -109,7 +129,7 @@ void AppUpdateClient::download()
 {
     if (m_download || m_check)
         return;
-    if (!m_release || !m_directory.isValid()) {
+    if (!m_release || m_release->delivery != AppRelease::Delivery::SignedInstaller || !m_directory.isValid()) {
         emit downloadFailed();
         return;
     }

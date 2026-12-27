@@ -1,18 +1,21 @@
 # AtmosVPN Windows releases
 
-Builds are started manually on the Windows machine. No release watcher or scheduled task is configured. Download hosting can be set up now; code signing and public updater releases are deferred until a signing certificate is available. The signed release workflow remains `deploy/release-windows.ps1`, keeping the app, Windows service, probe helper, installer and manifest on one commit and version.
+Builds are started manually on the Windows machine. No release watcher or scheduled task is configured. Unsigned previews use the manual-download channel now; signed in-app installation remains available when a signing certificate is configured. The signed release workflow remains `deploy/release-windows.ps1`, keeping the app, Windows service, probe helper, installer and manifest on one commit and version.
 
 ## Public contract
 
 | Purpose | Location |
 | --- | --- |
+| Manual update manifest | `https://atmoscompute.com/vpn/windows/manual.json` |
+| Manual download page | `https://atmoscompute.com/vpn/windows/manual/VERSION/index.html` |
+| Manual installer | `https://atmoscompute.com/vpn/windows/manual/VERSION/AtmosVPN_VERSION_windows_x64.exe` |
 | Stable update manifest | `https://atmoscompute.com/vpn/windows/stable.json` |
 | Versioned installer | `https://atmoscompute.com/vpn/windows/releases/VERSION/AtmosVPN_VERSION_windows_x64.exe` |
 | Archived manifest | `https://atmoscompute.com/vpn/windows/releases/VERSION/manifest.json` |
 
-For example, version `5.1.1.12` uses `releases/5.1.1.12/AtmosVPN_5.1.1.12_windows_x64.exe`. Installer names include the version. Never overwrite an existing version with different bytes, reuse the upstream Amnezia updater, or point the app at an unversioned installer. The stable manifest identifies the current installer.
+For example, version `5.1.1.12` uses `releases/5.1.1.12/AtmosVPN_5.1.1.12_windows_x64.exe`. Installer names include the version. Never overwrite an existing version with different bytes, reuse the upstream Amnezia updater, or point the app at an unversioned installer. The stable manifest identifies the signed installer. The separate manual manifest announces a preview and links to its versioned HTML download page; it never authorizes in-app installer execution. The original `windows-manual/503b0aa/` URLs remain immutable historical downloads.
 
-The app's URL is set in the root `CMakeLists.txt`; the release script uses the same URL. Changes to the host, path, schema or filename must update both and their tests together. Windows x64 is the supported release platform. Android remains on its separate store workflow.
+The app's stable URL is set in the root `CMakeLists.txt`; its manual fallback is `manual.json` in the same directory. The release script uses the same URLs. Changes to the host, path, schema or filename must update both and their tests together. Windows x64 is the supported release platform. Android remains on its separate store workflow.
 
 ## One-command setup over existing SSH
 
@@ -42,17 +45,35 @@ No object-storage account, rclone installation, additional hosting service or Gi
 
 The release script reads the profile configuration first, then the legacy ignored file. Use `-Config` to select another private configuration explicitly. The build directory defaults to `%LOCALAPPDATA%\AtmosVPN\releases`; keep enough disk space for a full build and the installers you retain.
 
-The build still uses Visual Studio 2022 C++ tools, Qt 6.10 or later, Qt Installer Framework, CMake, Conan, Git and the Windows SDK `signtool`. `deploy/build.bat` discovers the installed toolchain. Set `QT_ROOT_PATH`, `QIF_ROOT_PATH` or `VCVARS_PATH` in the Windows account's environment when discovery needs an explicit path.
+The build still uses Visual Studio 2022 C++ tools, Qt 6.10 or later, Qt Installer Framework, CMake, Conan, Git, plus the Windows SDK `signtool` for signed releases. `deploy/build.bat` discovers the installed toolchain. Set `QT_ROOT_PATH`, `QIF_ROOT_PATH` or `VCVARS_PATH` in the Windows account's environment when discovery needs an explicit path.
 
-## Manual builds while signing is deferred
+## Manual previews with update notifications
 
-Use the existing Windows toolchain and build command:
+After pulling the change, rerun hosting setup once to install the updated helper and the `manual.json` and `manual/` RunCloud routes. It preserves existing configuration and does not request a certificate or create a schedule:
 
 ```powershell
-.\deploy\build.bat -arch x64 -i ifw
+.\deploy\setup-windows-release.ps1
 ```
 
-This builds locally without publishing an update manifest. Download hosting remains ready for later releases. The app updater and `release-windows.ps1` continue to require a valid signed installer.
+Start a release manually from the Windows build checkout:
+
+```powershell
+.\deploy\release-windows.ps1 -Manual -Ref origin/dev -Version 5.1.1.12 -Publish
+```
+
+Use a new, increasing four-part version for every release. This runs the build and tests with signing disabled, prepares the installer and `manual.json`, and publishes over the existing SSH connection. No code-signing certificate is required. Omit `-Publish` to prepare artifacts only. `-Notes .\release-notes.txt` supplies optional release notes. The older `deploy/build.bat -arch x64 -i ifw` command remains a local build only and does not announce a release.
+
+The publisher stages the immutable installer and an English download page under `manual/VERSION/`. The page states that the preview is unsigned and shows its version, commit and SHA-256. It verifies the public installer bytes and page before atomically updating `manual.json` last. Publication never writes `stable.json`. Retry an interrupted upload without rebuilding:
+
+```powershell
+.\deploy\release-windows.ps1 -Manual -PreparedRelease 'C:\path\to\printed\release'
+```
+
+Both manual checks and the existing launch check first request `stable.json`. Only HTTP 404 falls back to `manual.json`. A valid newer manual release opens the existing update screen with a **Download update** action. That action opens the verified AtmosCompute download-page URL in the browser; it does not download or execute an installer inside the app or disconnect the VPN. The user downloads and runs the installer manually. Equal or older versions report that the installed app is current. Malformed metadata, server errors and network errors remain failed checks.
+
+When signed releases begin, publish `stable.json` through the normal signed workflow. The app then uses that feed, without consulting the manual channel. Use a newer version for the first signed release. Keep both sets of immutable downloads available for existing links.
+
+The currently published `503b0aa` build predates manual-feed support. It needs one manual upgrade to a build containing this change. Publishing `manual.json` alone cannot add this feature to an already installed binary. The publisher prints the new download-page URL for updating website links.
 
 ## Configure signing later
 
@@ -108,6 +129,8 @@ The manifest shape is:
 
 This example is documentation, not a publishable manifest. Always generate real metadata from the built installer.
 
+The manual manifest uses the same schema and fields, with `channel: "manual"`, an installer URL under `manual/VERSION/`, and `downloadPage: "https://atmoscompute.com/vpn/windows/manual/VERSION/index.html"`. The parser restricts both URLs to that exact origin and version. Keep manual and stable metadata in their respective channels.
+
 ## Retrying an interrupted upload
 
 Keep the release directory printed by the build. Publishing that exact artifact again avoids rebuilding/re-signing different bytes under the same version:
@@ -120,7 +143,7 @@ This verifies the local file and signing certificate again, then follows the sam
 
 ## Application behavior and verification
 
-- Automatic checks run at launch by default and can be disabled in application settings. About → Check for updates provides a manual check and reports failures distinctly from “latest version”.
+- Automatic checks run at launch by default and can be disabled in application settings. About → Check for updates uses the same feeds. If both feeds return HTTP 404, the app says no release information is published yet; it does not claim the installed version is the latest. Manual releases use browser downloads; signed releases use the verified in-app installer flow.
 - The app checks our public manifest, compares all four numeric version components, and accepts only the expected product, platform, channel and versioned URL under the same HTTPS origin. It does not send account credentials or VPN configuration in the update request.
 - Downloads are streamed to a private temporary directory and must match the declared byte count and SHA-256. Installation rechecks the file while holding it against modification, then asks Windows to validate its Authenticode signature.
 - The user chooses when to install and is told that the app and VPN connection will close. Windows elevation consent is still required. Cancelling elevation leaves the current app running. The installer updates both the GUI and service while preserving the existing AtmosVPN app identity and settings.
@@ -131,6 +154,7 @@ Verification commands:
 ```powershell
 powershell -NoProfile -File .\deploy\tests\windows-release.tests.ps1
 powershell -NoProfile -File .\deploy\tests\windows-setup.tests.ps1
+powershell -NoProfile -File .\deploy\tests\windows-manual-release.tests.ps1
 ctest --test-dir .\deploy\build\client\tests -C Release --output-on-failure --no-tests=error
 ```
 

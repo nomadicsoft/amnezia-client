@@ -54,21 +54,25 @@ function Test-ReleaseStorage {
 }
 
 function Publish-ConfiguredRelease {
-    param($Settings, [string]$Directory, [string]$PublicBaseUrl)
+    param($Settings, [string]$Directory, [string]$PublicBaseUrl, [switch]$Manual)
+    $channel = if ($Manual) { 'manual' } else { 'stable' }
+    if ($Manual -and (-not $Settings.PSObject.Properties['transport'] -or $Settings.transport -cne 'ssh')) {
+        throw 'Manual preview publishing requires the existing SSH hosting configuration.'
+    }
     if (-not $Settings.PSObject.Properties['transport'] -or $Settings.transport -eq 's3') {
         Publish-WindowsRelease $Directory $Settings.remote $PublicBaseUrl $Settings.certificateThumbprint
         return
     }
     if ($Settings.transport -cne 'ssh') { throw 'Unsupported release transport.' }
-    $manifestPath = Join-Path $Directory 'stable.json'
+    $manifestPath = Join-Path $Directory "$channel.json"
     $json = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8
     if ([Text.Encoding]::UTF8.GetByteCount($json) -gt 65536) { throw 'The release manifest exceeds 64 KiB.' }
     $manifest = $json | ConvertFrom-Json
-    Assert-ReleaseManifest $manifest $PublicBaseUrl
+    Assert-ReleaseManifest $manifest $PublicBaseUrl $channel
     $installer = Join-Path $Directory "AtmosVPN_$($manifest.version)_windows_x64.exe"
     Assert-ReleaseFile $installer $manifest
-    Assert-ReleaseSignature $installer $Settings.certificateThumbprint
-    $published = Read-PublicRelease $PublicBaseUrl
+    if (-not $Manual) { Assert-ReleaseSignature $installer $Settings.certificateThumbprint }
+    $published = Read-PublicRelease $PublicBaseUrl $channel
     if (Test-ReleaseAlreadyPublished $manifest $published) {
         Write-Host "Version $($manifest.version) is already published."
         return
@@ -82,7 +86,9 @@ function Publish-ConfiguredRelease {
         $arguments = @(Get-ReleaseSshArguments $Settings -Scp) +
             @($installer, $manifestPath, "$($Settings.sshTarget):$($session.directory)/")
         Invoke-ReleaseCommand 'scp' $arguments
-        $staged = Invoke-ReleaseHost $Settings 'stage' @($session.session)
+        $stageValues = @($session.session)
+        if ($Manual) { $stageValues += $channel }
+        $staged = Invoke-ReleaseHost $Settings 'stage' $stageValues
         if ($staged.version -cne $manifest.version -or $staged.sha256 -cne $manifest.installer.sha256) {
             throw 'The server staged a different release.'
         }
@@ -94,15 +100,27 @@ function Publish-ConfiguredRelease {
         } finally {
             Remove-Item -LiteralPath $verification -ErrorAction SilentlyContinue
         }
-        $result = Invoke-ReleaseHost $Settings 'publish' @($manifest.version, $manifest.installer.sha256)
+        if ($Manual) {
+            $page = Invoke-WebRequest -UseBasicParsing -Uri $manifest.downloadPage -MaximumRedirection 0 `
+                -TimeoutSec 30 -Headers @{ 'Cache-Control' = 'no-cache' }
+            $link = 'href="AtmosVPN_' + $manifest.version + '_windows_x64.exe"'
+            if ($page.StatusCode -ne 200 -or -not $page.Content.Contains($manifest.commit) -or
+                -not $page.Content.Contains($manifest.installer.sha256) -or -not $page.Content.Contains($link)) {
+                throw 'The public download page does not match the release.'
+            }
+        }
+        $publishValues = @($manifest.version, $manifest.installer.sha256)
+        if ($Manual) { $publishValues += $channel }
+        $result = Invoke-ReleaseHost $Settings 'publish' $publishValues
         if (-not $result.published -or $result.version -cne $manifest.version) {
             throw 'The server did not confirm manifest publication.'
         }
-        $published = Read-PublicRelease $PublicBaseUrl
+        $published = Read-PublicRelease $PublicBaseUrl $channel
         if ($null -eq $published -or -not (Test-ReleaseAlreadyPublished $manifest $published)) {
             throw 'Publication completed, but public manifest verification failed. Check hosting and caching before retrying.'
         }
-        Write-Host "Published AtmosVPN $($manifest.version): $($manifest.installer.url)"
+        $downloadUrl = if ($Manual) { $manifest.downloadPage } else { $manifest.installer.url }
+        Write-Host "Published AtmosVPN $($manifest.version): $downloadUrl"
     } finally {
         $null = Invoke-ReleaseHost $Settings 'discard' @($session.session)
     }

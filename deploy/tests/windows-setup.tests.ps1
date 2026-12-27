@@ -28,7 +28,8 @@ function Assert-ReleaseSignature {
     if ($script:failure -eq 'signature') { throw 'Signature rejected' }
 }
 function Read-PublicRelease {
-    param([string]$PublicBaseUrl)
+    param([string]$PublicBaseUrl, [string]$Channel = 'stable')
+    Assert-True ($Channel -ceq $script:manifest.channel) 'Read the wrong update channel.'
     $script:events.Add('read')
     return $script:published
 }
@@ -45,8 +46,13 @@ function Invoke-ReleaseHost {
     if ($script:failure -eq $Action) { throw "Failed $Action" }
     switch ($Action) {
         'prepare' { return [pscustomobject]@{session=('c' * 32); directory=('/srv/atmosvpn-releases/.incoming/' + ('c' * 32))} }
-        'stage' { return [pscustomobject]@{version=$script:manifest.version; sha256=$script:manifest.installer.sha256} }
+        'stage' {
+            $channel = if ($Values.Count -gt 1) { $Values[1] } else { 'stable' }
+            Assert-True ($channel -ceq $script:manifest.channel) 'Staged the wrong channel.'
+            return [pscustomobject]@{version=$script:manifest.version; sha256=$script:manifest.installer.sha256} }
         'publish' {
+            $channel = if ($Values.Count -gt 2) { $Values[2] } else { 'stable' }
+            Assert-True ($channel -ceq $script:manifest.channel) 'Published the wrong channel.'
             if ($script:failure -ne 'public-manifest') { $script:published = $script:manifest }
             return [pscustomobject]@{published=$true; version=$script:manifest.version}
         }
@@ -59,6 +65,14 @@ function Invoke-WebRequest {
         $script:events.Add('probe-download')
         if ($script:failure -eq 'probe-download') { throw 'Probe unavailable' }
         return [pscustomobject]@{StatusCode=200; Content=$script:probe}
+    }
+    if ($Uri -like '*/index.html') {
+        $script:events.Add('verify-page')
+        if ($script:failure -eq 'verify-page') { throw 'Download page unavailable' }
+        $body = $script:manifest.commit + $script:manifest.installer.sha256 +
+            'href="AtmosVPN_' + $script:manifest.version + '_windows_x64.exe"'
+        if ($script:failure -eq 'wrong-page') { $body = 'wrong release' }
+        return [pscustomobject]@{StatusCode=200; Content=$body}
     }
     $script:events.Add('verify-installer')
     if ($script:failure -eq 'verify-installer') { throw 'Installer unavailable' }
@@ -110,6 +124,28 @@ try {
     $script:failure=''; $script:published=$script:manifest; $script:events.Clear()
     Publish-ConfiguredRelease $settings $directory $url
     Assert-True (($script:events -join ',') -ceq 'signature,read') 'Repeat publication should not upload again.'
+    $script:manifest.channel = 'manual'
+    $script:manifest.installer.url = "$url/manual/5.1.1.12/AtmosVPN_5.1.1.12_windows_x64.exe"
+    $script:manifest | Add-Member -NotePropertyName downloadPage -NotePropertyValue "$url/manual/5.1.1.12/index.html"
+    [IO.File]::WriteAllText((Join-Path $directory 'manual.json'), ($script:manifest | ConvertTo-Json -Depth 6))
+    $manualSettings = [pscustomobject]@{transport='ssh'; sshTarget='test-host'; sshPort=0}
+    $script:failure=''; $script:published=$null; $script:events.Clear()
+    Publish-ConfiguredRelease $manualSettings $directory $url -Manual
+    Assert-True (($script:events -join ',') -ceq 'read,prepare,upload,stage,verify-installer,verify-page,publish,read,discard') 'Manual releases must verify installer and page before publishing metadata, without signing.'
+    foreach ($stage in @('upload', 'stage', 'verify-installer', 'checksum', 'verify-page', 'wrong-page', 'publish', 'public-manifest')) {
+        $script:events.Clear(); $script:published=$null; $script:failure=$stage
+        Assert-Throws { Publish-ConfiguredRelease $manualSettings $directory $url -Manual }
+        if ($stage -notin @('publish', 'public-manifest')) {
+            Assert-True (-not $script:events.Contains('publish')) 'Published manual metadata after verification failed.'
+        }
+        Assert-True (-not $script:events.Contains('signature')) 'Manual publication must not require a certificate.'
+        Assert-True ($script:events.Contains('discard')) 'Failed manual upload must clean its session.'
+    }
+    $script:failure=''; $script:published=$script:manifest; $script:events.Clear()
+    Publish-ConfiguredRelease $manualSettings $directory $url -Manual
+    Assert-True (($script:events -join ',') -ceq 'read') 'Identical manual release should not upload again.'
+    Assert-Throws { Assert-ReleaseManifest $script:manifest $url }
+    Assert-Throws { Publish-ConfiguredRelease ([pscustomobject]@{transport='s3'}) $directory $url -Manual }
     foreach ($failProbe in @('', 'probe-download')) {
         $script:failure=$failProbe; $script:events.Clear()
         if ($failProbe) { Assert-Throws { Test-ReleaseStorage $settings $url } }

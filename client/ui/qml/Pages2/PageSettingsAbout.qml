@@ -25,6 +25,10 @@ PageType {
         function onUpdateCheckFailed() {
             PageController.showNotificationMessage(qsTr("Failed to check for updates"))
         }
+
+        function onUpdateFeedUnavailable() {
+            PageController.showNotificationMessage(qsTr("No release information is published yet. Please try again later."))
+        }
     }
 
     FlickableType {

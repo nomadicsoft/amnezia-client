@@ -181,6 +181,12 @@ PageType {
                     text: root.hasChangelog ? UpdateController.description : qsTr("No release notes yet")
                 }
 
+                BodyTextType {
+                    Layout.fillWidth: true
+                    visible: UpdateController.isManualUpdate
+                    text: qsTr("This preview is unsigned. Download it from our website and run the installer manually.")
+                }
+
                 ChangelogSectionType {
                     Layout.fillWidth: true
 
@@ -229,6 +235,9 @@ PageType {
                              ? "qrc:/images/update/arrow-down-circle.svg" : ""
 
             text: {
+                if (UpdateController.isManualUpdate) {
+                    return qsTr("Download update")
+                }
                 if (UpdateController.isStoreUpdate) {
                     return qsTr("Update app")
                 }
@@ -241,7 +250,7 @@ PageType {
             }
 
             onClicked: {
-                if (UpdateController.isStoreUpdate) {
+                if (UpdateController.isManualUpdate || UpdateController.isStoreUpdate) {
                     UpdateController.update()
                     return
                 }
