@@ -116,6 +116,20 @@ def server_includes(source):
     return includes
 
 
+def has_download_route(source):
+    directive = []
+    for token, _ in nginx_tokens(source):
+        if token in ('{', '}', ';'):
+            if token == '{' and len(directive) >= 2 and directive[0] == 'location':
+                flags = re.IGNORECASE if directive[1] == '~*' else 0
+                if re.search(r'/vpn/windows(?![\w-])', directive[-1].strip('\'"'), flags):
+                    return True
+            directive = []
+        else:
+            directive.append(token)
+    return False
+
+
 def runcloud_snippet(site_path, config):
     source = expanded_config(site_path or config, config.parent)
     blocks = tls_server_blocks(source)
@@ -144,7 +158,7 @@ def runcloud_snippet(site_path, config):
     snippet = pattern.with_name(pattern.name.replace('*', 'atmosvpn-windows-downloads'))
     clean_source = expanded_config(site_path or config, config.parent, excluded=snippet.resolve())
     for first, last in tls_server_blocks(clean_source):
-        if '/vpn/windows' in clean_source[first:last]:
+        if has_download_route(clean_source[first:last]):
             raise ValueError('The RunCloud site already has a download route; review the existing configuration')
     return snippet
 
@@ -157,7 +171,7 @@ def add_include(source):
     body = source[start:end]
     if INCLUDE in body:
         return source
-    if '/vpn/windows' in body:
+    if has_download_route(body):
         raise ValueError('The site already has a download route. Review it before changing the configuration')
     return source[:end] + f'\n    {INCLUDE}\n' + source[end:]
 
